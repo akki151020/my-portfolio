@@ -1568,7 +1568,7 @@ export function generateSitemapXml(siteData: SiteData, baseUrl: string): string 
       const portraitLoc = normalizeUrl(siteData.author.photoUrl, cleanBase);
       const featuredGalleryXml = (siteData.gallery || [])
         .filter((g) => Boolean(g.imageUrl?.trim()))
-        .slice(0, 4)
+        .slice(0, 8)
         .map(
           (g) =>
             `\n    <image:image>\n      <image:loc>${escapeXml(normalizeUrl(g.imageUrl, cleanBase))}</image:loc>\n      <image:title>${escapeXml(`${g.title} — ${authorName}`)}</image:title>\n      <image:caption>${escapeXml(g.caption || g.title)}</image:caption>\n    </image:image>`

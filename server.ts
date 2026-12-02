@@ -214,9 +214,14 @@ export async function createApp() {
       res.status(400).json({ error: 'Invalid site data payload' });
       return;
     }
+    const nextUpdatedAt = Math.max(
+      Date.now(),
+      typeof incoming.updatedAt === 'number' ? incoming.updatedAt : 0,
+      (activeSiteData.updatedAt ?? 0) + 1
+    );
     activeSiteData = normalizeServerSiteData({
       ...incoming,
-      updatedAt: typeof incoming.updatedAt === 'number' ? incoming.updatedAt : Date.now(),
+      updatedAt: nextUpdatedAt,
     });
     saveServerSiteData(activeSiteData);
     res.json({ ok: true, updatedAt: activeSiteData.updatedAt });

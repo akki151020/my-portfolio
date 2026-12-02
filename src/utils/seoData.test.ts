@@ -1084,4 +1084,42 @@ test('whole-site SEO audit across every route, book page, blog post, sitemap, an
   );
 });
 
+test('uploaded portrait /uploads/img-1796207464050-7rq3lj.png and all 7 social profiles are synced into Person schema, sitemap.xml, and llms.txt', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
+  const uploadedUrl = '/uploads/img-1796207464050-7rq3lj.png';
+
+  assert.ok(
+    INITIAL_SITE_DATA.gallery.some((g) => g.id === 'gal-1796207290647' && g.imageUrl === uploadedUrl),
+    'Gallery must include uploaded profile photo gal-1796207290647'
+  );
+  assert.ok(
+    typeof INITIAL_SITE_DATA.updatedAt === 'number' && INITIAL_SITE_DATA.updatedAt <= Date.now(),
+    'Bundled updatedAt must not exceed current wall clock so live edits are never shadowed'
+  );
+
+  const schema = generateSchemaGraph(INITIAL_SITE_DATA, baseUrl, 'gallery') as {
+    '@graph': Array<any>;
+  };
+  const person = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/#author`);
+  assert.ok(
+    person.image.some((img: any) => img.contentUrl === `${baseUrl}${uploadedUrl}`),
+    'Uploaded gallery portrait must be linked on Person.image'
+  );
+
+  const profiles = buildAuthorProfileLinks(INITIAL_SITE_DATA.author);
+  assert.equal(profiles.length, 7);
+  for (const profile of profiles) {
+    assert.ok(person.sameAs.includes(profile.url), `Person.sameAs missing ${profile.label}`);
+  }
+
+  const sitemap = generateSitemapXml(INITIAL_SITE_DATA, baseUrl);
+  assert.ok(sitemap.includes(`<image:loc>${baseUrl}${uploadedUrl}</image:loc>`));
+
+  const llms = generateLlmsTxt(INITIAL_SITE_DATA, baseUrl);
+  for (const profile of profiles) {
+    assert.ok(llms.includes(profile.url), `llms.txt missing ${profile.label}`);
+  }
+});
+
+
 

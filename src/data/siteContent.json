@@ -61,7 +61,7 @@
       "fatherName": "Nitin Morkhade",
       "motherName": "Shalini Nitin Morkhade",
       "familyLocation": "Yash Morkhade",
-      "familyNote": "\"Abhishek Morkhade was born in Shegaon, Maharashtra to Nitin Morkhade, a retired clerk, and Shalini Morkhade, a homemaker and Yash Morkhade, a sibling.\""
+      "familyNote": "Abhishek Morkhade was born in Shegaon, Maharashtra to Nitin Morkhade, a retired clerk, and Shalini Morkhade, a homemaker and Yash Morkhade, a sibling."
     },
     "birthPlace": "Shegaon, Maharashtra",
     "nationality": "Indian",
@@ -90,7 +90,7 @@
       "goodreads": "https://www.goodreads.com/author/show/71218883.Abhishek_Morkhade",
       "facebook": "https://www.facebook.com/abhishek.morkhade.7",
       "spotify": "",
-      "twitter": "https://www.linkedin.com/in/abhishekmorkhade/",
+      "twitter": "",
       "linkedin": "https://www.linkedin.com/in/abhishekmorkhade/",
       "imdb": "https://www.imdb.com/name/nm18938917/"
     },
@@ -528,7 +528,7 @@
       "status": "Active",
       "summary": "Partnering with university science clubs and high school libraries to place relatable STEM fiction and mentorship guides directly into students' hands.",
       "description": "Representation in fiction shapes what young researchers imagine for themselves. Through annual book grants and campus Q&As, this initiative supplies public libraries and undergraduate science societies with curated STEM literature and graduate school survival toolkits.",
-      "imageUrl": "/uploads/img-1796032091110-ti23al.png",
+      "imageUrl": "/src/assets/images/campaign_stem_literacy_1795781239631.jpg",
       "impactStat": "12,500+ books donated to campus libraries",
       "linkUrl": "https://bookshop.org",
       "linkLabel": "Support Partner Bookstores"
@@ -541,7 +541,7 @@
       "status": "Ongoing",
       "summary": "Directing launch week signed editions, exclusive art prints, and live reading events exclusively through neighborhood independent bookshops.",
       "description": "Independent booksellers are the heartbeat of literary communities. Every new release cycle begins with signed bookplates, custom STEM bookmarks, and tour stops hosted with local bookshops across North America and Europe.",
-      "imageUrl": "/uploads/img-1796032081609-arup0b.png",
+      "imageUrl": "/src/assets/images/gallery_bookstore_signing_1795781238514.jpg",
       "impactStat": "48 partner independent bookshops nationwide",
       "linkUrl": "https://bookshop.org",
       "linkLabel": "Find a Local Bookshop"
@@ -554,7 +554,7 @@
       "status": "Active",
       "summary": "Quarterly open manuscript workshops and publishing demystification sessions for researchers transitioning into creative fiction.",
       "description": "Moving from academic peer review to commercial storytelling is a leap few scientists have a roadmap for. This collective pairs aspiring STEM novelists with editors, literary agents, and craft workshops.",
-      "imageUrl": "/uploads/img-1796032068531-ufu3p0.jpg",
+      "imageUrl": "/src/assets/images/gallery_writing_desk_1795781238952.jpg",
       "impactStat": "320+ aspiring writers mentored"
     }
   ],
@@ -588,6 +588,15 @@
     }
   ],
   "gallery": [
+    {
+      "id": "gal-1796207290647",
+      "title": "Abhishek Morkhade - Profile",
+      "category": "Photos",
+      "date": "May 2026",
+      "caption": "Abhishek Morkhade",
+      "imageUrl": "/uploads/img-1796207464050-7rq3lj.png",
+      "imageFileName": "Abhishek Morkhade Author- Side.png"
+    },
     {
       "id": "gal-1796107538008",
       "title": "Abhishek Morkhade In Studio",
@@ -16724,5 +16733,5 @@
     "blogsReadMoreLabel": "Read entry",
     "aboutLabelFamilyRoots": "Sibling"
   },
-  "updatedAt": 1796600000000
+  "updatedAt": 1796207900000
 }

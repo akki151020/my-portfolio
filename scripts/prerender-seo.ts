@@ -7,6 +7,7 @@ import {
   ALL_SITE_ROUTES,
   LEGAL_ROUTES,
   getBookSlug,
+  getBlogPostSlug,
   generateRobotsTxt,
   generateSitemapXml,
   generateLlmsTxt,
@@ -125,6 +126,18 @@ function run(): void {
       embedSiteData: false,
     });
     const outPath = path.join(DIST_DIR, 'books', slug, 'index.html');
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, rendered, 'utf-8');
+    renderedCount += 1;
+  }
+
+  for (const post of siteData.blogPosts || []) {
+    const slug = getBlogPostSlug(post);
+    const rendered = injectRouteSeoIntoHtml(baseHtmlTemplate, siteData, 'blogs', baseUrl, undefined, {
+      embedSiteData: false,
+      focusedPostId: post.id,
+    });
+    const outPath = path.join(DIST_DIR, 'blogs', slug, 'index.html');
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, rendered, 'utf-8');
     renderedCount += 1;

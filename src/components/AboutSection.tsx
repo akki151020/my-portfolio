@@ -31,8 +31,9 @@ import {
   buildAuthorKnowledgeFaqs,
   resolveAuthorFaqs,
   getPagePath,
+  getBookPath,
 } from '../utils/seoData';
-import { syncBookEditionFields } from '../utils/authorData';
+import { syncBookEditionFields, DEFAULT_AUTHOR_PORTRAIT_URL } from '../utils/authorData';
 import { buildHeroImageAlt } from '../utils/imageAlt';
 
 interface AboutSectionProps {
@@ -41,6 +42,7 @@ interface AboutSectionProps {
   inspirations?: InspirationItem[];
   isEditMode: boolean;
   onNavigate?: (page: PageId) => void;
+  onSelectBook?: (book: Book, initialTab?: 'synopsis' | 'excerpt' | 'reviews') => void;
   onUpdateAuthor: (updates: Partial<AuthorProfile>) => void;
   onSaveBook?: (book: Book) => void;
   onSaveInspiration?: (item: InspirationItem) => void;
@@ -49,7 +51,7 @@ interface AboutSectionProps {
   onUpdatePageCopy?: (key: string, value: string) => void;
 }
 
-const FALLBACK_PORTRAIT = '/src/assets/images/author_portrait_1793976661045.jpg';
+const FALLBACK_PORTRAIT = DEFAULT_AUTHOR_PORTRAIT_URL;
 
 export const AboutSection: React.FC<AboutSectionProps> = ({
   author,
@@ -57,6 +59,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   inspirations = [],
   isEditMode,
   onNavigate,
+  onSelectBook,
   onUpdateAuthor,
   onSaveBook,
   onSaveInspiration,
@@ -491,37 +494,66 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     ariaLabel="Literary authority heading"
                   />
                   {onNavigate && (
-                    <a
-                      href={getPagePath('books')}
-                      onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                        e.preventDefault();
-                        onNavigate('books');
-                      }}
-                      className="text-[11px] font-medium text-stone-800 underline underline-offset-4 hover:text-stone-500 inline-flex items-center gap-1"
-                    >
-                      <BookOpen className="w-3 h-3" />
-                      <EditableText
-                        value={pageCopy.aboutViewBibLabel || 'View Full Bibliography'}
-                        onSave={(next) => onUpdatePageCopy?.('aboutViewBibLabel', next)}
-                        isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
-                        as="span"
-                        ariaLabel="View bibliography link label"
-                      />
-                    </a>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <a
+                        href={getPagePath('books')}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          e.preventDefault();
+                          onNavigate('books');
+                        }}
+                        className="text-[11px] font-medium text-stone-800 underline underline-offset-4 hover:text-stone-500 inline-flex items-center gap-1"
+                      >
+                        <BookOpen className="w-3 h-3" />
+                        <EditableText
+                          value={pageCopy.aboutViewBibLabel || 'View Full Bibliography'}
+                          onSave={(next) => onUpdatePageCopy?.('aboutViewBibLabel', next)}
+                          isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
+                          as="span"
+                          ariaLabel="View bibliography link label"
+                        />
+                      </a>
+                      <span className="text-stone-300" aria-hidden="true">·</span>
+                      <a
+                        href={getPagePath('blogs')}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          e.preventDefault();
+                          onNavigate('blogs');
+                        }}
+                        className="text-[11px] font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950"
+                      >
+                        Blogs &amp; Guides
+                      </a>
+                      <span className="text-stone-300" aria-hidden="true">·</span>
+                      <a
+                        href={getPagePath('gallery')}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          e.preventDefault();
+                          onNavigate('gallery');
+                        }}
+                        className="text-[11px] font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950"
+                      >
+                        Photo Gallery
+                      </a>
+                    </div>
                   )}
                 </div>
 
                 {books.length > 0 && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {books.slice(0, 4).map((book) => (
+                    {books.map((book) => {
+                      const bookHref = getBookPath(book);
+                      return (
                       <article
                         key={book.id}
                         itemProp="workExample"
                         itemScope
                         itemType="https://schema.org/Book"
-                        className="p-3 bg-white border border-stone-200/80 space-y-1"
+                        className="p-3 bg-white border border-stone-200/80 hover:border-stone-400 transition-colors space-y-1"
                       >
+                        <meta itemProp="url" content={bookHref} />
                         {isEditMode && onSaveBook ? (
                           <span itemProp="name" className="block">
                             <EditableText
@@ -535,16 +567,21 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                           </span>
                         ) : (
                           <a
-                            href={getPagePath('books')}
+                            href={bookHref}
                             onClick={(e) => {
-                              if (!onNavigate || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                              e.preventDefault();
-                              onNavigate('books');
+                              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                              if (onSelectBook) {
+                                e.preventDefault();
+                                onSelectBook(book, 'synopsis');
+                              } else if (onNavigate) {
+                                e.preventDefault();
+                                onNavigate('books');
+                              }
                             }}
                             itemProp="name"
                             className="font-editorial text-sm text-stone-900 hover:underline underline-offset-4 block truncate"
                           >
-                            {book.title}
+                            {book.title.trim()}
                           </a>
                         )}
                         <div className="text-[11px] text-stone-500 flex flex-wrap items-center gap-1">
@@ -593,7 +630,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                           </div>
                         )}
                       </article>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
 

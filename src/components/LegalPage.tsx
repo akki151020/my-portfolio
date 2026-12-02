@@ -115,6 +115,20 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             >
               Books &amp; Catalog
             </a>
+            <a
+              href={getPagePath('blogs')}
+              onClick={(e) => handleLinkNav(e, 'blogs')}
+              className="text-stone-900 underline underline-offset-4 hover:text-stone-600"
+            >
+              Blogs &amp; Journal
+            </a>
+            <a
+              href={getPagePath('gallery')}
+              onClick={(e) => handleLinkNav(e, 'gallery')}
+              className="text-stone-900 underline underline-offset-4 hover:text-stone-600"
+            >
+              Photo Gallery
+            </a>
           </div>
         </div>
       </div>

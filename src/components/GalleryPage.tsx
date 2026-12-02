@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { GalleryItem } from '../types';
+import { GalleryItem, PageId } from '../types';
+import { getPagePath } from '../utils/seoData';
 import { Plus, Edit, Trash2, ChevronLeft, ChevronRight, X, Save, Upload } from 'lucide-react';
 import { ConfirmModal } from './ConfirmModal';
 import { EditableText } from './EditableText';
@@ -13,6 +14,7 @@ interface GalleryPageProps {
   isEditMode: boolean;
   onSavePhoto: (item: GalleryItem) => void;
   onDeletePhoto: (id: string) => void;
+  onNavigate?: (page: PageId) => void;
   pageCopy?: Record<string, string>;
   onUpdatePageCopy?: (key: string, value: string) => void;
 }
@@ -25,6 +27,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
   isEditMode,
   onSavePhoto,
   onDeletePhoto,
+  onNavigate,
   pageCopy = {},
   onUpdatePageCopy,
 }) => {
@@ -362,6 +365,51 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
             );
           })}
         </div>
+
+        {/* Internal Cross-Links for Site Navigation & Crawlers */}
+        <nav
+          aria-label="Explore more author pages"
+          className="pt-6 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-4 text-xs text-stone-600"
+        >
+          <span className="uppercase tracking-[0.15em] text-[10px] font-medium text-stone-400">
+            Continue Exploring
+          </span>
+          <div className="flex flex-wrap items-center gap-5 font-medium text-stone-800">
+            <a
+              href={getPagePath('books')}
+              onClick={(e) => {
+                if (!onNavigate || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onNavigate('books');
+              }}
+              className="underline underline-offset-4 decoration-stone-300 hover:decoration-stone-900"
+            >
+              Browse Published Books &amp; Reviews
+            </a>
+            <a
+              href={getPagePath('blogs')}
+              onClick={(e) => {
+                if (!onNavigate || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onNavigate('blogs');
+              }}
+              className="underline underline-offset-4 decoration-stone-300 hover:decoration-stone-900"
+            >
+              Read Blogs &amp; Book Guides
+            </a>
+            <a
+              href={getPagePath('about')}
+              onClick={(e) => {
+                if (!onNavigate || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onNavigate('about');
+              }}
+              className="underline underline-offset-4 decoration-stone-300 hover:decoration-stone-900"
+            >
+              Author Biography &amp; Credentials
+            </a>
+          </div>
+        </nav>
       </div>
 
       {/* Lightbox Modal */}

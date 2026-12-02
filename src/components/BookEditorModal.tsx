@@ -25,10 +25,10 @@ interface BookEditorModalProps {
 }
 
 const PRESET_COVERS = [
-  { label: 'STEM Romance (Scientists in Lab)', url: '/src/assets/images/book_cover_hypothesis_1793976660929.jpg' },
-  { label: 'Paranormal (Wolf & Gothic Moon)', url: '/src/assets/images/book_cover_bride_1793976661647.jpg' },
-  { label: 'Rom-Com (NASA / Orbit Space)', url: '/src/assets/images/book_cover_brain_1793976662195.jpg' },
-  { label: 'Winter Novella (Arctic Cabin)', url: '/src/assets/images/book_cover_novella_1793976662222.jpg' },
+  { label: "Crime / Thriller (Murder Muse)", url: 'https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/711AZlgMywL._SL1500_.jpg' },
+  { label: 'Suspense (Whisper Of The Vanishing)', url: 'https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/71CQgged59L._SL1368_.jpg' },
+  { label: 'Contemporary Romance (No More Lies)', url: 'https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/81KGYU--YTL._SY522_.jpg' },
+  { label: 'Fantasy (The Moonwroth Crown)', url: 'https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/81-fUA6vpkL._SL1500_.jpg' },
 ];
 
 const COMMON_RETAILERS = ['Amazon', 'Barnes & Noble', 'Kobo', 'Bookshop.org', 'Apple Books', 'Audible'];

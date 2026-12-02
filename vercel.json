@@ -9,6 +9,9 @@
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/((?!assets/|uploads/|favicon\\.ico$).*)", "destination": "/api" }
+    {
+      "source": "/((?!assets/|uploads/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|favicon\\.ico$).*)",
+      "destination": "/api"
+    }
   ]
 }

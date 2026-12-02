@@ -6,6 +6,7 @@ import { EditableText } from './EditableText';
 import { EditableImage, ImageSaveMetadata } from './EditableImage';
 import { buildHeroImageAlt, deriveMetadataFromUpload } from '../utils/imageAlt';
 import { resolveImageSrc } from '../utils/imageUpload';
+import { DEFAULT_AUTHOR_PORTRAIT_URL } from '../utils/authorData';
 
 interface HeroShowcaseProps {
   hero: HeroConfig;
@@ -15,7 +16,7 @@ interface HeroShowcaseProps {
   onUpdateHero: (updates: Partial<HeroConfig>) => void;
 }
 
-const FALLBACK_PORTRAIT = '/src/assets/images/author_portrait_1793976661045.jpg';
+const FALLBACK_PORTRAIT = DEFAULT_AUTHOR_PORTRAIT_URL;
 
 export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
   hero,

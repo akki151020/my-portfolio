@@ -1,11 +1,41 @@
-import React, { useState } from 'react';
-import { BlogPost, BlogComment } from '../types';
-import { Plus, Edit, Trash2, ArrowRight, X, Send, CheckCircle2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { BlogPost, BlogComment, Book, ReaderReview, AuthorProfile } from '../types';
+import {
+  Plus,
+  Edit,
+  Trash2,
+  ArrowRight,
+  X,
+  Send,
+  CheckCircle2,
+  Star,
+  BookOpen,
+  ExternalLink,
+  MessageSquarePlus,
+  Link2,
+} from 'lucide-react';
 import { ConfirmModal } from './ConfirmModal';
 import { EditableText } from './EditableText';
+import { getBookRatingSummary, DEFAULT_BOOK_COVER_URL } from '../utils/authorData';
+import {
+  getBookPath,
+  getBlogPostPath,
+  resolveBlogConnectedBooks,
+  resolveBlogBacklinks,
+  selectRepresentativeReviews,
+  normalizeProfileUrl,
+} from '../utils/seoData';
 
 interface BlogSectionProps {
   posts: BlogPost[];
+  books?: Book[];
+  reviews?: ReaderReview[];
+  author?: AuthorProfile;
+  selectedPost?: BlogPost | null;
+  onSelectPost?: (post: BlogPost) => void;
+  onClosePost?: () => void;
+  onSelectBook?: (book: Book, initialTab?: 'synopsis' | 'excerpt' | 'reviews') => void;
+  onOpenReviewModal?: (bookId?: string) => void;
   isEditMode: boolean;
   onAddPost: () => void;
   onEditPost: (post: BlogPost) => void;
@@ -20,6 +50,14 @@ interface BlogSectionProps {
 
 export const BlogSection: React.FC<BlogSectionProps> = ({
   posts,
+  books = [],
+  reviews = [],
+  author,
+  selectedPost,
+  onSelectPost,
+  onClosePost,
+  onSelectBook,
+  onOpenReviewModal,
   isEditMode,
   onAddPost,
   onEditPost,
@@ -32,12 +70,47 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
   isStandalonePage = false,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [activeReadingPost, setActiveReadingPost] = useState<BlogPost | null>(null);
+  const [internalActivePost, setInternalActivePost] = useState<BlogPost | null>(null);
   const [deletingPost, setDeletingPost] = useState<BlogPost | null>(null);
 
   const [commentAuthor, setCommentAuthor] = useState('');
   const [commentContent, setCommentContent] = useState('');
   const [commentSuccess, setCommentSuccess] = useState(false);
+
+  const isControlledModal = onSelectPost !== undefined || selectedPost !== undefined;
+  const activeReadingPost = isControlledModal
+    ? selectedPost
+      ? posts.find((p) => p.id === selectedPost.id) || selectedPost
+      : null
+    : internalActivePost;
+
+  useEffect(() => {
+    if (!activeReadingPost) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (onClosePost) onClosePost();
+        else setInternalActivePost(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeReadingPost, onClosePost]);
+
+  const openPost = (post: BlogPost) => {
+    if (onSelectPost) {
+      onSelectPost(post);
+    } else {
+      setInternalActivePost(post);
+    }
+  };
+
+  const closePost = () => {
+    if (onClosePost) {
+      onClosePost();
+    } else {
+      setInternalActivePost(null);
+    }
+  };
 
   const categories = ['all', ...Array.from(new Set(posts.map((p) => p.category)))];
 
@@ -53,22 +126,37 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
       content: commentContent.trim(),
     });
 
-    const newComment: BlogComment = {
-      id: 'comment-' + Date.now(),
-      author: commentAuthor.trim() || 'Romance Reader',
-      date: 'Just now',
-      content: commentContent.trim(),
-    };
-    setActiveReadingPost({
-      ...activeReadingPost,
-      comments: [newComment, ...activeReadingPost.comments],
-    });
+    if (!isControlledModal) {
+      const newComment: BlogComment = {
+        id: 'comment-' + Date.now(),
+        author: commentAuthor.trim() || 'Romance Reader',
+        date: 'Just now',
+        content: commentContent.trim(),
+      };
+      setInternalActivePost({
+        ...activeReadingPost,
+        comments: [newComment, ...activeReadingPost.comments],
+      });
+    }
 
     setCommentAuthor('');
     setCommentContent('');
     setCommentSuccess(true);
     setTimeout(() => setCommentSuccess(false), 3000);
   };
+
+  const activeConnectedBooks = activeReadingPost
+    ? resolveBlogConnectedBooks(activeReadingPost, books, 3)
+    : [];
+  const activeBacklinks =
+    activeReadingPost && author
+      ? resolveBlogBacklinks(activeReadingPost, activeConnectedBooks, author)
+      : [];
+
+  const showcaseThreeBooks =
+    posts.length > 0 && books.length > 0
+      ? resolveBlogConnectedBooks(posts[0], books, 3)
+      : books.slice(0, 3);
 
   return (
     <section
@@ -153,152 +241,465 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
           )}
         </div>
 
-        {/* Articles List */}
+        {/* Articles List with Connected Books, Ratings & Crawlable Backlinks */}
         <div className="divide-y divide-stone-200/70">
-          {filteredPosts.map((post) => (
-            <article
-              key={post.id}
-              className="py-8 group relative flex flex-col md:flex-row md:items-baseline justify-between gap-4"
-            >
-              <div className="space-y-2 max-w-2xl">
-                <div className="text-[11px] uppercase tracking-wider text-stone-400 font-medium flex flex-wrap items-center gap-1.5">
-                  <EditableText
-                    value={post.date}
-                    onSave={(next) => onSavePost?.({ ...post, date: next })}
-                    isEditMode={isEditMode && Boolean(onSavePost)}
-                    as="span"
-                    ariaLabel="Blog post date"
-                  />
-                  <span className="text-stone-300" aria-hidden="true">·</span>
-                  <EditableText
-                    value={post.category}
-                    onSave={(next) => onSavePost?.({ ...post, category: next })}
-                    isEditMode={isEditMode && Boolean(onSavePost)}
-                    as="span"
-                    ariaLabel="Blog post category"
-                  />
-                  <span className="text-stone-300" aria-hidden="true">·</span>
-                  <EditableText
-                    value={post.readTime}
-                    onSave={(next) => onSavePost?.({ ...post, readTime: next })}
-                    isEditMode={isEditMode && Boolean(onSavePost)}
-                    as="span"
-                    ariaLabel="Blog post read time"
-                  />
-                </div>
+          {filteredPosts.map((post, postIndex) => {
+            const connectedBooks = resolveBlogConnectedBooks(post, books, 3);
+            const postHref = getBlogPostPath(post);
 
-                {isEditMode && onSavePost ? (
-                  <EditableText
-                    value={post.title}
-                    onSave={(next) => onSavePost({ ...post, title: next })}
-                    isEditMode={isEditMode}
-                    as={isStandalonePage ? 'h2' : 'h3'}
-                    className="font-editorial text-xl sm:text-2xl text-stone-900 leading-snug"
-                    ariaLabel="Blog post title"
-                  />
-                ) : isStandalonePage ? (
-                  <h2 className="font-editorial text-xl sm:text-2xl text-stone-900 leading-snug">
-                    <button
-                      type="button"
-                      onClick={() => setActiveReadingPost(post)}
-                      className="text-left group-hover:text-stone-600 transition-colors cursor-pointer"
-                    >
-                      {post.title}
-                    </button>
-                  </h2>
-                ) : (
-                  <h3 className="font-editorial text-xl sm:text-2xl text-stone-900 leading-snug">
-                    <button
-                      type="button"
-                      onClick={() => setActiveReadingPost(post)}
-                      className="text-left group-hover:text-stone-600 transition-colors cursor-pointer"
-                    >
-                      {post.title}
-                    </button>
-                  </h3>
-                )}
-
-                <EditableText
-                  value={post.excerpt}
-                  onSave={(next) => onSavePost?.({ ...post, excerpt: next })}
-                  isEditMode={isEditMode && Boolean(onSavePost)}
-                  multiline
-                  as="p"
-                  className="text-xs sm:text-sm text-stone-600 leading-relaxed pt-1"
-                  ariaLabel="Blog post excerpt"
-                />
-
-                <div className="pt-2 flex items-center gap-4 text-xs">
-                  {isEditMode && onUpdatePageCopy ? (
-                    <div className="text-stone-900 font-medium inline-flex items-center gap-1.5">
+            return (
+              <article
+                key={post.id}
+                itemScope
+                itemType="https://schema.org/BlogPosting"
+                className="py-8 group relative flex flex-col gap-5"
+              >
+                <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                  <div className="space-y-2 max-w-3xl">
+                    <div className="text-[11px] uppercase tracking-wider text-stone-400 font-medium flex flex-wrap items-center gap-1.5">
                       <EditableText
-                        value={pageCopy.blogsReadMoreLabel || 'Read entry'}
-                        onSave={(next) => onUpdatePageCopy('blogsReadMoreLabel', next)}
-                        isEditMode={true}
+                        value={post.date}
+                        onSave={(next) => onSavePost?.({ ...post, date: next })}
+                        isEditMode={isEditMode && Boolean(onSavePost)}
                         as="span"
-                        ariaLabel="Read blog entry label"
+                        ariaLabel="Blog post date"
                       />
+                      <span className="text-stone-300" aria-hidden="true">·</span>
+                      <EditableText
+                        value={post.category}
+                        onSave={(next) => onSavePost?.({ ...post, category: next })}
+                        isEditMode={isEditMode && Boolean(onSavePost)}
+                        as="span"
+                        ariaLabel="Blog post category"
+                      />
+                      <span className="text-stone-300" aria-hidden="true">·</span>
+                      <EditableText
+                        value={post.readTime}
+                        onSave={(next) => onSavePost?.({ ...post, readTime: next })}
+                        isEditMode={isEditMode && Boolean(onSavePost)}
+                        as="span"
+                        ariaLabel="Blog post read time"
+                      />
+                    </div>
+
+                    {isEditMode && onSavePost ? (
+                      <EditableText
+                        value={post.title}
+                        onSave={(next) => onSavePost({ ...post, title: next })}
+                        isEditMode={isEditMode}
+                        as={isStandalonePage ? 'h2' : 'h3'}
+                        className="font-editorial text-xl sm:text-2xl text-stone-900 leading-snug"
+                        ariaLabel="Blog post title"
+                      />
+                    ) : isStandalonePage ? (
+                      <h2 className="font-editorial text-xl sm:text-2xl text-stone-900 leading-snug">
+                        <a
+                          href={postHref}
+                          itemProp="headline"
+                          onClick={(e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                            e.preventDefault();
+                            openPost(post);
+                          }}
+                          className="text-left group-hover:text-stone-600 transition-colors cursor-pointer"
+                        >
+                          {post.title}
+                        </a>
+                      </h2>
+                    ) : (
+                      <h3 className="font-editorial text-xl sm:text-2xl text-stone-900 leading-snug">
+                        <a
+                          href={postHref}
+                          itemProp="headline"
+                          onClick={(e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                            e.preventDefault();
+                            openPost(post);
+                          }}
+                          className="text-left group-hover:text-stone-600 transition-colors cursor-pointer"
+                        >
+                          {post.title}
+                        </a>
+                      </h3>
+                    )}
+
+                    <EditableText
+                      value={post.excerpt}
+                      onSave={(next) => onSavePost?.({ ...post, excerpt: next })}
+                      isEditMode={isEditMode && Boolean(onSavePost)}
+                      multiline
+                      as="p"
+                      className="text-xs sm:text-sm text-stone-600 leading-relaxed pt-1"
+                      ariaLabel="Blog post excerpt"
+                    />
+
+                    <div className="pt-2 flex flex-wrap items-center gap-4 text-xs">
+                      {isEditMode && onUpdatePageCopy ? (
+                        <div className="text-stone-900 font-medium inline-flex items-center gap-1.5">
+                          <EditableText
+                            value={pageCopy.blogsReadMoreLabel || 'Read entry'}
+                            onSave={(next) => onUpdatePageCopy('blogsReadMoreLabel', next)}
+                            isEditMode={true}
+                            as="span"
+                            ariaLabel="Read blog entry label"
+                          />
+                          <a
+                            href={postHref}
+                            onClick={(e) => {
+                              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                              e.preventDefault();
+                              openPost(post);
+                            }}
+                            aria-label={`Open ${post.title}`}
+                            className="p-0.5 text-stone-600 hover:text-stone-950 cursor-pointer"
+                          >
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      ) : (
+                        <a
+                          href={postHref}
+                          onClick={(e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                            e.preventDefault();
+                            openPost(post);
+                          }}
+                          className="text-stone-900 hover:text-stone-500 font-medium underline underline-offset-4 inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <span>
+                            {pageCopy.blogsReadMoreLabel ||
+                              (connectedBooks.length === 1
+                                ? 'Read entry & book details'
+                                : `Read entry & ${connectedBooks.length} connected books`)}
+                          </span>
+                          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                        </a>
+                      )}
+                      <span className="text-stone-400 text-[11px]">
+                        {post.comments?.length || 0}{' '}
+                        {(post.comments?.length || 0) === 1 ? 'comment' : 'comments'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {isEditMode && (
+                    <div className="flex items-center gap-2 self-start pt-1 shrink-0">
                       <button
                         type="button"
-                        onClick={() => setActiveReadingPost(post)}
-                        aria-label={`Open ${post.title}`}
-                        className="p-0.5 text-stone-600 hover:text-stone-950 cursor-pointer"
+                        onClick={() => onEditPost(post)}
+                        className="p-1.5 text-stone-500 hover:text-stone-900 border border-stone-200 text-xs cursor-pointer"
+                        title="Edit entry & connected books"
                       >
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <Edit className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingPost(post)}
+                        className="p-1.5 text-stone-500 hover:text-red-600 border border-stone-200 text-xs cursor-pointer"
+                        title="Delete entry"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setActiveReadingPost(post)}
-                      className="text-stone-900 hover:text-stone-500 font-medium underline underline-offset-4 inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>{pageCopy.blogsReadMoreLabel || 'Read entry'}</span>
-                      <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                    </button>
                   )}
-                  <span className="text-stone-400 text-[11px]">
-                    {post.comments?.length || 0} comments
-                  </span>
                 </div>
-              </div>
 
-              {isEditMode && (
-                <div className="flex items-center gap-2 self-start pt-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => onEditPost(post)}
-                    className="p-1.5 text-stone-500 hover:text-stone-900 border border-stone-200 text-xs cursor-pointer"
-                    title="Edit entry"
+                {/* Connected Book Strip on Blog Card (Crawlable Internal & Retailer Backlinks + Ratings) */}
+                {connectedBooks.length > 0 && (
+                  <div
+                    className={
+                      connectedBooks.length === 1
+                        ? 'grid grid-cols-1 max-w-md gap-3 pt-1'
+                        : connectedBooks.length === 2
+                        ? 'grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1'
+                        : 'grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1'
+                    }
                   >
-                    <Edit className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeletingPost(post)}
-                    className="p-1.5 text-stone-500 hover:text-red-600 border border-stone-200 text-xs cursor-pointer"
-                    title="Delete entry"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
-            </article>
-          ))}
+                    {connectedBooks.map((book) => {
+                      const summary = getBookRatingSummary(book, reviews);
+                      const primaryBuy =
+                        book.buyLinks.find((l) => l.isPrimary) || book.buyLinks[0];
+                      const primaryUrl = primaryBuy
+                        ? normalizeProfileUrl(primaryBuy.url) || primaryBuy.url
+                        : '';
+                      const bookHref = getBookPath(book);
+
+                      return (
+                        <div
+                          key={book.id}
+                          className="flex items-center gap-3 p-3 bg-white border border-stone-200/80 hover:border-stone-400 transition-colors"
+                        >
+                          <a
+                            href={bookHref}
+                            onClick={(e) => {
+                              if (!onSelectBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                              e.preventDefault();
+                              onSelectBook(book, 'reviews');
+                            }}
+                            className="w-10 h-14 bg-stone-100 border border-stone-200 shrink-0 overflow-hidden block"
+                          >
+                            <img
+                              src={book.coverImage || DEFAULT_BOOK_COVER_URL}
+                              alt={`${book.title.trim()} cover`}
+                              loading={postIndex === 0 ? 'eager' : 'lazy'}
+                              className="w-full h-full object-cover"
+                            />
+                          </a>
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <a
+                              href={bookHref}
+                              onClick={(e) => {
+                                if (!onSelectBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                                e.preventDefault();
+                                onSelectBook(book, 'synopsis');
+                              }}
+                              className="font-editorial text-sm text-stone-900 hover:underline block truncate"
+                            >
+                              {book.title.trim()}
+                            </a>
+                            <div className="flex items-center gap-1.5 text-[11px] text-stone-500">
+                              {summary.count > 0 && (
+                                <a
+                                  href={bookHref}
+                                  onClick={(e) => {
+                                    if (!onSelectBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                                    e.preventDefault();
+                                    onSelectBook(book, 'reviews');
+                                  }}
+                                  className="inline-flex items-center gap-1 text-stone-700 hover:text-stone-950 font-medium"
+                                >
+                                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                                  <span>{summary.average.toFixed(1)}</span>
+                                  <span className="text-stone-400">({summary.count})</span>
+                                </a>
+                              )}
+                              {primaryBuy && primaryUrl && (
+                                <>
+                                  <span className="text-stone-300" aria-hidden="true">·</span>
+                                  <a
+                                    href={primaryUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-stone-600 hover:text-stone-950 underline underline-offset-2 truncate"
+                                  >
+                                    {primaryBuy.retailer.trim()}
+                                  </a>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
+
+        {/* Dedicated 3-Book Discovery, Reviews & Backlink Hub on /blogs */}
+        {showcaseThreeBooks.length > 0 && (
+          <div className="pt-10 border-t border-stone-200/80 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <span className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 block">
+                  Featured Trilogy & Reader Verification
+                </span>
+                <h2 className="font-editorial text-2xl sm:text-3xl text-stone-900 font-normal mt-1">
+                  Books Featured in the Blog: Reviews &amp; Official Links
+                </h2>
+              </div>
+              {onOpenReviewModal && (
+                <button
+                  type="button"
+                  onClick={() => onOpenReviewModal(showcaseThreeBooks[0]?.id)}
+                  className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 border border-stone-300 bg-white hover:border-stone-900 text-xs font-medium text-stone-800 cursor-pointer"
+                >
+                  <MessageSquarePlus className="w-3.5 h-3.5" />
+                  <span>Write a Reader Review</span>
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {showcaseThreeBooks.map((book) => {
+                const summary = getBookRatingSummary(book, reviews);
+                const bookReviews = selectRepresentativeReviews(
+                  reviews.filter((r) => r.bookId === book.id),
+                  2
+                );
+                const bookHref = getBookPath(book);
+                const isbn = (book.isbn || book.publisherInfo?.isbn13 || '').trim();
+                const pubUrl = normalizeProfileUrl(book.publisherInfo?.url);
+
+                return (
+                  <div
+                    key={book.id}
+                    itemScope
+                    itemType="https://schema.org/Book"
+                    className="bg-white border border-stone-200/90 p-5 flex flex-col justify-between space-y-4"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-3.5">
+                        <a
+                          href={bookHref}
+                          onClick={(e) => {
+                            if (!onSelectBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                            e.preventDefault();
+                            onSelectBook(book, 'synopsis');
+                          }}
+                          className="w-16 h-24 bg-stone-100 border border-stone-200 shrink-0 overflow-hidden block"
+                        >
+                          <img
+                            itemProp="image"
+                            src={book.coverImage || DEFAULT_BOOK_COVER_URL}
+                            alt={`${book.title.trim()} book cover`}
+                            loading="lazy"
+                            className="w-full h-full object-cover"
+                          />
+                        </a>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <a
+                            href={bookHref}
+                            onClick={(e) => {
+                              if (!onSelectBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                              e.preventDefault();
+                              onSelectBook(book, 'synopsis');
+                            }}
+                            itemProp="name"
+                            className="font-editorial text-lg text-stone-900 leading-snug hover:underline block"
+                          >
+                            {book.title.trim()}
+                          </a>
+                          <p className="text-[11px] font-mono text-stone-500">
+                            {book.genre} · {book.releaseDate}
+                          </p>
+                          {summary.count > 0 && (
+                            <div
+                              itemProp="aggregateRating"
+                              itemScope
+                              itemType="https://schema.org/AggregateRating"
+                              className="flex items-center gap-1 text-xs text-stone-800 font-medium pt-0.5"
+                            >
+                              <meta itemProp="ratingValue" content={String(summary.average)} />
+                              <meta itemProp="ratingCount" content={String(summary.count)} />
+                              <meta itemProp="bestRating" content="5" />
+                              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                              <span>{summary.average.toFixed(1)}</span>
+                              <span className="text-stone-400 font-normal">
+                                ({summary.count} reviews)
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="text-[11px] text-stone-600 space-y-0.5 font-mono border-t border-stone-100 pt-2.5">
+                        {book.publisherInfo?.name && (
+                          <p>
+                            Publisher:{' '}
+                            {pubUrl ? (
+                              <a
+                                href={pubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-stone-900 underline underline-offset-2"
+                              >
+                                {book.publisherInfo.name.trim()}
+                              </a>
+                            ) : (
+                              book.publisherInfo.name.trim()
+                            )}
+                          </p>
+                        )}
+                        {isbn && <p>ISBN-13: <span itemProp="isbn">{isbn}</span></p>}
+                      </div>
+
+                      {bookReviews.length > 0 && (
+                        <div className="space-y-2 pt-1">
+                          {bookReviews.map((rev) => (
+                            <div
+                              key={rev.id}
+                              itemProp="review"
+                              itemScope
+                              itemType="https://schema.org/Review"
+                              className="p-2.5 bg-stone-50 border border-stone-200/70 text-xs space-y-1"
+                            >
+                              <div className="flex items-center justify-between text-[10px] font-mono text-stone-500">
+                                <span itemProp="author" itemScope itemType="https://schema.org/Person">
+                                  <span itemProp="name" className="font-semibold text-stone-800">
+                                    {rev.authorName}
+                                  </span>
+                                </span>
+                                <span>{rev.rating}/5 ★</span>
+                              </div>
+                              {rev.reviewTitle && (
+                                <p itemProp="name" className="font-medium text-stone-900">
+                                  {rev.reviewTitle}
+                                </p>
+                              )}
+                              <p itemProp="reviewBody" className="text-stone-600 line-clamp-2 leading-relaxed">
+                                &ldquo;{rev.content}&rdquo;
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pt-3 border-t border-stone-100 space-y-2">
+                      <div className="flex flex-wrap gap-1.5">
+                        {(book.buyLinks || []).map((link, idx) => {
+                          const cleanUrl = normalizeProfileUrl(link.url) || link.url;
+                          return (
+                            <a
+                              key={idx}
+                              href={cleanUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-stone-100 hover:bg-stone-900 hover:text-white text-stone-800 text-[11px] font-mono transition-colors"
+                            >
+                              <span>{link.retailer.trim()}</span>
+                              <ExternalLink className="w-2.5 h-2.5" />
+                            </a>
+                          );
+                        })}
+                      </div>
+                      <a
+                        href={bookHref}
+                        onClick={(e) => {
+                          if (!onSelectBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          e.preventDefault();
+                          onSelectBook(book, 'reviews');
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-stone-900 underline underline-offset-4 hover:text-stone-600"
+                      >
+                        <span>Full Book Details &amp; All {summary.count} Reviews</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Reader Modal */}
+      {/* Rich Reader Modal for Dedicated Blog Article (/blogs/<slug>) */}
       {activeReadingPost && (
         <div
           className="fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setActiveReadingPost(null)}
+          onClick={closePost}
           role="dialog"
           aria-modal="true"
           aria-labelledby="blog-modal-title"
         >
           <div
-            className="bg-white w-full max-w-2xl shadow-2xl p-6 sm:p-8 border border-stone-200 max-h-[90vh] overflow-y-auto space-y-6"
+            itemScope
+            itemType="https://schema.org/BlogPosting"
+            className="bg-white w-full max-w-3xl shadow-2xl p-6 sm:p-8 border border-stone-200 max-h-[90vh] overflow-y-auto space-y-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between border-b border-stone-100 pb-4">
@@ -306,11 +707,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                 <div className="text-[11px] uppercase tracking-wider text-stone-400 font-medium flex flex-wrap items-center gap-1.5">
                   <EditableText
                     value={activeReadingPost.date}
-                    onSave={(next) => {
-                      const updated = { ...activeReadingPost, date: next };
-                      setActiveReadingPost(updated);
-                      onSavePost?.(updated);
-                    }}
+                    onSave={(next) => onSavePost?.({ ...activeReadingPost, date: next })}
                     isEditMode={isEditMode && Boolean(onSavePost)}
                     as="span"
                     ariaLabel="Article modal date"
@@ -318,11 +715,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                   <span className="text-stone-300" aria-hidden="true">·</span>
                   <EditableText
                     value={activeReadingPost.category}
-                    onSave={(next) => {
-                      const updated = { ...activeReadingPost, category: next };
-                      setActiveReadingPost(updated);
-                      onSavePost?.(updated);
-                    }}
+                    onSave={(next) => onSavePost?.({ ...activeReadingPost, category: next })}
                     isEditMode={isEditMode && Boolean(onSavePost)}
                     as="span"
                     ariaLabel="Article modal category"
@@ -330,11 +723,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                   <span className="text-stone-300" aria-hidden="true">·</span>
                   <EditableText
                     value={activeReadingPost.readTime}
-                    onSave={(next) => {
-                      const updated = { ...activeReadingPost, readTime: next };
-                      setActiveReadingPost(updated);
-                      onSavePost?.(updated);
-                    }}
+                    onSave={(next) => onSavePost?.({ ...activeReadingPost, readTime: next })}
                     isEditMode={isEditMode && Boolean(onSavePost)}
                     as="span"
                     ariaLabel="Article modal read time"
@@ -343,35 +732,36 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                 <EditableText
                   id="blog-modal-title"
                   value={activeReadingPost.title}
-                  onSave={(next) => {
-                    const updated = { ...activeReadingPost, title: next };
-                    setActiveReadingPost(updated);
-                    onSavePost?.(updated);
-                  }}
+                  onSave={(next) => onSavePost?.({ ...activeReadingPost, title: next })}
                   isEditMode={isEditMode && Boolean(onSavePost)}
                   as="h2"
                   className="font-editorial text-2xl sm:text-3xl text-stone-900 leading-tight"
                   ariaLabel="Blog article title"
                 />
-                <div className="text-xs text-stone-500 flex items-center gap-1">
-                  <span>By</span>
-                  <EditableText
-                    value={activeReadingPost.authorByline}
-                    onSave={(next) => {
-                      const updated = { ...activeReadingPost, authorByline: next };
-                      setActiveReadingPost(updated);
-                      onSavePost?.(updated);
-                    }}
-                    isEditMode={isEditMode && Boolean(onSavePost)}
-                    as="span"
-                    ariaLabel="Article modal author"
-                  />
+                <div className="text-xs text-stone-500 flex flex-wrap items-center gap-2">
+                  <span className="flex items-center gap-1">
+                    <span>By</span>
+                    <EditableText
+                      value={activeReadingPost.authorByline}
+                      onSave={(next) =>
+                        onSavePost?.({ ...activeReadingPost, authorByline: next })
+                      }
+                      isEditMode={isEditMode && Boolean(onSavePost)}
+                      as="span"
+                      ariaLabel="Article modal author"
+                    />
+                  </span>
+                  <span className="text-stone-300" aria-hidden="true">·</span>
+                  <span className="font-mono text-[11px] text-stone-400">
+                    {getBlogPostPath(activeReadingPost)}
+                  </span>
                 </div>
               </div>
 
               <button
                 type="button"
-                onClick={() => setActiveReadingPost(null)}
+                onClick={closePost}
+                aria-label="Close blog article"
                 className="p-1 text-stone-400 hover:text-stone-700 cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
@@ -387,9 +777,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                       onSave={(next) => {
                         const nextContent = [...activeReadingPost.content];
                         nextContent[idx] = next;
-                        const updated = { ...activeReadingPost, content: nextContent };
-                        setActiveReadingPost(updated);
-                        onSavePost?.(updated);
+                        onSavePost?.({ ...activeReadingPost, content: nextContent });
                       }}
                       isEditMode={isEditMode && Boolean(onSavePost)}
                       multiline
@@ -401,12 +789,10 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        const updated = {
+                        onSavePost({
                           ...activeReadingPost,
                           content: activeReadingPost.content.filter((_, i) => i !== idx),
-                        };
-                        setActiveReadingPost(updated);
-                        onSavePost(updated);
+                        });
                       }}
                       aria-label={`Remove article paragraph ${idx + 1}`}
                       className="p-1 text-stone-400 hover:text-red-600 cursor-pointer shrink-0"
@@ -420,15 +806,13 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    const updated = {
+                    onSavePost({
                       ...activeReadingPost,
                       content: [
                         ...activeReadingPost.content,
                         'Write an additional paragraph for this journal entry.',
                       ],
-                    };
-                    setActiveReadingPost(updated);
-                    onSavePost(updated);
+                    });
                   }}
                   className="inline-flex items-center gap-1 px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium cursor-pointer"
                 >
@@ -437,6 +821,174 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                 </button>
               )}
             </div>
+
+            {/* Connected Books, Live Reader Reviews & Official Bookstore Backlinks */}
+            {activeConnectedBooks.length > 0 && (
+              <div className="pt-6 border-t border-stone-200 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs uppercase tracking-wider text-stone-500 font-semibold flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Featured Books, Reader Reviews &amp; Official Links ({activeConnectedBooks.length})</span>
+                  </h3>
+                  {onOpenReviewModal && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenReviewModal(activeConnectedBooks[0]?.id)}
+                      className="text-[11px] font-mono text-stone-800 underline underline-offset-2 hover:text-stone-500 cursor-pointer"
+                    >
+                      + Add Review
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-4">
+                  {activeConnectedBooks.map((book) => {
+                    const summary = getBookRatingSummary(book, reviews);
+                    const topReviews = selectRepresentativeReviews(
+                      reviews.filter((r) => r.bookId === book.id),
+                      2
+                    );
+                    const bookHref = getBookPath(book);
+                    const isbn = (book.isbn || book.publisherInfo?.isbn13 || '').trim();
+
+                    return (
+                      <div
+                        key={book.id}
+                        className="p-4 bg-stone-50 border border-stone-200/80 space-y-3"
+                      >
+                        <div className="flex items-start gap-3.5">
+                          <a
+                            href={bookHref}
+                            onClick={(e) => {
+                              if (!onSelectBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                              e.preventDefault();
+                              onSelectBook(book, 'synopsis');
+                            }}
+                            className="w-14 h-20 bg-white border border-stone-200 shrink-0 overflow-hidden block"
+                          >
+                            <img
+                              src={book.coverImage || DEFAULT_BOOK_COVER_URL}
+                              alt={`${book.title.trim()} cover`}
+                              className="w-full h-full object-cover"
+                            />
+                          </a>
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <a
+                                href={bookHref}
+                                onClick={(e) => {
+                                  if (!onSelectBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                                  e.preventDefault();
+                                  onSelectBook(book, 'synopsis');
+                                }}
+                                className="font-editorial text-lg text-stone-900 hover:underline"
+                              >
+                                {book.title.trim()}
+                              </a>
+                              {summary.count > 0 && (
+                                <span className="inline-flex items-center gap-1 text-xs font-mono text-stone-800 bg-white px-2 py-0.5 border border-stone-200">
+                                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                                  <span>{summary.average.toFixed(1)}</span>
+                                  <span className="text-stone-400">({summary.count})</span>
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] font-mono text-stone-500">
+                              {book.genre}
+                              {book.publisherInfo?.name ? ` · ${book.publisherInfo.name.trim()}` : ''}
+                              {isbn ? ` · ISBN ${isbn}` : ''}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                              <a
+                                href={bookHref}
+                                onClick={(e) => {
+                                  if (!onSelectBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                                  e.preventDefault();
+                                  onSelectBook(book, 'reviews');
+                                }}
+                                className="text-[11px] font-medium text-stone-900 underline underline-offset-2 hover:text-stone-600"
+                              >
+                                Read Full Book &amp; {summary.count} Reviews
+                              </a>
+                              {(book.buyLinks || []).map((link, idx) => {
+                                const cleanUrl = normalizeProfileUrl(link.url) || link.url;
+                                return (
+                                  <a
+                                    key={idx}
+                                    href={cleanUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-stone-200 hover:border-stone-900 text-[11px] font-mono text-stone-700"
+                                  >
+                                    <span>{link.retailer.trim()}</span>
+                                    <ExternalLink className="w-2.5 h-2.5" />
+                                  </a>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+
+                        {topReviews.length > 0 && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {topReviews.map((rev) => (
+                              <div
+                                key={rev.id}
+                                className="p-2.5 bg-white border border-stone-200/80 text-xs space-y-1"
+                              >
+                                <div className="flex items-center justify-between text-[10px] font-mono text-stone-500">
+                                  <span className="font-semibold text-stone-800">{rev.authorName}</span>
+                                  <span>{rev.rating}/5 ★</span>
+                                </div>
+                                {rev.reviewTitle && (
+                                  <p className="font-medium text-stone-900">{rev.reviewTitle}</p>
+                                )}
+                                <p className="text-stone-600 leading-relaxed line-clamp-2">
+                                  &ldquo;{rev.content}&rdquo;
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Official Backlinks & Authority Citations */}
+            {activeBacklinks.length > 0 && (
+              <div className="pt-4 border-t border-stone-100 space-y-2.5">
+                <h3 className="text-xs uppercase tracking-wider text-stone-500 font-semibold flex items-center gap-1.5">
+                  <Link2 className="w-3.5 h-3.5" />
+                  <span>Official Backlinks &amp; Authority References</span>
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {activeBacklinks.slice(0, 12).map((bl) => (
+                    <a
+                      key={bl.url}
+                      href={bl.url}
+                      target={bl.kind === 'internal' ? undefined : '_blank'}
+                      rel={bl.kind === 'internal' ? undefined : 'noopener noreferrer'}
+                      onClick={(e) => {
+                        if (bl.kind === 'internal' && onSelectBook) {
+                          const matched = books.find((b) => getBookPath(b) === bl.url);
+                          if (matched && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                            e.preventDefault();
+                            onSelectBook(matched, 'reviews');
+                          }
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-stone-50 border border-stone-200 hover:border-stone-900 text-[11px] font-mono text-stone-700"
+                    >
+                      <span>{bl.label}</span>
+                      {bl.kind !== 'internal' && <ExternalLink className="w-2.5 h-2.5 text-stone-400" />}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="pt-6 border-t border-stone-100 space-y-4">
               <h3 className="text-xs uppercase tracking-wider text-stone-400 font-medium">
@@ -489,12 +1041,14 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                             type="button"
                             onClick={() => {
                               onDeleteComment(activeReadingPost.id, cmt.id);
-                              setActiveReadingPost({
-                                ...activeReadingPost,
-                                comments: (activeReadingPost.comments || []).filter(
-                                  (c) => c.id !== cmt.id
-                                ),
-                              });
+                              if (!isControlledModal) {
+                                setInternalActivePost({
+                                  ...activeReadingPost,
+                                  comments: (activeReadingPost.comments || []).filter(
+                                    (c) => c.id !== cmt.id
+                                  ),
+                                });
+                              }
                             }}
                             aria-label={`Delete comment by ${cmt.author}`}
                             className="p-0.5 text-stone-400 hover:text-red-600 cursor-pointer"

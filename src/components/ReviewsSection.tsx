@@ -2,11 +2,13 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Star, MessageSquarePlus, Trash2, CheckCircle2, Filter, Edit, Plus, Search } from 'lucide-react';
 import { Book, ReaderReview } from '../types';
 import { EditableText } from './EditableText';
+import { getBookPath, toIsoDateString } from '../utils/seoData';
 
 interface ReviewsSectionProps {
   reviews: ReaderReview[];
   books: Book[];
   onOpenReviewModal: (defaultBookId?: string) => void;
+  onSelectBook?: (book: Book, initialTab?: 'synopsis' | 'excerpt' | 'reviews') => void;
   onDeleteReview?: (reviewId: string) => void;
   onUpdateReview?: (reviewId: string, updates: Partial<ReaderReview>) => void;
   onEditReview?: (review: ReaderReview) => void;
@@ -22,6 +24,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
   reviews,
   books,
   onOpenReviewModal,
+  onSelectBook,
   onDeleteReview,
   onUpdateReview,
   onEditReview,
@@ -345,18 +348,32 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {visibleReviews.map((review) => (
+              {visibleReviews.map((review) => {
+                const matchedBook = books.find((b) => b.id === review.bookId);
+                const bookHref = matchedBook ? getBookPath(matchedBook) : '';
+                const isoDate = toIsoDateString(review.date);
+
+                return (
               <article
                 key={review.id}
                 itemScope
                 itemType="https://schema.org/Review"
                 className="bg-white border border-zinc-200 p-6 sm:p-7 flex flex-col justify-between hover:border-zinc-400 transition-colors"
               >
+                {isoDate && <meta itemProp="datePublished" content={isoDate} />}
                 <div>
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div>
                       {/* Star Display (clickable in Edit Mode) */}
-                      <div className="flex items-center gap-1 mb-1.5">
+                      <div
+                        itemProp="reviewRating"
+                        itemScope
+                        itemType="https://schema.org/Rating"
+                        className="flex items-center gap-1 mb-1.5"
+                      >
+                        <meta itemProp="ratingValue" content={String(review.rating)} />
+                        <meta itemProp="bestRating" content="5" />
+                        <meta itemProp="worstRating" content="1" />
                         {[1, 2, 3, 4, 5].map((star) =>
                           isEditing && onUpdateReview ? (
                             <button
@@ -391,14 +408,34 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                         </span>
                       </div>
 
-                      <EditableText
-                        value={review.bookTitle}
-                        onSave={(next) => onUpdateReview?.(review.id, { bookTitle: next })}
-                        isEditMode={isEditing && Boolean(onUpdateReview)}
-                        as="span"
-                        className="inline-block text-[11px] font-mono uppercase tracking-wider text-zinc-500 mb-1"
-                        ariaLabel="Reviewed book title"
-                      />
+                      <div itemProp="itemReviewed" itemScope itemType="https://schema.org/Book">
+                        {bookHref && <meta itemProp="url" content={bookHref} />}
+                        {matchedBook && !(isEditing && onUpdateReview) ? (
+                          <a
+                            href={bookHref}
+                            itemProp="name"
+                            onClick={(e) => {
+                              if (!onSelectBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                              e.preventDefault();
+                              onSelectBook(matchedBook, 'reviews');
+                            }}
+                            className="inline-block text-[11px] font-mono uppercase tracking-wider text-zinc-600 hover:text-zinc-950 underline underline-offset-4 mb-1"
+                          >
+                            {review.bookTitle}
+                          </a>
+                        ) : (
+                          <span itemProp="name" className="inline-block mb-1">
+                            <EditableText
+                              value={review.bookTitle}
+                              onSave={(next) => onUpdateReview?.(review.id, { bookTitle: next })}
+                              isEditMode={isEditing && Boolean(onUpdateReview)}
+                              as="span"
+                              className="inline-block text-[11px] font-mono uppercase tracking-wider text-zinc-500"
+                              ariaLabel="Reviewed book title"
+                            />
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     {isEditing && (onEditReview || onDeleteReview) && (
@@ -430,39 +467,45 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                   </div>
 
                   {(review.reviewTitle || isEditing) && (
-                    <EditableText
-                      value={review.reviewTitle || ''}
-                      onSave={(next) => onUpdateReview?.(review.id, { reviewTitle: next })}
-                      isEditMode={isEditing && Boolean(onUpdateReview)}
-                      as="h3"
-                      placeholder="Add review headline"
-                      className="font-serif text-lg text-zinc-900 mb-2 leading-snug"
-                      ariaLabel="Review title"
-                    />
+                    <span itemProp="name" className="block">
+                      <EditableText
+                        value={review.reviewTitle || ''}
+                        onSave={(next) => onUpdateReview?.(review.id, { reviewTitle: next })}
+                        isEditMode={isEditing && Boolean(onUpdateReview)}
+                        as="h3"
+                        placeholder="Add review headline"
+                        className="font-serif text-lg text-zinc-900 mb-2 leading-snug"
+                        ariaLabel="Review title"
+                      />
+                    </span>
                   )}
 
-                  <EditableText
-                    value={review.content}
-                    onSave={(next) => onUpdateReview?.(review.id, { content: next })}
-                    isEditMode={isEditing && Boolean(onUpdateReview)}
-                    multiline
-                    as="p"
-                    className="text-sm text-zinc-600 leading-relaxed"
-                    ariaLabel="Review body"
-                  />
+                  <span itemProp="reviewBody" className="block">
+                    <EditableText
+                      value={review.content}
+                      onSave={(next) => onUpdateReview?.(review.id, { content: next })}
+                      isEditMode={isEditing && Boolean(onUpdateReview)}
+                      multiline
+                      as="p"
+                      className="text-sm text-zinc-600 leading-relaxed"
+                      ariaLabel="Review body"
+                    />
+                  </span>
                 </div>
 
                 <div className="pt-5 mt-5 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500 font-mono">
                   <div className="flex items-center gap-1.5">
                     <span itemProp="author" itemScope itemType="https://schema.org/Person">
-                      <EditableText
-                        value={review.authorName}
-                        onSave={(next) => onUpdateReview?.(review.id, { authorName: next })}
-                        isEditMode={isEditing && Boolean(onUpdateReview)}
-                        as="span"
-                        className="font-medium text-zinc-900"
-                        ariaLabel="Reviewer name"
-                      />
+                      <span itemProp="name">
+                        <EditableText
+                          value={review.authorName}
+                          onSave={(next) => onUpdateReview?.(review.id, { authorName: next })}
+                          isEditMode={isEditing && Boolean(onUpdateReview)}
+                          as="span"
+                          className="font-medium text-zinc-900"
+                          ariaLabel="Reviewer name"
+                        />
+                      </span>
                     </span>
                     {review.verifiedReader && (
                       <span className="inline-flex items-center gap-0.5 text-emerald-600" title="Verified Reader Submission">
@@ -488,7 +531,8 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                   />
                 </div>
               </article>
-            ))}
+                );
+              })}
             </div>
 
             {(searchedReviews.length > visibleCount || visibleCount > REVIEWS_PAGE_SIZE) && (

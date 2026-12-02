@@ -10,6 +10,12 @@ import {
   getBookSlug,
   getBookPath,
   parseBookSlugFromPath,
+  getBlogPostSlug,
+  getBlogPostPath,
+  parseBlogPostSlugFromPath,
+  resolveBlogConnectedBooks,
+  resolveBookConnectedPosts,
+  resolveBlogBacklinks,
   toIsoDateString,
   parsePathnamePage,
   generateRobotsTxt,
@@ -87,9 +93,13 @@ test('generateSchemaGraph links gallery photos, education alumniOf, parents, bir
   const person = schema['@graph'].find((item) => item['@type'] === 'Person');
   assert.ok(person, 'Person entity must exist');
 
-  // Gallery photos connected to Person.image alongside headshot with creditText & copyrightNotice
+  // Gallery photos connected to Person.image alongside headshot & distinct hero image with creditText & copyrightNotice
+  const expectedBaseImages =
+    enrichedData.hero?.heroImage && enrichedData.hero.heroImage !== enrichedData.author.photoUrl
+      ? 2
+      : 1;
   assert.ok(Array.isArray(person.image), 'Person.image must be an array of ImageObjects');
-  assert.equal(person.image.length, 1 + enrichedData.gallery.length);
+  assert.equal(person.image.length, expectedBaseImages + enrichedData.gallery.length);
   assert.equal(person.image[0]['@type'], 'ImageObject');
   assert.equal(person.image[0].creditText, INITIAL_SITE_DATA.author.name);
   assert.ok(
@@ -137,7 +147,7 @@ test('generateSchemaGraph links gallery photos, education alumniOf, parents, bir
 test('getSeoMetadata produces targeted titles, gallery ogImage, safe fallback for data URIs, and clean canonicals', () => {
   for (const route of ALL_SITE_ROUTES) {
     const meta = getSeoMetadata(INITIAL_SITE_DATA, route.id, 'https://example.com');
-    assert.ok(meta.title.includes('Ali Hazelwood'));
+    assert.ok(meta.title.includes('Abhishek Morkhade'));
     assert.ok(meta.description.length >= 40);
     assert.equal(meta.canonicalUrl.includes('#'), false);
     assert.ok(meta.canonicalUrl.startsWith('https://example.com'));
@@ -153,7 +163,7 @@ test('getSeoMetadata produces targeted titles, gallery ogImage, safe fallback fo
   };
   const dataUriMeta = getSeoMetadata(dataUriAuthor, 'home', 'https://example.com');
   assert.equal(dataUriMeta.ogImage.includes('data:'), false);
-  assert.ok(dataUriMeta.ogImage.startsWith('https://example.com/src/assets/'));
+  assert.ok(dataUriMeta.ogImage.startsWith('https://'));
 });
 
 test('sitemap, robots, llms.txt, and crawler fallback include Gallery & About without Contact or Campaigns', () => {
@@ -209,7 +219,13 @@ test('sitemap, robots, llms.txt, and crawler fallback include Gallery & About wi
 });
 
 test('analyzeSeoHealth detects incomplete vs complete Parents & Education checks with 5 routes', () => {
-  const withoutParents = analyzeSeoHealth(INITIAL_SITE_DATA);
+  const withoutParents = analyzeSeoHealth({
+    ...INITIAL_SITE_DATA,
+    author: {
+      ...INITIAL_SITE_DATA.author,
+      parents: { fatherName: '', motherName: '' },
+    },
+  });
   const parentsCheckMissing = withoutParents.checks.find((c) => c.name.includes('Parents'));
   assert.equal(parentsCheckMissing?.passed, false);
 
@@ -272,9 +288,9 @@ test('buildAuthorProfileLinks & normalizeProfileUrl emit LinkedIn, IMDb, and cus
   assert.ok(llms.includes('IMDb: https://www.imdb.com/name/nm1234567/'));
 
   const noscriptHome = generateCrawlerNoscriptHtml(profileData, 'home', 'https://example.com');
-  assert.ok(noscriptHome.includes('<nav aria-label="Official Profiles">'));
-  assert.ok(noscriptHome.includes('href="https://linkedin.com/in/abhishek-morkhade" rel="me noopener noreferrer"'));
-  assert.ok(noscriptHome.includes('href="https://www.imdb.com/name/nm1234567/" rel="me noopener noreferrer"'));
+  assert.ok(noscriptHome.includes('<nav aria-label="Official Profiles"'));
+  assert.ok(noscriptHome.includes('href="https://linkedin.com/in/abhishek-morkhade" rel="me noopener noreferrer" itemprop="sameAs"'));
+  assert.ok(noscriptHome.includes('href="https://www.imdb.com/name/nm1234567/" rel="me noopener noreferrer" itemprop="sameAs"'));
   assert.equal(person.sameAs.includes('https://www.dijkstraagency.com/agent-page.php?agent_id=Le'), false);
 });
 
@@ -325,7 +341,10 @@ test('About page emits FAQPage Schema, knowsLanguage, topics, awards, and remove
 });
 
 test('resolveAuthorFaqs uses custom knowledgeFaqs and syncs custom FAQs and publishersNote to Schema, llms.txt, noscript, and SEO health', () => {
-  const autoResolved = resolveAuthorFaqs(INITIAL_SITE_DATA);
+  const autoResolved = resolveAuthorFaqs({
+    ...INITIAL_SITE_DATA,
+    author: { ...INITIAL_SITE_DATA.author, knowledgeFaqs: undefined },
+  });
   assert.ok(autoResolved.length >= 3);
   assert.ok(autoResolved.every((f) => f.id.startsWith('faq-auto-')));
 
@@ -382,12 +401,12 @@ test('resolveAuthorFaqs uses custom knowledgeFaqs and syncs custom FAQs and publ
 });
 
 test('per-book /books/<slug> URLs, custom/calculated AggregateRating, ISO dates, heroImage, and homeLocation emit cleanly for Google Rich Snippets', () => {
-  const targetBook = INITIAL_SITE_DATA.books[0];
-  assert.equal(getBookSlug(targetBook), 'the-love-hypothesis');
-  assert.equal(getBookPath(targetBook), '/books/the-love-hypothesis');
-  assert.equal(parsePathnamePage('/books/the-love-hypothesis'), 'books');
+  const targetBook = INITIAL_SITE_DATA.books.find((b) => b.title === 'No More Lies') || INITIAL_SITE_DATA.books[0];
+  assert.equal(getBookSlug(targetBook), 'no-more-lies');
+  assert.equal(getBookPath(targetBook), '/books/no-more-lies');
+  assert.equal(parsePathnamePage('/books/no-more-lies'), 'books');
   assert.equal(
-    parseBookSlugFromPath('/books/the-love-hypothesis', INITIAL_SITE_DATA.books)?.id,
+    parseBookSlugFromPath('/books/no-more-lies', INITIAL_SITE_DATA.books)?.id,
     targetBook.id
   );
   assert.equal(toIsoDateString('September 14, 2021'), '2021-09-14');
@@ -399,8 +418,8 @@ test('per-book /books/<slug> URLs, custom/calculated AggregateRating, ISO dates,
       ...INITIAL_SITE_DATA.hero,
       heroImage: '/uploads/custom-hero.jpg',
     },
-    books: INITIAL_SITE_DATA.books.map((b, idx) =>
-      idx === 0 ? { ...b, customRating: 4.8, customReviewCount: 312 } : b
+    books: INITIAL_SITE_DATA.books.map((b) =>
+      b.id === targetBook.id ? { ...b, customRating: 4.8, customReviewCount: 312 } : b
     ),
     reviews: [
       {
@@ -418,7 +437,7 @@ test('per-book /books/<slug> URLs, custom/calculated AggregateRating, ISO dates,
   };
 
   const meta = getSeoMetadata(enrichedData, 'books', 'https://example.com', targetBook.id);
-  assert.equal(meta.canonicalUrl, 'https://example.com/books/the-love-hypothesis');
+  assert.equal(meta.canonicalUrl, 'https://example.com/books/no-more-lies');
   assert.equal(meta.ogType, 'book');
   assert.ok(meta.title.includes(targetBook.title));
   assert.ok(meta.title.includes('4.8'));
@@ -436,10 +455,11 @@ test('per-book /books/<slug> URLs, custom/calculated AggregateRating, ISO dates,
     person.image.some((img: any) => img['@id'] === 'https://example.com/#author-hero'),
     'Distinct heroImage must be linked on Person.image'
   );
-  assert.equal(person.homeLocation?.name, 'Italy');
+  assert.equal(person.sibling?.[0]?.name, 'Yash Morkhade');
+  assert.equal(person.homeLocation?.name, INITIAL_SITE_DATA.author.birthPlace);
 
   const webPage = schema['@graph'].find(
-    (item) => item['@id'] === 'https://example.com/books/the-love-hypothesis#webpage'
+    (item) => item['@id'] === 'https://example.com/books/no-more-lies#webpage'
   );
   assert.ok(webPage);
   assert.equal(webPage.mainEntity?.['@id'], `https://example.com/#book-${targetBook.id}`);
@@ -447,7 +467,7 @@ test('per-book /books/<slug> URLs, custom/calculated AggregateRating, ISO dates,
   const bookNode = schema['@graph'].find(
     (item) => item['@id'] === `https://example.com/#book-${targetBook.id}`
   );
-  assert.equal(bookNode.url, 'https://example.com/books/the-love-hypothesis');
+  assert.equal(bookNode.url, 'https://example.com/books/no-more-lies');
   assert.equal(bookNode.aggregateRating.ratingValue, 4.8);
   assert.equal(bookNode.aggregateRating.ratingCount, 312);
   assert.equal(bookNode.aggregateRating.reviewCount, 312);
@@ -455,7 +475,7 @@ test('per-book /books/<slug> URLs, custom/calculated AggregateRating, ISO dates,
   assert.equal(bookNode.review[0].reviewRating.ratingValue, 5);
 
   const sitemap = generateSitemapXml(enrichedData, 'https://example.com');
-  assert.ok(sitemap.includes('<loc>https://example.com/books/the-love-hypothesis</loc>'));
+  assert.ok(sitemap.includes('<loc>https://example.com/books/no-more-lies</loc>'));
 
   const llms = generateLlmsTxt(enrichedData, 'https://example.com');
   assert.ok(llms.includes('Rating: 4.8/5 (312 reviews)'));
@@ -717,8 +737,351 @@ test('trailing-slash root canonical, legal routes (/privacy, /terms), tracking-p
   assert.equal((secondPass.match(/id="studio-site-data"/g) || []).length, 1);
   assert.ok(secondPass.includes('<link rel="canonical" href="https://www.abhishekmorkhade.in/privacy" />'));
   assert.ok(secondPass.includes('<h1>Privacy Policy — '));
+
+  // <link rel="me"> tags, route-scoped LCP preload, and idempotent non-duplication
+  const expectedProfiles = buildAuthorProfileLinks(enrichedData.author);
+  assert.equal((secondPass.match(/<link\s+rel="me"/g) || []).length, expectedProfiles.length);
+  assert.ok(firstPass.includes('id="lcp-image-preload"'));
+  assert.ok(!secondPass.includes('id="lcp-image-preload"'));
+  const thirdPass = injectRouteSeoIntoHtml(
+    secondPass,
+    enrichedData,
+    'about',
+    'https://www.abhishekmorkhade.in',
+    undefined,
+    { embedSiteData: true }
+  );
+  assert.ok(thirdPass.includes('id="lcp-image-preload"'));
+  assert.equal((thirdPass.match(/id="lcp-image-preload"/g) || []).length, 1);
 });
 
+test('homepage ProfilePage schema, sibling separation, clean Flipkart/GoogleBooks normalization, robots AI-train alignment, and About crawlable social profiles', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
 
+  // Google Books trailing space inside quotes and Flipkart share tracking stripped cleanly
+  const cleanedGoogleBooks = normalizeProfileUrl(
+    'https://www.google.com/search?client=firefox-b-d&udm=books&q=inauthor:%22Abhishek+Morkhade+%22&ved=abc'
+  );
+  assert.equal(cleanedGoogleBooks, 'https://www.google.com/search?udm=books&q=inauthor%3A%22Abhishek+Morkhade%22');
+
+  const cleanedFlipkart = normalizeProfileUrl(
+    'https://www.flipkart.com/whisper-of-the-vanishing/p/itmf28bce38c4dd2?pid=9789355454942&lid=LST123&marketplace=FLIPKART&otracker=search&fm=organic&iid=123&ppt=None&ppn=None&ssid=abc&qH=def&ov_redirect=true'
+  );
+  assert.equal(
+    cleanedFlipkart,
+    'https://www.flipkart.com/whisper-of-the-vanishing/p/itmf28bce38c4dd2?pid=9789355454942'
+  );
+
+  // Homepage emits ProfilePage + WebPage with mainEntity pointing to #author
+  const homeSchema = generateSchemaGraph(INITIAL_SITE_DATA, baseUrl, 'home') as {
+    '@graph': Array<any>;
+  };
+  const homePageNode = homeSchema['@graph'].find((n) => n['@id'] === `${baseUrl}/#webpage`);
+  assert.ok(homePageNode);
+  assert.deepEqual(homePageNode['@type'], ['WebPage', 'ProfilePage']);
+  assert.equal(homePageNode.mainEntity?.['@id'], `${baseUrl}/#author`);
+
+  // Person separates sibling Yash Morkhade from geographic Place homeLocation (Shegaon, Maharashtra)
+  const personNode = homeSchema['@graph'].find((n) => n['@id'] === `${baseUrl}/#author`);
+  assert.equal(personNode.homeLocation?.name, 'Shegaon, Maharashtra');
+  assert.equal(personNode.sibling?.[0]?.name, 'Yash Morkhade');
+  assert.ok(personNode.sameAs.some((u: string) => u.includes('instagram.com/abhishek_morkhade')));
+  assert.ok(personNode.sameAs.some((u: string) => u.includes('goodreads.com/author/show/71218883')));
+  assert.ok(personNode.sameAs.some((u: string) => u.includes('imdb.com/name/nm18938917')));
+  assert.ok(personNode.sameAs.some((u: string) => u.includes('amazon.in/stores/Mr-Abhishek-Nitin-Morkhade')));
+
+  // Publisher whitespace & Amazon share params cleaned inside Schema Book
+  const noMoreLies = homeSchema['@graph'].find((n) => n['@id'] === `${baseUrl}/#book-the-love-hypothesis`);
+  assert.equal(noMoreLies.publisher?.url, 'https://www.amazon.in/dp/9334576790');
+
+  // robots.txt honors Content-Signal: allow search/AI-input bots, disallow AI-training bots
+  const robots = generateRobotsTxt(baseUrl);
+  assert.ok(robots.includes('User-agent: OAI-SearchBot\nAllow: /'));
+  assert.ok(robots.includes('User-agent: PerplexityBot\nAllow: /'));
+  assert.ok(robots.includes('User-agent: GPTBot\nDisallow: /'));
+  assert.ok(robots.includes('User-agent: Google-Extended\nDisallow: /'));
+  assert.ok(robots.includes('User-agent: ClaudeBot\nDisallow: /'));
+
+  // About static fallback exposes Official Author Profiles with itemprop="sameAs"
+  const staticAbout = generateStaticFallbackHtml(INITIAL_SITE_DATA, 'about', baseUrl);
+  assert.ok(staticAbout.includes('<h2>Official Author Profiles</h2>'));
+  assert.ok(staticAbout.includes('rel="me noopener noreferrer" itemprop="sameAs"'));
+  assert.ok(staticAbout.includes('Sibling: Yash Morkhade'));
+});
+
+test('bidirectional Blog <-> 3 Books <-> Reader Reviews <-> Backlinks SEO architecture', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
+  const guidePost = INITIAL_SITE_DATA.blogPosts[0];
+  assert.ok(guidePost, 'Primary guide blog post must exist');
+
+  // Slug & routing for /blogs/<slug>
+  const postSlug = getBlogPostSlug(guidePost);
+  const postPath = getBlogPostPath(guidePost);
+  assert.equal(postPath, `/blogs/${postSlug}`);
+  assert.equal(parsePathnamePage(postPath), 'blogs');
+  assert.equal(parseBlogPostSlugFromPath(postPath, INITIAL_SITE_DATA.blogPosts)?.id, guidePost.id);
+
+  // Connected 3 flagship books + reviews + backlinks
+  const connectedBooks = resolveBlogConnectedBooks(guidePost, INITIAL_SITE_DATA.books, 3);
+  assert.equal(connectedBooks.length, 3);
+  const connectedTitles = connectedBooks.map((b) => b.title.trim());
+  assert.ok(connectedTitles.includes('No More Lies'));
+  assert.ok(connectedTitles.includes('What Are We Now'));
+  assert.ok(connectedTitles.some((t) => t.includes('Murder Muse')));
+
+  // Bidirectional Book -> Blog posts resolution
+  for (const book of connectedBooks) {
+    const linkedPosts = resolveBookConnectedPosts(
+      book,
+      INITIAL_SITE_DATA.blogPosts,
+      INITIAL_SITE_DATA.books
+    );
+    assert.ok(
+      linkedPosts.some((p) => p.id === guidePost.id),
+      `Book ${book.title} must link back to ${guidePost.id}`
+    );
+  }
+
+  // Resolved backlinks include internal /books/<slug>, retailers, publisher, and authority profiles
+  const backlinks = resolveBlogBacklinks(guidePost, connectedBooks, INITIAL_SITE_DATA.author, baseUrl);
+  assert.ok(backlinks.some((l) => l.kind === 'internal' && l.url === `${baseUrl}/books/no-more-lies`));
+  assert.ok(backlinks.some((l) => l.kind === 'retailer' && l.url.includes('amzn.in')));
+  assert.ok(backlinks.some((l) => l.kind === 'retailer' && l.url.includes('play.google.com')));
+  assert.ok(backlinks.some((l) => l.kind === 'authority' && l.url.includes('goodreads.com')));
+
+  // Metadata for /blogs/<slug>
+  const postMeta = getSeoMetadata(
+    INITIAL_SITE_DATA,
+    'blogs',
+    baseUrl,
+    undefined,
+    guidePost.id
+  );
+  assert.equal(postMeta.ogType, 'article');
+  assert.equal(postMeta.canonicalUrl, `${baseUrl}${postPath}`);
+  assert.ok(postMeta.description.length <= 160);
+  assert.ok(postMeta.title.includes('Abhishek Morkhade'));
+
+  // JSON-LD cross-links BlogPosting <-> Book + AggregateRating + Review
+  const schema = generateSchemaGraph(
+    INITIAL_SITE_DATA,
+    baseUrl,
+    'blogs',
+    undefined,
+    guidePost.id
+  ) as { '@graph': Array<any> };
+
+  const webPage = schema['@graph'].find((n) => n['@id'] === `${baseUrl}${postPath}#webpage`);
+  assert.ok(webPage);
+  assert.equal(webPage.mainEntity?.['@id'], `${baseUrl}/#post-${guidePost.id}`);
+
+  const blogPosting = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/#post-${guidePost.id}`);
+  assert.ok(blogPosting);
+  assert.equal(blogPosting.url, `${baseUrl}${postPath}`);
+  assert.equal(blogPosting.about.length, 3);
+  assert.equal(blogPosting.mentions.length, 3);
+  assert.ok(Array.isArray(blogPosting.relatedLink) && blogPosting.relatedLink.includes(`${baseUrl}/books/no-more-lies`));
+  assert.ok(Array.isArray(blogPosting.citation) && blogPosting.citation.some((u: string) => u.includes('goodreads.com')));
+
+  for (const book of connectedBooks) {
+    const bookNode = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/#book-${book.id}`);
+    assert.ok(bookNode);
+    assert.ok(bookNode.aggregateRating?.ratingCount > 0, `${book.title} missing AggregateRating`);
+    assert.ok(Array.isArray(bookNode.review) && bookNode.review.length > 0, `${book.title} missing Reviews`);
+    assert.ok(
+      Array.isArray(bookNode.subjectOf) &&
+        bookNode.subjectOf.some((s: any) => s['@id'] === `${baseUrl}/#post-${guidePost.id}`),
+      `${book.title} missing Book.subjectOf link to BlogPosting`
+    );
+  }
+
+  // Sitemap & llms.txt include /blogs/<slug>
+  const sitemap = generateSitemapXml(INITIAL_SITE_DATA, baseUrl);
+  assert.ok(sitemap.includes(`<loc>${baseUrl}${postPath}</loc>`));
+  const llms = generateLlmsTxt(INITIAL_SITE_DATA, baseUrl);
+  assert.ok(llms.includes(`${baseUrl}${postPath}`));
+
+  // Static HTML fallback on /blogs/<slug> exposes all 3 connected books, reviews, internal links & external backlinks
+  const staticPostHtml = generateStaticFallbackHtml(
+    INITIAL_SITE_DATA,
+    'blogs',
+    baseUrl,
+    undefined,
+    guidePost.id
+  );
+  assert.ok(staticPostHtml.includes('Featured Books &amp; Verified Reader Reviews (3)'));
+  assert.ok(staticPostHtml.includes('href="/books/no-more-lies"'));
+  assert.ok(staticPostHtml.includes('href="/books/what-are-we-now"'));
+  assert.ok(staticPostHtml.includes('itemprop="aggregateRating"'));
+  assert.ok(staticPostHtml.includes('itemprop="reviewBody"'));
+  assert.ok(staticPostHtml.includes('Official Backlinks &amp; External References'));
+  assert.ok(staticPostHtml.includes('https://amzn.in/d/01s69eE0'));
+});
+
+test('1-to-1 specific book linking on No More Lies, What Are We Now, and Murder Muse blog posts', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
+  const expectedMappings: Array<{
+    postId: string;
+    expectedBookId: string;
+    expectedBookPath: string;
+    forbiddenBookPaths: string[];
+  }> = [
+    {
+      postId: 'post-cover-reveal-2027', // No More Lies
+      expectedBookId: 'the-love-hypothesis',
+      expectedBookPath: '/books/no-more-lies',
+      forbiddenBookPaths: ['/books/what-are-we-now', '/books/penguin-s-murder-muse-by-abhishek-morkhade'],
+    },
+    {
+      postId: 'post-tour-announcement', // What Are We Now- A Novel
+      expectedBookId: 'love-on-the-brain',
+      expectedBookPath: '/books/what-are-we-now',
+      forbiddenBookPaths: ['/books/no-more-lies', '/books/penguin-s-murder-muse-by-abhishek-morkhade'],
+    },
+    {
+      postId: 'post-1796203621839', // Muder Muse
+      expectedBookId: 'book-1796020888455',
+      expectedBookPath: '/books/penguin-s-murder-muse-by-abhishek-morkhade',
+      forbiddenBookPaths: ['/books/no-more-lies', '/books/what-are-we-now'],
+    },
+  ];
+
+  for (const spec of expectedMappings) {
+    const post = INITIAL_SITE_DATA.blogPosts.find((p) => p.id === spec.postId);
+    assert.ok(post, `Post ${spec.postId} must exist`);
+
+    const connected = resolveBlogConnectedBooks(post, INITIAL_SITE_DATA.books, 3);
+    assert.equal(connected.length, 1, `${post.title} must resolve to exactly 1 specific book`);
+    assert.equal(connected[0].id, spec.expectedBookId);
+
+    const schema = generateSchemaGraph(
+      INITIAL_SITE_DATA,
+      baseUrl,
+      'blogs',
+      undefined,
+      post.id
+    ) as { '@graph': Array<any> };
+    const postingNode = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/#post-${post.id}`);
+    assert.ok(postingNode);
+    assert.equal(postingNode.about.length, 1, `${post.title} Schema about must reference 1 book`);
+    assert.equal(postingNode.about[0]['@id'], `${baseUrl}/#book-${spec.expectedBookId}`);
+    assert.equal(postingNode.mentions.length, 1);
+
+    const staticHtml = generateStaticFallbackHtml(
+      INITIAL_SITE_DATA,
+      'blogs',
+      baseUrl,
+      undefined,
+      post.id
+    );
+    assert.ok(staticHtml.includes('Featured Books &amp; Verified Reader Reviews (1)'));
+    assert.ok(staticHtml.includes(`href="${spec.expectedBookPath}"`));
+
+    // Featured books section strictly renders only the connected book (before "More Journal Articles")
+    const featuredSection = staticHtml.split('<h2>Official Backlinks')[0];
+    for (const forbidden of spec.forbiddenBookPaths) {
+      assert.equal(
+        featuredSection.includes(forbidden),
+        false,
+        `${post.title} must NOT feature ${forbidden}`
+      );
+    }
+  }
+});
+
+test('whole-site SEO audit across every route, book page, blog post, sitemap, and link hygiene', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
+  const seenTitles = new Set<string>();
+  const seenCanonicals = new Set<string>();
+
+  const targets: Array<{
+    label: string;
+    page: any;
+    expectedCanonical: string;
+    bookId?: string;
+    postId?: string;
+  }> = [
+    ...[...ALL_SITE_ROUTES, ...LEGAL_ROUTES].map((r) => ({
+      label: `route:${r.path}`,
+      page: r.id,
+      expectedCanonical: `${baseUrl}${r.path === '/' ? '/' : r.path}`,
+    })),
+    ...INITIAL_SITE_DATA.books.map((b) => ({
+      label: `book:${b.id}`,
+      page: 'books',
+      bookId: b.id,
+      expectedCanonical: `${baseUrl}${getBookPath(b)}`,
+    })),
+    ...INITIAL_SITE_DATA.blogPosts.map((p) => ({
+      label: `blog:${p.id}`,
+      page: 'blogs',
+      postId: p.id,
+      expectedCanonical: `${baseUrl}${getBlogPostPath(p)}`,
+    })),
+  ];
+
+  for (const target of targets) {
+    const meta = getSeoMetadata(
+      INITIAL_SITE_DATA,
+      target.page,
+      baseUrl,
+      target.bookId,
+      target.postId
+    );
+    assert.ok(meta.title.trim().length > 10, `${target.label} missing title`);
+    assert.equal(seenTitles.has(meta.title), false, `Duplicate title on ${target.label}: ${meta.title}`);
+    seenTitles.add(meta.title);
+
+    assert.ok(meta.description.trim().length >= 30, `${target.label} description too short`);
+    assert.ok(
+      meta.description.length <= 160,
+      `${target.label} description > 160 chars (${meta.description.length})`
+    );
+
+    assert.equal(meta.canonicalUrl, target.expectedCanonical, `${target.label} canonical mismatch`);
+    assert.equal(seenCanonicals.has(meta.canonicalUrl), false, `Duplicate canonical: ${meta.canonicalUrl}`);
+    seenCanonicals.add(meta.canonicalUrl);
+
+    const schema = generateSchemaGraph(
+      INITIAL_SITE_DATA,
+      baseUrl,
+      target.page,
+      target.bookId,
+      target.postId
+    ) as { '@context': string; '@graph': Array<any> };
+    assert.equal(schema['@context'], 'https://schema.org');
+    assert.ok(Array.isArray(schema['@graph']) && schema['@graph'].length >= 5);
+
+    const staticHtml = generateStaticFallbackHtml(
+      INITIAL_SITE_DATA,
+      target.page,
+      baseUrl,
+      target.bookId,
+      target.postId
+    );
+    const h1Count = (staticHtml.match(/<h1[\s>]/g) || []).length;
+    assert.equal(h1Count, 1, `${target.label} must contain exactly 1 <h1>, found ${h1Count}`);
+    assert.equal(/ov_redirect|dijkstraagency|ali hazelwood/i.test(staticHtml), false, `Stale link/copy on ${target.label}`);
+  }
+
+  // Sitemap lists all targets cleanly without tracking query strings
+  const sitemap = generateSitemapXml(INITIAL_SITE_DATA, baseUrl);
+  for (const target of targets) {
+    assert.ok(sitemap.includes(`<loc>${target.expectedCanonical}</loc>`), `Sitemap missing ${target.expectedCanonical}`);
+  }
+  assert.equal(/ov_redirect|ref_=|utm_source/.test(sitemap), false);
+
+  // SEO health telemetry audit
+  const health = analyzeSeoHealth(INITIAL_SITE_DATA);
+  assert.equal(health.score, 100, `Expected 100 SEO score, got ${health.score}`);
+  assert.equal(
+    health.checks.filter((c) => !c.passed).length,
+    0,
+    `Expected zero failed SEO checks, found: ${health.checks
+      .filter((c) => !c.passed)
+      .map((c) => c.name)
+      .join(', ')}`
+  );
+});
 
 

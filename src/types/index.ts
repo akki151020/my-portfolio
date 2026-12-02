@@ -143,6 +143,13 @@ export interface BlogComment {
   content: string;
 }
 
+export interface BlogBacklink {
+  id?: string;
+  label: string;
+  url: string;
+  kind?: 'retailer' | 'authority' | 'internal' | 'publisher';
+}
+
 export interface BlogPost {
   id: string;
   title: string;
@@ -154,6 +161,8 @@ export interface BlogPost {
   content: string[];
   coverImage?: string;
   comments: BlogComment[];
+  relatedBookIds?: string[];
+  backlinks?: BlogBacklink[];
 }
 
 export interface BonusExtra {

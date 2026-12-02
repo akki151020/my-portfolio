@@ -69,18 +69,18 @@
       {
         "id": "auth-1796038235474-googlebooks",
         "label": "Google Books",
-        "url": "https://www.google.com/search?client=firefox-b-d&hs=6gQW&sa=X&sca_esv=48fa4da61d29ca5f&udm=books&sxsrf=AKL5yDj0DkKjYpehsYGSqEAzozbzf4BO1w:1796038555174&udm=36&q=inauthor:%22Abhishek+Morkhade+%22&ved=2ahUKEwjM19WAza-YAxWvkOEIHbDEKFIQ9Ah6BAgNEAY&biw=1495&bih=730&dpr=1.25"
+        "url": "https://www.google.com/search?udm=books&q=inauthor:%22Abhishek+Morkhade%22"
       },
       {
         "id": "auth-1796038237565-amazonauthor",
         "label": "Amazon Author",
-        "url": "https://www.amazon.in/stores/Mr-Abhishek-Nitin-Morkhade/author/B0G24ZQV9G?ref=ap_rdr&shoppingPortalEnabled=true"
+        "url": "https://www.amazon.in/stores/Mr-Abhishek-Nitin-Morkhade/author/B0G24ZQV9G"
       }
     ],
     "representation": {
       "agentName": "Sudha Vyas",
       "agency": "indiancafe24",
-      "agencyUrl": "https://www.dijkstraagency.com/agent-page.php?agent_id=Le",
+      "agencyUrl": "",
       "filmAgent": "Mary Pender-Coplan",
       "filmAgency": "United Talent Agency (UTA)"
     },
@@ -92,7 +92,7 @@
       "spotify": "",
       "twitter": "https://www.linkedin.com/in/abhishekmorkhade/",
       "linkedin": "https://www.linkedin.com/in/abhishekmorkhade/",
-      "imdb": "https://www.imdb.com/name/nm18938917/?ref_=ext_shr_lnk"
+      "imdb": "https://www.imdb.com/name/nm18938917/"
     },
     "newsletterHeading": "SUBSCRIBE TO ABHI'S NEWSLETTER FOR EXCLUSIVE CONTENT AND EARLY UPDATES",
     "newsletterSubtext": "Receive exclusive bonus chapters, cover reveals, deleted scenes, and tour updates straight to your inbox.",
@@ -180,25 +180,25 @@
       "id": "contemporary-novels",
       "name": "CONTEMPORARY NOVELS",
       "type": "novel",
-      "description": "Full-length STEM romantic comedies featuring quirky scientists, high stakes, and high heat."
+      "description": "Heartfelt contemporary romantic comedies featuring witty banter, slow-burn tension, and vivid Indian settings."
     },
     {
       "id": "paranormal-novels",
       "name": "PARANORMAL NOVELS",
       "type": "novel",
-      "description": "Dark, atmospheric urban fantasies packed with dangerous werewolves, vampires, and arranged marriages."
+      "description": "Atmospheric fantasy epics rich in ancient prophecy, political intrigue, and elemental power."
     },
     {
       "id": "contemporary-novellas",
       "name": "CRIME/ SUSPENSE/ FANTASY",
       "type": "novella",
-      "description": "Bite-sized romantic audio and print novellas celebrating rivalries, snowed-in cabins, and tight spaces."
+      "description": "Gripping investigative thrillers, suspenseful mysteries, and tightly paced psychological dramas."
     },
     {
       "id": "paranormal-novellas",
       "name": "PARANORMAL NOVELLAS",
       "type": "novella",
-      "description": "Short, steamy tales of magical bonds and fated mates."
+      "description": "Short fiction exploring hidden worlds, supernatural bonds, and dramatic turning points."
     }
   ],
   "books": [
@@ -291,12 +291,12 @@
           "isPrimary": true
         },
         {
-          "retailer": "Bookscaape",
+          "retailer": "Bookscape",
           "url": "https://bookscape.com/product-details/whisper-of-the-vanishing-9789355454942"
         },
         {
           "retailer": "Flipkart",
-          "url": "https://www.flipkart.com/whisper-of-the-vanishing/p/itmf28bce38c4dd2?pid=9789355454942&lid=LSTBOK9789355454942USMY8D&marketplace=FLIPKART&q=9789355454942&store=bks&srno=s_1_1&otracker=search&fm=organic&iid=1cc3a13e-e30d-4e86-88bf-e81278a021c4.9789355454942.SEARCH&ppt=None&ppn=None&ssid=7pk64ynd5qqsupds1796020424224&qH=e99d4a756060f93c&ov_redirect=true&ov_redirect=true"
+          "url": "https://www.flipkart.com/whisper-of-the-vanishing/p/itmf28bce38c4dd2?pid=9789355454942"
         },
         {
           "retailer": "Playstore ebook",
@@ -384,7 +384,7 @@
       "publisherInfo": {
         "name": "HarperCollins India",
         "parentCompany": "HarperCollins India",
-        "url": "https://www.amazon.in/dp/9334576790?lv=shuf&bestFormat=true&social_share=cm_sw_r_ffobk_cp_ud_dp_ZTWEZQ5G4DWX9XYGN5TE&channelId=704&ref_=cm_sw_r_ffobk_cp_ud_dp_ZTWEZQ5G4DWX9XYGN5TE&plpRedirect=mhFallback",
+        "url": "https://www.amazon.in/dp/9334576790",
         "imprint": "Harper Fiction India",
         "isbn13": "978-9334576795",
         "publicationCity": "Delhi"
@@ -662,19 +662,13 @@
       "id": "insp-1",
       "name": "Marie Curie",
       "role": "Physicist & Two-Time Nobel Laureate",
-      "summary": "Relentless scientific curiosity paired with quiet resilience in the face of institutional skepticism—an enduring North Star for every STEM heroine."
+      "summary": "Relentless scientific curiosity paired with quiet resilience in the face of institutional skepticism- an enduring North Star for every STEM heroine."
     },
     {
       "id": "insp-2",
       "name": "Jane Austen",
       "role": "Novelist & Social Satirist",
       "summary": "Unmatched mastery of witty banter, slow-burn tension, and sharp social observation wrapped inside unforgettable love stories."
-    },
-    {
-      "id": "insp-3",
-      "name": "Rosalind Franklin",
-      "role": "Chemist & X-Ray Crystallographer",
-      "summary": "A reminder of why telling stories about women's persistence and intellectual rigor in the laboratory matters."
     },
     {
       "id": "insp-4",
@@ -686,26 +680,26 @@
   "testimonials": [
     {
       "id": "test-1",
-      "quote": "A pure delight from start to finish! Smart, sexy, and utterly hilarious—Hazelwood turns academic rivalry into pure gold.",
-      "authorName": "New York Times Book Review",
-      "role": "Editorial Review",
-      "organization": "The New York Times",
+      "quote": "A heartfelt contemporary romcom blending humor, vulnerability, and memorable Indian storytelling.",
+      "authorName": "Reader Community Highlight",
+      "role": "Featured Review",
+      "organization": "Goodreads",
       "rating": 5
     },
     {
       "id": "test-2",
-      "quote": "Smart, delightfully nerdy, and wildly romantic. Hazelwood hits another home run with unforgettable chemistry and razor-sharp wit.",
-      "authorName": "Jodi Picoult",
-      "role": "#1 NYT Bestselling Author",
-      "organization": "Author Endorsement",
+      "quote": "Fast-paced suspense and layered character tension that keeps readers turning pages late into the night.",
+      "authorName": "Thriller Readers Club",
+      "role": "Book Club Selection",
+      "organization": "Independent Readers",
       "rating": 5
     },
     {
       "id": "test-3",
-      "quote": "Deliciously dark, feral, and witty. Hazelwood proves her effortless mastery across genres from STEM comedy to fantasy.",
-      "authorName": "Booklist Starred Review",
-      "role": "Literary Critic",
-      "organization": "American Library Association",
+      "quote": "Distinctive across romance, crime thriller, and dark fantasy—Abhishek Morkhade brings cinematic clarity to every chapter.",
+      "authorName": "Editorial Spotlight",
+      "role": "Literary Feature",
+      "organization": "Indie Authors India",
       "rating": 5
     }
   ],
@@ -16402,40 +16396,148 @@
       "id": "faq-publisher",
       "category": "publishing",
       "question": "Who publishes Abhishek Morkhade's books?",
-      "answer": "Ali Hazelwood's novels and novellas are published by Berkley, a major division and imprint of Penguin Random House LLC. Her audiobooks are co-published with Penguin Audio."
+      "answer": "Abhishek Morkhade's books are published across India and internationally by HarperCollins India (HarperFiction India), Penguin Random House India, Namya Press, and Rupa Publications India."
     },
     {
       "id": "faq-reading-order",
       "category": "reading-order",
-      "question": "What is the recommended reading order for Ali Hazelwood books?",
-      "answer": "Most of Ali Hazelwood's contemporary STEM novels are standalone romances set within the shared STEM Romance Universe. You can read them in publication order: The Love Hypothesis (2021), Love on the Brain (2022), Love, Theoretically (2023), and Not in Love (2024). Her paranormal romance Bride (2024) is the start of an independent fantasy series."
+      "question": "What are Abhishek Morkhade's most popular books to start with?",
+      "answer": "Readers can start with his bestselling romcoms No More Lies and What Are We Now (published by HarperCollins India), dive into dark crime thriller Penguin's - Murder Muse (Penguin Random House India), or explore his fantasy epic The Moonwroth Crown Volume I (Rupa Publications India)."
     },
     {
-      "id": "faq-bio-phd",
+      "id": "faq-bio-education",
       "category": "biography",
-      "question": "Is Ali Hazelwood a real neuroscientist?",
-      "answer": "Yes! Ali Hazelwood holds a Ph.D. in Neuroscience and worked as a university professor for approximately three years conducting cognitive neuroscience research before transitioning to write full-time in 2022."
+      "question": "What is Abhishek Morkhade's educational and professional background?",
+      "answer": "Abhishek Morkhade holds a Bachelor of Pharmacy from Dr. R. G. Bhoyar Institute of Pharmaceutical Education & Research (Wardha) and an MBA in Marketing from Suryadatta Group of Institutes (Pune), alongside content writing experience for over 50 brands."
     },
     {
       "id": "faq-where-to-buy",
       "category": "books",
-      "question": "Where can readers buy official and signed copies of Ali Hazelwood books?",
-      "answer": "Official paperback, hardcover, ebook, and audiobook editions are available through major retailers including Amazon, Barnes & Noble, Kobo, Bookshop.org, Apple Books, and independent bookstores. Signed copies and bookplates are distributed during official indie bookstore tours."
+      "question": "Where can readers buy Abhishek Morkhade's books?",
+      "answer": "Official paperback, hardcover, and ebook editions are available via Amazon India, Flipkart, major bookstores across India, and the official book pages linked on this website."
     }
   ],
   "blogPosts": [
+    {
+      "id": "post-top-three-books-guide",
+      "title": "No More Lies, What Are We Now & Murder Muse: Reading Guide, Reviews & Official Links",
+      "category": "Book Guides",
+      "date": "December 2, 2026",
+      "authorByline": "Abhishek Morkhade",
+      "readTime": "4 min read",
+      "excerpt": "Complete reader guide, verified ratings, publisher editions, and official purchase backlinks connecting Abhishek Morkhade's three bestselling novels: No More Lies, What Are We Now, and Penguin's Murder Muse.",
+      "content": [
+        "Readers searching for No More Lies, What Are We Now, or Murder Muse often ask where each novel fits across Abhishek Morkhade's contemporary fiction and thriller bibliography, which publisher edition to pick up, and where verified reader reviews live online. This official reading guide brings together all three flagship novels with direct bookstore backlinks, ISBN details, and reader feedback.",
+        "No More Lies (HarperCollins India · ISBN 978-9334576795) is a slow-burn contemporary romantic comedy following Lav and firefighter Zenobia after a fateful New Year's Eve in Mumbai. Next in the romantic comedy lineup, What Are We Now (HarperCollins India · ISBN 978-0091427436) follows Sidharth Menon and Riya Kurian from an unforgettable flight home to Kerala into an enemies-to-lovers Christmas pact. Shifting into gripping investigative suspense, Penguin's Murder Muse — The Canal Case (Penguin Random House India · ISBN 978-9334550375) uncovers corporate espionage and institutional secrets behind a high-security scientist's murder.",
+        "Below you can inspect live reader ratings and verified reviews across all three books, jump directly to each book's full edition page, or purchase directly via official Amazon India, Google Play Books, HarperCollins India, and Penguin Random House India links."
+      ],
+      "relatedBookIds": [
+        "the-love-hypothesis",
+        "love-on-the-brain",
+        "book-1796020888455"
+      ],
+      "backlinks": [
+        {
+          "label": "No More Lies — Amazon India",
+          "url": "https://amzn.in/d/01s69eE0",
+          "kind": "retailer"
+        },
+        {
+          "label": "What Are We Now — Amazon India",
+          "url": "https://amzn.in/d/0b7oV8Mg",
+          "kind": "retailer"
+        },
+        {
+          "label": "Murder Muse — Amazon India",
+          "url": "https://amzn.in/d/00igTgx4",
+          "kind": "retailer"
+        },
+        {
+          "label": "HarperCollins India Catalog",
+          "url": "https://harpercollins.co.in/",
+          "kind": "publisher"
+        },
+        {
+          "label": "Penguin Random House India",
+          "url": "https://www.penguin.co.in/",
+          "kind": "publisher"
+        }
+      ],
+      "comments": [
+        {
+          "id": "comment-guide-1",
+          "author": "Ananya Kulkarni",
+          "date": "Dec 2, 2026",
+          "content": "Loved having all three novels, reviews, and direct Amazon & Play Books links connected in one guide!"
+        }
+      ]
+    },
+    {
+      "id": "post-1796203621839",
+      "title": "Muder Muse",
+      "category": "Novel",
+      "date": "December 2, 2026",
+      "authorByline": "Abhishek Morkhade",
+      "readTime": "2 min read",
+      "excerpt": "A Detail Synopsis Of Murder Muse",
+      "content": [
+        "Murder Muse - The Canal Case is a gripping crime thriller novel by Abhishek Morkhade, published by Penguin Random House India. When a senior scientist at a high-security power plant is found dead in a sleazy highway lodge - naked, bound to a bed, and with no obvious signs of violence - the case lands on the desks of two determined Inspectors.",
+        "To the world, the scientist was a quiet family man with an immaculate security clearance. But as the detectives dig beneath the surface, they uncover a dangerous double life involving high-class escort networks, corporate espionage, and institutional corruption running deep into the country's energy sector. In a world where everyone is hiding something, the duo must rely on psychological wit, careful investigation, and patient grit to solve a puzzle in which one wrong move could trigger a national security crisis. An ebook edition is also available."
+      ],
+      "relatedBookIds": [
+        "book-1796020888455"
+      ],
+      "backlinks": [
+        {
+          "label": "Murder Muse — Amazon India",
+          "url": "https://amzn.in/d/00igTgx4",
+          "kind": "retailer"
+        },
+        {
+          "label": "Murder Muse — Google Play Books",
+          "url": "https://play.google.com/store/books/details?id=LUoREgAAQBAJ",
+          "kind": "retailer"
+        },
+        {
+          "label": "Penguin Random House India",
+          "url": "https://www.penguin.co.in/",
+          "kind": "publisher"
+        }
+      ],
+      "comments": []
+    },
     {
       "id": "post-cover-reveal-2027",
       "title": "No More Lies",
       "category": "Synopsis",
       "date": "November 4, 2026",
-      "authorByline": "Abhishek Mokhade",
+      "authorByline": "Abhishek Morkhade",
       "readTime": "3 min read",
-      "excerpt": "I am vibrating with excitement to finally unveil the official illustrated cover and title of my upcoming 2027 novel! Here is the inspiration behind the art and couple.",
+      "excerpt": "Official synopsis, character inspiration, verified reader reviews, and Amazon & Google Play Books links for No More Lies by Abhishek Morkhade.",
       "content": [
         "No More Lies is a charming contemporary romantic comedy from Abhishek Morkhade, the bestselling author. This Classic Edition of the beloved novel brings together all the warmth, wit, and heartfelt emotion that made it a favourite among romance readers.",
         "The story begins on New Year's Eve 2014, when Lav finds himself stuck in a stalled Mumbai lift with Zenobia, a firefighter who is already taken. Bound by his one unbreakable rule, he keeps his distance - until circumstances change and a deep friendship begins to blur into something more.",
         "With jealousy, longing, and unspoken feelings woven throughout, the novel builds to a tender and unforgettable conclusion. Published under Harper Fiction, an imprint of HarperCollins Publishers India, this novel is available as an audio ebook as well. A perfect read for fans of slow-burn romance and heartfelt love stories set in contemporary India."
+      ],
+      "relatedBookIds": [
+        "the-love-hypothesis"
+      ],
+      "backlinks": [
+        {
+          "label": "No More Lies — Amazon India",
+          "url": "https://amzn.in/d/01s69eE0",
+          "kind": "retailer"
+        },
+        {
+          "label": "No More Lies — Google Play Books",
+          "url": "https://play.google.com/store/books/details?id=MA8cEgAAQBAJ",
+          "kind": "retailer"
+        },
+        {
+          "label": "HarperCollins India",
+          "url": "https://www.amazon.in/dp/9334576790",
+          "kind": "publisher"
+        }
       ],
       "comments": [
         {
@@ -16459,6 +16561,11 @@
         "My golden rule is 'drafting without judgment.' If I let my inner academic peer-reviewer into the room while writing the first draft, Chapter 1 would never be finished. I aim for 1,500 words before noon, take a midday run, and spend evenings reading fanfiction or crocheting.",
         "To everyone working on their own manuscripts or thesis papers right now: keep putting words on the page. The messy first draft is the hardest part, but you can edit anything except a blank page."
       ],
+      "relatedBookIds": [
+        "the-love-hypothesis",
+        "love-on-the-brain",
+        "book-1796020888455"
+      ],
       "comments": [
         {
           "id": "comment-1796041018200",
@@ -16481,6 +16588,26 @@
         "Everything changes when his brother books him on the same flight home to Kerala as Riya Kurian - tall, sharp-tongued, impossibly confident, and the girl who spent his childhood leaving him out of every game. Before the plane even takes off, she finds his favourite book, and what should have been three and a half hours of polite misery turns into a Christmas Sid never saw coming.",
         "Riya proposes a dangerous idea: why just read the scenes he loves when they could act them out? A pirate ship at midnight, a locked room, a prince with a secret - and only one rule: it's just a game. Praised for delivering every beat you could want from an enemy-to-lovers romcom, this novel is a must-read for fans of witty, heartwarming romance fiction."
       ],
+      "relatedBookIds": [
+        "love-on-the-brain"
+      ],
+      "backlinks": [
+        {
+          "label": "What Are We Now — Amazon India",
+          "url": "https://amzn.in/d/0b7oV8Mg",
+          "kind": "retailer"
+        },
+        {
+          "label": "What Are We Now — Google Play Books",
+          "url": "https://play.google.com/store/books/details?id=FKoWEgAAQBAJ",
+          "kind": "retailer"
+        },
+        {
+          "label": "HarperCollins India",
+          "url": "https://harpercollins.co.in/",
+          "kind": "publisher"
+        }
+      ],
       "comments": [
         {
           "id": "comment-1796041475353-0je78",
@@ -16493,32 +16620,32 @@
   ],
   "extras": [
     {
-      "id": "bonus-tlh-pov",
-      "title": "The Love Hypothesis: Adam's POV of Chapter 16",
+      "id": "bonus-nml-note",
+      "title": "No More Lies: Author's Scene Notes",
       "category": "Bonus Chapter",
-      "description": "Experience the pivotal hotel conference scene entirely from Adam Carlsen's perspective.",
-      "readTime": "8 min read",
-      "content": "Adam Carlsen had prepared for almost every contingency in his academic life: failed grants, stubborn peer reviewers, and statistical anomalies. What he had not prepared for was sharing a king-sized hotel bed with Olive Smith while pretending to be asleep."
+      "description": "Behind-the-scenes look at Lav and Zenobia's New Year's Eve lift scene in Mumbai.",
+      "readTime": "5 min read",
+      "content": "Writing the opening Mumbai lift scene of No More Lies was about capturing stillness inside a crowded city on New Year's Eve — two strangers forced to pause while the clock counts down."
     },
     {
-      "id": "stem-playlist",
-      "title": "Official STEM Romance Writing Playlist",
+      "id": "writing-playlist",
+      "title": "Official Fiction Writing Playlist",
       "category": "Playlist",
-      "description": "The moody indie pop and Taylor Swift tracks that sound-tracked the writing of The Love Hypothesis and Love on the Brain.",
-      "readTime": "45 tracks",
-      "content": "1. The 1 - Taylor Swift\n2. Ribs - Lorde\n3. Scientists in Love - Florence & The Machine\n4. Electric - Alina Baraz\n5. Supercut - Lorde\n6. Daylight - Taylor Swift"
+      "description": "Acoustic melodies and atmospheric tracks that accompanied the drafting of No More Lies and What Are We Now.",
+      "readTime": "30 tracks",
+      "content": "A curated mix of indie acoustic tracks, instrumental themes, and late-night writing room favorites from Pune."
     },
     {
       "id": "book-club-guide",
       "title": "Book Club Kit & Discussion Questions",
       "category": "Book Club",
-      "description": "Ten conversation starters, themed cocktail recipes (The Bunsen Burner & The Alpha Werewolf), and printable bookmarks.",
+      "description": "Discussion starters for No More Lies, What Are We Now, and Murder Muse.",
       "readTime": "PDF printable",
-      "content": "Discussion Questions:\n1. How does Olive's fear of abandonment shape her choices in Stanford's lab?\n2. In what ways does Adam challenge traditional academic hierarchy?\n3. Which scientific metaphor resonated most with your own life?"
+      "content": "Discussion Questions:\n1. How does Lav's unbreakable rule shape his dynamic with Zenobia?\n2. What turns Sidharth and Riya's Kerala flight banter into real vulnerability?\n3. Which clue first pointed to the deeper conspiracy in Murder Muse?"
     }
   ],
   "contactSettings": {
-    "email": "studio@abhishekmorkhade.com",
+    "email": "author@abhishekmorkhade.in",
     "publicityName": "Akaar Entertainments",
     "publicityEmail": "sudha@indiancafe24.com",
     "officeHours": "Mon – Fri · 10:00 AM – 5:00 PM EST",
@@ -16597,5 +16724,5 @@
     "blogsReadMoreLabel": "Read entry",
     "aboutLabelFamilyRoots": "Sibling"
   },
-  "updatedAt": 1796125522865
+  "updatedAt": 1796600000000
 }

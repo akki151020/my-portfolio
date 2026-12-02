@@ -31,6 +31,7 @@ import { SEOInspector } from './SEOInspector';
 import { ConfirmModal } from './ConfirmModal';
 import { resolveImageSrc } from '../utils/imageUpload';
 import { resolveAuthorFaqs, buildAuthorKnowledgeFaqs } from '../utils/seoData';
+import { DEFAULT_BOOK_COVER_URL } from '../utils/authorData';
 
 interface EditorDrawerProps {
   isOpen: boolean;
@@ -58,7 +59,7 @@ interface EditorDrawerProps {
 }
 
 const BRUSH_COLOR_PRESETS = [
-  { name: 'Hazelwood Sky', color: '#7BB8C9' },
+  { name: 'Coastal Sky', color: '#7BB8C9' },
   { name: 'Romance Rose', color: '#E0929F' },
   { name: 'Sage Green', color: '#8FA89B' },
   { name: 'Sunset Peach', color: '#E8A27C' },
@@ -1190,12 +1191,12 @@ export const EditorDrawer: React.FC<EditorDrawerProps> = ({
                                 <img
                                   src={resolveImageSrc(
                                     book.coverImage,
-                                    '/src/assets/images/book_cover_hypothesis_1793976660929.jpg'
+                                    DEFAULT_BOOK_COVER_URL
                                   )}
                                   alt={book.title}
                                   onError={(e) => {
                                     (e.currentTarget as HTMLImageElement).src =
-                                      '/src/assets/images/book_cover_hypothesis_1793976660929.jpg';
+                                      DEFAULT_BOOK_COVER_URL;
                                   }}
                                   className="w-10 h-14 object-cover border border-stone-200"
                                 />

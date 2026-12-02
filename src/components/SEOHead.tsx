@@ -4,30 +4,52 @@ import {
   generateSchemaGraph,
   getSeoMetadata,
   parseBookSlugFromPath,
+  parseBlogPostSlugFromPath,
+  buildAuthorProfileLinks,
 } from '../utils/seoData';
+import { DEFAULT_AUTHOR_PORTRAIT_URL } from '../utils/authorData';
 
 interface SEOHeadProps {
   siteData: SiteData;
   activeSection: string;
   selectedBookId?: string;
+  selectedPostId?: string;
 }
 
 export const SEOHead: React.FC<SEOHeadProps> = ({
   siteData,
   activeSection,
   selectedBookId,
+  selectedPostId,
 }) => {
   useEffect(() => {
     const baseUrl = window.location.origin;
     const bookFromPath = parseBookSlugFromPath(window.location.pathname, siteData.books);
+    const postFromPath = parseBlogPostSlugFromPath(
+      window.location.pathname,
+      siteData.blogPosts || []
+    );
     const focusedBookId =
       activeSection === 'books'
         ? selectedBookId || bookFromPath?.id
         : selectedBookId || undefined;
+    const focusedPostId = focusedBookId
+      ? undefined
+      : activeSection === 'blogs'
+      ? selectedPostId || postFromPath?.id
+      : selectedPostId || undefined;
     const effectivePage: PageId = focusedBookId
       ? 'books'
+      : focusedPostId
+      ? 'blogs'
       : ((activeSection as PageId) || 'home');
-    const meta = getSeoMetadata(siteData, effectivePage, baseUrl, focusedBookId);
+    const meta = getSeoMetadata(
+      siteData,
+      effectivePage,
+      baseUrl,
+      focusedBookId,
+      focusedPostId
+    );
     const cleanCanonicalUrl = meta.canonicalUrl.startsWith('http')
       ? meta.canonicalUrl
       : `${baseUrl}${meta.canonicalUrl === '/' ? '/' : meta.canonicalUrl}`;
@@ -36,7 +58,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       ? siteData.author.photoUrl.startsWith('http')
         ? siteData.author.photoUrl
         : `${baseUrl}${siteData.author.photoUrl}`
-      : `${baseUrl}/src/assets/images/author_portrait_1793976661045.jpg`;
+      : DEFAULT_AUTHOR_PORTRAIT_URL;
     const routeImage = meta.ogImage || fallbackPortrait;
 
     // 1. Update Document Title
@@ -89,6 +111,15 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     }
     canonical.href = cleanCanonicalUrl;
 
+    // 3b. Sync <link rel="me"> profile verification tags
+    document.querySelectorAll('link[rel="me"]').forEach((el) => el.remove());
+    for (const profileLink of buildAuthorProfileLinks(siteData.author)) {
+      const meLink = document.createElement('link');
+      meLink.rel = 'me';
+      meLink.href = profileLink.url;
+      document.head.appendChild(meLink);
+    }
+
     // 4. Update Schema.org JSON-LD structured data graph
     let scriptTag = document.getElementById('schema-ld-json') as HTMLScriptElement | null;
     if (!scriptTag) {
@@ -101,10 +132,11 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       siteData,
       baseUrl,
       effectivePage,
-      focusedBookId
+      focusedBookId,
+      focusedPostId
     );
     scriptTag.textContent = JSON.stringify(schemaGraph);
-  }, [siteData, activeSection, selectedBookId]);
+  }, [siteData, activeSection, selectedBookId, selectedPostId]);
 
   return null;
 };

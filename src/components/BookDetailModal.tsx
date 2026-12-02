@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Book, ReaderReview } from '../types';
-import { syncBookEditionFields, getBookRatingSummary } from '../utils/authorData';
+import { Book, ReaderReview, BlogPost } from '../types';
+import { syncBookEditionFields, getBookRatingSummary, DEFAULT_BOOK_COVER_URL } from '../utils/authorData';
+import { getBlogPostPath, resolveBookConnectedPosts, normalizeProfileUrl } from '../utils/seoData';
 import {
   X,
   ShoppingBag,
@@ -34,6 +35,9 @@ interface BookDetailModalProps {
   onUpdateReview?: (reviewId: string, updates: Partial<ReaderReview>) => void;
   onEditReview?: (review: ReaderReview) => void;
   onDeleteReview?: (reviewId: string) => void;
+  blogPosts?: BlogPost[];
+  allBooks?: Book[];
+  onSelectBlogPost?: (post: BlogPost) => void;
   pageCopy?: Record<string, string>;
   onUpdatePageCopy?: (key: string, value: string) => void;
 }
@@ -52,6 +56,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   onUpdateReview,
   onEditReview,
   onDeleteReview,
+  blogPosts = [],
+  allBooks = [],
+  onSelectBlogPost,
   pageCopy = {},
   onUpdatePageCopy,
 }) => {
@@ -165,7 +172,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 <EditableImage
                   itemProp="image"
                   src={book.coverImage}
-                  fallbackSrc="/src/assets/images/book_cover_hypothesis_1793976660929.jpg"
+                  fallbackSrc={DEFAULT_BOOK_COVER_URL}
                   alt={`${book.title.trim()}${
                     authorName && !book.title.toLowerCase().includes(authorName.toLowerCase())
                       ? ` by ${authorName}`
@@ -239,17 +246,31 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 </div>
                 <div className="flex flex-wrap items-baseline gap-1">
                   <span className="text-zinc-500">Publisher:</span>
-                  <EditableText
-                    value={publisher.name}
-                    onSave={(next) =>
-                      onSaveBook?.(syncBookEditionFields(book, {}, { name: next }))
-                    }
-                    isEditMode={canInlineEdit}
-                    as="span"
-                    placeholder="Add publisher"
-                    className="text-zinc-900 font-semibold"
-                    ariaLabel="Publisher name"
-                  />
+                  {!canInlineEdit && normalizeProfileUrl(publisher.url) ? (
+                    <a
+                      href={normalizeProfileUrl(publisher.url)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      itemProp="url"
+                      className="text-zinc-900 font-semibold underline underline-offset-2 hover:text-zinc-600"
+                    >
+                      <span itemProp="name">{publisher.name.trim()}</span>
+                    </a>
+                  ) : (
+                    <span itemProp="name">
+                      <EditableText
+                        value={publisher.name}
+                        onSave={(next) =>
+                          onSaveBook?.(syncBookEditionFields(book, {}, { name: next }))
+                        }
+                        isEditMode={canInlineEdit}
+                        as="span"
+                        placeholder="Add publisher"
+                        className="text-zinc-900 font-semibold"
+                        ariaLabel="Publisher name"
+                      />
+                    </span>
+                  )}
                 </div>
                 {(publisher.imprint || canInlineEdit) && (
                   <div className="flex flex-wrap items-baseline gap-1">
@@ -347,7 +368,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               <div className="w-full mt-5 space-y-2">
                 {primaryBuyLink && (
                   <a
-                    href={primaryBuyLink.url}
+                    href={normalizeProfileUrl(primaryBuyLink.url) || primaryBuyLink.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-zinc-900 text-white text-xs uppercase tracking-widest font-mono hover:bg-zinc-800 transition-colors shadow-xs"
@@ -374,7 +395,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                         .map((link, idx) => (
                           <a
                             key={idx}
-                            href={link.url}
+                            href={normalizeProfileUrl(link.url) || link.url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="px-2.5 py-1.5 text-center text-xs bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-700 font-mono transition-colors truncate"
@@ -987,6 +1008,44 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   ))}
                 </div>
               )}
+
+              {/* Connected Blog Articles & Backlinks */}
+              {(() => {
+                const connectedPosts = resolveBookConnectedPosts(
+                  book,
+                  blogPosts,
+                  allBooks.length > 0 ? allBooks : [book]
+                );
+                if (connectedPosts.length === 0) return null;
+                return (
+                  <div className="pt-4 border-t border-zinc-200 space-y-2.5">
+                    <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 block">
+                      Featured in Author Blog &amp; Book Guides ({connectedPosts.length})
+                    </span>
+                    <div className="space-y-2">
+                      {connectedPosts.map((post) => (
+                        <a
+                          key={post.id}
+                          href={getBlogPostPath(post)}
+                          onClick={(e) => {
+                            if (!onSelectBlogPost || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                            e.preventDefault();
+                            onSelectBlogPost(post);
+                          }}
+                          className="block p-3 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 transition-colors"
+                        >
+                          <p className="text-xs font-serif font-semibold text-zinc-900">
+                            {post.title.trim()}
+                          </p>
+                          <p className="text-[11px] text-zinc-600 line-clamp-2 mt-0.5">
+                            {post.excerpt}
+                          </p>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Content Warnings Accordion */}
               {((book.contentWarnings && book.contentWarnings.length > 0) || canInlineEdit) && (

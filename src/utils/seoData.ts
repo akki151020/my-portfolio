@@ -1,6 +1,10 @@
-import type { SiteData, PageId, AuthorProfile, Book } from '../types/index.ts';
+import type { SiteData, PageId, AuthorProfile, Book, BlogPost } from '../types/index.ts';
 import { buildHeroImageAlt, buildGalleryImageAlt } from './imageAlt.ts';
-import { getBookRatingSummary } from './authorData.ts';
+import {
+  getBookRatingSummary,
+  DEFAULT_AUTHOR_PORTRAIT_URL,
+  DEFAULT_BOOK_COVER_URL,
+} from './authorData.ts';
 
 export interface SiteRouteConfig {
   id: PageId;
@@ -76,11 +80,37 @@ export function parseBookSlugFromPath(pathname: string, books: Book[]): Book | u
   return books.find((b) => getBookSlug(b) === slug || b.id.toLowerCase() === slug);
 }
 
+export function getBlogPostSlug(post: Pick<BlogPost, 'id' | 'title'>): string {
+  const slug = (post.title || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug || post.id;
+}
+
+export function getBlogPostPath(post: Pick<BlogPost, 'id' | 'title'>): string {
+  return `/blogs/${getBlogPostSlug(post)}`;
+}
+
+export function parseBlogPostSlugFromPath(
+  pathname: string,
+  posts: BlogPost[] = []
+): BlogPost | undefined {
+  const cleanPath = (pathname || '/').split('?')[0].replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (!cleanPath.startsWith('blogs/')) return undefined;
+  const slug = cleanPath.slice('blogs/'.length).trim();
+  if (!slug) return undefined;
+  return posts.find((p) => getBlogPostSlug(p) === slug || p.id.toLowerCase() === slug);
+}
+
 export function parsePathnamePage(pathname: string, hash = ''): PageId {
   const cleanPath = (pathname || '/').split('?')[0].replace(/^\/+|\/+$/g, '').toLowerCase();
   if (cleanPath) {
     if (cleanPath === 'books' || cleanPath.startsWith('books/')) {
       return 'books';
+    }
+    if (cleanPath === 'blogs' || cleanPath.startsWith('blogs/')) {
+      return 'blogs';
     }
     if (VALID_PAGE_IDS.has(cleanPath)) {
       return cleanPath as PageId;
@@ -93,6 +123,9 @@ export function parsePathnamePage(pathname: string, hash = ''): PageId {
   if (cleanHash) {
     if (cleanHash === 'books' || cleanHash.startsWith('books/')) {
       return 'books';
+    }
+    if (cleanHash === 'blogs' || cleanHash.startsWith('blogs/')) {
+      return 'blogs';
     }
     if (VALID_PAGE_IDS.has(cleanHash)) {
       return cleanHash as PageId;
@@ -118,7 +151,7 @@ export function toIsoDateString(rawDate?: string): string | undefined {
   return `${y}-${m}-${d}`;
 }
 
-const DEFAULT_PORTRAIT_FALLBACK = '/src/assets/images/author_portrait_1793976661045.jpg';
+const DEFAULT_PORTRAIT_FALLBACK = DEFAULT_AUTHOR_PORTRAIT_URL;
 
 function normalizeUrl(
   url: string | undefined,
@@ -216,6 +249,32 @@ const TRACKING_QUERY_PARAMS = new Set([
   'dib_tag',
   'qid',
   'sr',
+  'lv',
+  'bestformat',
+  'social_share',
+  'channelid',
+  'plpredirect',
+  'lid',
+  'marketplace',
+  'otracker',
+  'fm',
+  'iid',
+  'ppt',
+  'ppn',
+  'ssid',
+  'qh',
+  'ov_redirect',
+  'srno',
+  'store',
+  'client',
+  'hs',
+  'sa',
+  'sca_esv',
+  'sxsrf',
+  'ved',
+  'biw',
+  'bih',
+  'dpr',
 ]);
 
 export function normalizeProfileUrl(raw?: string): string {
@@ -232,7 +291,10 @@ export function normalizeProfileUrl(raw?: string): string {
       const udm = parsed.searchParams.get('udm');
       parsed.search = '';
       if (udm) parsed.searchParams.set('udm', udm);
-      if (q) parsed.searchParams.set('q', q.trim());
+      if (q) {
+        const cleanedQuery = q.replace(/\s+"/g, '"').replace(/\s+/g, ' ').trim();
+        parsed.searchParams.set('q', cleanedQuery);
+      }
     } else {
       for (const key of Array.from(parsed.searchParams.keys())) {
         if (TRACKING_QUERY_PARAMS.has(key.toLowerCase())) {
@@ -283,6 +345,144 @@ export function buildAuthorProfileLinks(author: AuthorProfile): AuthorProfileLin
 function buildAuthorSameAsLinks(siteData: SiteData): string[] {
   const { author } = siteData;
   return Array.from(new Set(buildAuthorProfileLinks(author).map((item) => item.url)));
+}
+
+const FLAGSHIP_BOOK_IDS = ['the-love-hypothesis', 'love-on-the-brain', 'book-1796020888455'];
+
+export function resolveBlogConnectedBooks(
+  post: BlogPost,
+  books: Book[],
+  limit = 3
+): Book[] {
+  if (!books || books.length === 0) return [];
+  const bookMap = new Map(books.map((b) => [b.id, b]));
+  const picked: Book[] = [];
+  const seenIds = new Set<string>();
+
+  const pushBook = (b: Book | undefined) => {
+    if (b && !seenIds.has(b.id) && picked.length < limit) {
+      seenIds.add(b.id);
+      picked.push(b);
+    }
+  };
+
+  // 1. Explicit relatedBookIds linked to the blog post (strictly honored when provided)
+  for (const id of post.relatedBookIds || []) {
+    pushBook(bookMap.get(id));
+  }
+  if ((post.relatedBookIds || []).length > 0 && picked.length > 0) {
+    return picked;
+  }
+
+  // 2. Contextual title matches in headline, excerpt, or article paragraphs
+  if (picked.length < limit) {
+    const postCorpus = [post.title, post.excerpt, ...(post.content || [])].join(' ').toLowerCase();
+    for (const book of books) {
+      const cleanTitle = book.title.trim().toLowerCase();
+      const shortMatch = cleanTitle.replace(/^penguin's\s*-\s*/i, '').replace(/\s+by\s+.+$/i, '').trim();
+      if (
+        (cleanTitle.length >= 4 && postCorpus.includes(cleanTitle)) ||
+        (shortMatch.length >= 4 && postCorpus.includes(shortMatch))
+      ) {
+        pushBook(book);
+      }
+    }
+  }
+
+  // 3. Flagship 3-book showcase fallback when no explicit books were linked
+  if (picked.length < limit) {
+    for (const flagId of FLAGSHIP_BOOK_IDS) {
+      pushBook(bookMap.get(flagId));
+    }
+  }
+
+  if (picked.length < limit) {
+    for (const book of books) {
+      pushBook(book);
+    }
+  }
+
+  return picked;
+}
+
+export function resolveBookConnectedPosts(
+  book: Book,
+  blogPosts: BlogPost[] = [],
+  allBooks: Book[] = []
+): BlogPost[] {
+  return blogPosts.filter((post) =>
+    resolveBlogConnectedBooks(post, allBooks.length > 0 ? allBooks : [book], 3).some(
+      (b) => b.id === book.id
+    )
+  );
+}
+
+export interface ResolvedBacklinkItem {
+  label: string;
+  url: string;
+  kind: 'internal' | 'retailer' | 'publisher' | 'authority';
+}
+
+export function resolveBlogBacklinks(
+  post: BlogPost,
+  connectedBooks: Book[],
+  author: AuthorProfile,
+  baseUrl = ''
+): ResolvedBacklinkItem[] {
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  const items: ResolvedBacklinkItem[] = [];
+  const seen = new Set<string>();
+
+  const addLink = (
+    label: string,
+    rawUrl: string | undefined,
+    kind: ResolvedBacklinkItem['kind']
+  ) => {
+    const cleanLabel = (label || '').trim();
+    const trimmedUrl = (rawUrl || '').trim();
+    if (!cleanLabel || !trimmedUrl) return;
+    const isRelative = trimmedUrl.startsWith('/');
+    const resolvedUrl = isRelative
+      ? cleanBase
+        ? `${cleanBase}${trimmedUrl}`
+        : trimmedUrl
+      : normalizeProfileUrl(trimmedUrl);
+    if (!resolvedUrl || seen.has(resolvedUrl)) return;
+    seen.add(resolvedUrl);
+    items.push({ label: cleanLabel, url: resolvedUrl, kind });
+  };
+
+  // 1. Internal canonical book page backlinks
+  for (const book of connectedBooks) {
+    addLink(`${book.title.trim()} — Book & Reviews`, getBookPath(book), 'internal');
+  }
+
+  // 2. Explicit curated backlinks saved on the post
+  for (const bl of post.backlinks || []) {
+    addLink(bl.label, bl.url, bl.kind || 'authority');
+  }
+
+  // 3. Connected book retailer & publisher backlinks
+  for (const book of connectedBooks) {
+    const shortTitle = book.title
+      .trim()
+      .replace(/^penguin's\s*-\s*/i, '')
+      .replace(/\s+by\s+.+$/i, '')
+      .trim();
+    for (const buy of book.buyLinks || []) {
+      addLink(`${shortTitle} — ${buy.retailer.trim()}`, buy.url, 'retailer');
+    }
+    if (book.publisherInfo?.url && book.publisherInfo?.name) {
+      addLink(`${book.publisherInfo.name.trim()} (${shortTitle})`, book.publisherInfo.url, 'publisher');
+    }
+  }
+
+  // 4. Author official social & authority backlinks (Amazon Author, Goodreads, Google Books, IMDb)
+  for (const profileLink of buildAuthorProfileLinks(author)) {
+    addLink(`${author.name} — ${profileLink.label}`, profileLink.url, 'authority');
+  }
+
+  return items;
 }
 
 export interface AuthorKnowledgeSummary {
@@ -479,7 +679,8 @@ export function generateSchemaGraph(
   siteData: SiteData,
   appUrl = '',
   activePage: PageId = 'home',
-  focusedBookId?: string
+  focusedBookId?: string,
+  focusedPostId?: string
 ): object {
   const { author, books, blogPosts } = siteData;
   const rawBase =
@@ -491,8 +692,16 @@ export function generateSchemaGraph(
     activePage === 'books' && focusedBookId
       ? books.find((b) => b.id === focusedBookId)
       : undefined;
-  const meta = getSeoMetadata(siteData, activePage, baseUrl, focusedBook?.id);
-  const pagePath = focusedBook ? getBookPath(focusedBook) : getPagePath(activePage);
+  const focusedPost =
+    activePage === 'blogs' && focusedPostId
+      ? (blogPosts || []).find((p) => p.id === focusedPostId)
+      : undefined;
+  const meta = getSeoMetadata(siteData, activePage, baseUrl, focusedBook?.id, focusedPost?.id);
+  const pagePath = focusedBook
+    ? getBookPath(focusedBook)
+    : focusedPost
+    ? getBlogPostPath(focusedPost)
+    : getPagePath(activePage);
   const canonicalUrl = `${baseUrl}${pagePath === '/' ? '/' : pagePath}`;
 
   const portraitUrl = normalizeUrl(author.photoUrl, baseUrl);
@@ -609,6 +818,18 @@ export function generateSchemaGraph(
   const { topics, languages } = buildAuthorTopicsAndPublishers(siteData);
   const contactEmail = siteData.contactSettings?.email?.trim() || '';
 
+  const rawFamilyLoc = author.parents?.familyLocation?.trim() || '';
+  const familyNote = author.parents?.familyNote || '';
+  const isSiblingEntry =
+    Boolean(rawFamilyLoc) &&
+    /sibling/i.test(familyNote) &&
+    familyNote.toLowerCase().includes(rawFamilyLoc.toLowerCase());
+  const siblingNodes = isSiblingEntry
+    ? [{ '@type': 'Person', name: rawFamilyLoc }]
+    : [];
+  const resolvedHomeLocation =
+    !isSiblingEntry && rawFamilyLoc ? rawFamilyLoc : author.birthPlace?.trim() || '';
+
   const authorPerson = {
     '@type': 'Person',
     '@id': `${baseUrl}/#author`,
@@ -644,11 +865,11 @@ export function generateSchemaGraph(
           },
         }
       : {}),
-    ...(author.parents?.familyLocation?.trim()
+    ...(resolvedHomeLocation
       ? {
           homeLocation: {
             '@type': 'Place',
-            name: author.parents.familyLocation.trim(),
+            name: resolvedHomeLocation,
           },
         }
       : {}),
@@ -657,6 +878,7 @@ export function generateSchemaGraph(
     knowsLanguage: languages,
     ...(alumniOfNodes.length > 0 ? { alumniOf: alumniOfNodes } : {}),
     ...(parentNodes.length > 0 ? { parent: parentNodes } : {}),
+    ...(siblingNodes.length > 0 ? { sibling: siblingNodes } : {}),
     ...(sameAsLinks.length > 0 ? { sameAs: sameAsLinks } : {}),
     knowsAbout: topics,
     hasOccupation: {
@@ -716,6 +938,13 @@ export function generateSchemaGraph(
       name: focusedBook.title.trim(),
       item: `${baseUrl}${getBookPath(focusedBook)}`,
     });
+  } else if (focusedPost) {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: breadcrumbItems.length + 1,
+      name: focusedPost.title.trim(),
+      item: `${baseUrl}${getBlogPostPath(focusedPost)}`,
+    });
   }
 
   const breadcrumbList = {
@@ -728,12 +957,24 @@ export function generateSchemaGraph(
     ? normalizeUrl(
         focusedBook.coverImage,
         baseUrl,
-        '/src/assets/images/book_cover_hypothesis_1793976660929.jpg'
+        DEFAULT_BOOK_COVER_URL
+      )
+    : '';
+  const focusedPostConnectedBooks = focusedPost
+    ? resolveBlogConnectedBooks(focusedPost, books, 3)
+    : [];
+  const focusedPostImageUrl = focusedPost
+    ? normalizeUrl(
+        focusedPost.coverImage || focusedPostConnectedBooks[0]?.coverImage || author.photoUrl,
+        baseUrl,
+        DEFAULT_BOOK_COVER_URL
       )
     : '';
 
   const currentWebPage = {
     '@type': focusedBook
+      ? 'WebPage'
+      : focusedPost
       ? 'WebPage'
       : activePage === 'about'
       ? 'AboutPage'
@@ -743,6 +984,8 @@ export function generateSchemaGraph(
       ? 'ImageGallery'
       : activePage === 'blogs'
       ? 'Blog'
+      : activePage === 'home'
+      ? ['WebPage', 'ProfilePage']
       : 'WebPage',
     '@id': `${canonicalUrl}#webpage`,
     url: canonicalUrl,
@@ -755,6 +998,13 @@ export function generateSchemaGraph(
           contentUrl: focusedBookCoverUrl,
           name: `${focusedBook.title.trim()} Book Cover`,
         }
+      : focusedPost
+      ? {
+          '@type': 'ImageObject',
+          url: focusedPostImageUrl,
+          contentUrl: focusedPostImageUrl,
+          name: focusedPost.title.trim(),
+        }
       : activePage === 'gallery' && galleryImageObjects.length > 0
       ? { '@id': galleryImageObjects[0]['@id'] }
       : { '@id': portraitImageObject['@id'] },
@@ -762,9 +1012,17 @@ export function generateSchemaGraph(
       ? {
           mainEntity: { '@id': `${baseUrl}/#book-${focusedBook.id}` },
         }
+      : focusedPost
+      ? {
+          mainEntity: { '@id': `${baseUrl}/#post-${focusedPost.id}` },
+        }
       : activePage === 'blogs' && (blogPosts || []).length > 0
       ? {
           mainEntity: { '@id': `${baseUrl}/blogs#blog` },
+        }
+      : activePage === 'home'
+      ? {
+          mainEntity: { '@id': `${baseUrl}/#author` },
         }
       : {}),
     isPartOf: {
@@ -772,6 +1030,11 @@ export function generateSchemaGraph(
     },
     about: focusedBook
       ? { '@id': `${baseUrl}/#book-${focusedBook.id}` }
+      : focusedPost && focusedPostConnectedBooks.length > 0
+      ? [
+          { '@id': `${baseUrl}/#author` },
+          ...focusedPostConnectedBooks.map((b) => ({ '@id': `${baseUrl}/#book-${b.id}` })),
+        ]
       : { '@id': `${baseUrl}/#author` },
     breadcrumb: {
       '@id': `${baseUrl}/#breadcrumbs`,
@@ -787,18 +1050,22 @@ export function generateSchemaGraph(
     const schemaReviewLimit = focusedBook?.id === book.id ? 25 : 5;
     const sampledReviews = selectRepresentativeReviews(bookReviews, schemaReviewLimit);
 
+    const cleanPubName = book.publisherInfo?.name?.trim() || 'Independent Press';
+    const cleanParentCompany = book.publisherInfo?.parentCompany?.trim() || '';
+    const cleanPubUrl = normalizeProfileUrl(book.publisherInfo?.url);
+    const cleanPubCity = book.publisherInfo?.publicationCity?.trim() || '';
+    const cleanImprint = book.publisherInfo?.imprint?.trim() || '';
+
     const publisherObj = {
       '@type': 'Organization',
-      name: book.publisherInfo?.name || 'Independent Press',
-      ...(book.publisherInfo?.parentCompany
-        ? { legalName: book.publisherInfo.parentCompany }
-        : {}),
-      ...(book.publisherInfo?.url ? { url: book.publisherInfo.url } : {}),
-      ...(book.publisherInfo?.publicationCity
+      name: cleanPubName,
+      ...(cleanParentCompany ? { legalName: cleanParentCompany } : {}),
+      ...(cleanPubUrl ? { url: cleanPubUrl } : {}),
+      ...(cleanPubCity
         ? {
             location: {
               '@type': 'Place',
-              name: book.publisherInfo.publicationCity,
+              name: cleanPubCity,
             },
           }
         : {}),
@@ -827,12 +1094,22 @@ export function generateSchemaGraph(
       };
     });
 
-    const retailerUrls = book.buyLinks.map((l) => l.url).filter((u) => /^https?:\/\//i.test(u));
+    const normalizedBuyLinks = book.buyLinks
+      .map((link) => ({
+        retailer: link.retailer.trim(),
+        url: normalizeProfileUrl(link.url) || link.url.trim(),
+      }))
+      .filter((link) => Boolean(link.url));
+    const retailerUrls = normalizedBuyLinks
+      .map((l) => l.url)
+      .filter((u) => /^https?:\/\//i.test(u));
     const bookIsoDate = toIsoDateString(book.releaseDate);
     const cleanTitle = book.title.trim();
     const isbnVal = (book.isbn || book.publisherInfo?.isbn13 || '').trim();
 
     const cleanHeadline = getCleanBookTagline(book);
+
+    const connectedBlogPosts = resolveBookConnectedPosts(book, blogPosts || [], books);
 
     return {
       '@type': 'Book',
@@ -841,13 +1118,13 @@ export function generateSchemaGraph(
       mainEntityOfPage: bookUrl,
       name: cleanTitle,
       ...(cleanHeadline ? { headline: cleanHeadline } : {}),
-      genre: book.genre,
+      genre: book.genre.trim(),
       ...(isbnVal ? { isbn: isbnVal } : {}),
-      ...(book.publisherInfo?.imprint ? { bookEdition: book.publisherInfo.imprint } : {}),
+      ...(cleanImprint ? { bookEdition: cleanImprint } : {}),
       author: {
         '@id': `${baseUrl}/#author`,
       },
-      image: normalizeUrl(book.coverImage, baseUrl, '/src/assets/images/book_cover_hypothesis_1793976660929.jpg'),
+      image: normalizeUrl(book.coverImage, baseUrl, DEFAULT_BOOK_COVER_URL),
       description: getCleanBookDescription(book, author.name),
       ...(bookIsoDate ? { datePublished: bookIsoDate } : {}),
       bookFormat:
@@ -857,6 +1134,16 @@ export function generateSchemaGraph(
       inLanguage: 'en-US',
       publisher: publisherObj,
       ...(retailerUrls.length > 0 ? { sameAs: retailerUrls } : {}),
+      ...(connectedBlogPosts.length > 0
+        ? {
+            subjectOf: connectedBlogPosts.map((p) => ({
+              '@type': 'BlogPosting',
+              '@id': `${baseUrl}/#post-${p.id}`,
+              url: `${baseUrl}${getBlogPostPath(p)}`,
+              headline: p.title.trim(),
+            })),
+          }
+        : {}),
       ...(ratingSummary.count > 0 && ratingSummary.average > 0
         ? {
             aggregateRating: {
@@ -870,7 +1157,7 @@ export function generateSchemaGraph(
           }
         : {}),
       ...(schemaReviews.length > 0 ? { review: schemaReviews } : {}),
-      offers: book.buyLinks.map((link) => ({
+      offers: normalizedBuyLinks.map((link) => ({
         '@type': 'Offer',
         availability: 'https://schema.org/InStock',
         url: link.url,
@@ -882,13 +1169,26 @@ export function generateSchemaGraph(
     };
   });
 
-  const postEntities = (blogPosts || []).slice(0, 8).map((post) => {
+  const postEntities = (blogPosts || []).slice(0, 20).map((post) => {
     const isoPostDate = toIsoDateString(post.date);
+    const postUrl = `${baseUrl}${getBlogPostPath(post)}`;
+    const connectedBooks = resolveBlogConnectedBooks(post, books, 3);
+    const postBacklinks = resolveBlogBacklinks(post, connectedBooks, author, baseUrl);
+    const relatedUrls = postBacklinks.map((b) => b.url);
+    const externalBacklinks = postBacklinks
+      .filter((b) => b.kind !== 'internal')
+      .map((b) => b.url);
+    const postImageUrl = normalizeUrl(
+      post.coverImage || connectedBooks[0]?.coverImage || author.photoUrl,
+      baseUrl,
+      DEFAULT_BOOK_COVER_URL
+    );
     return {
       '@type': 'BlogPosting',
       '@id': `${baseUrl}/#post-${post.id}`,
-      url: `${baseUrl}/blogs`,
-      headline: post.title,
+      url: postUrl,
+      mainEntityOfPage: postUrl,
+      headline: post.title.trim(),
       ...(isoPostDate ? { datePublished: isoPostDate } : {}),
       author: {
         '@id': `${baseUrl}/#author`,
@@ -896,6 +1196,16 @@ export function generateSchemaGraph(
       publisher: {
         '@id': `${baseUrl}/#author`,
       },
+      image: postImageUrl,
+      keywords: [post.category, ...connectedBooks.map((b) => b.title.trim()), author.name],
+      ...(connectedBooks.length > 0
+        ? {
+            about: connectedBooks.map((b) => ({ '@id': `${baseUrl}/#book-${b.id}` })),
+            mentions: connectedBooks.map((b) => ({ '@id': `${baseUrl}/#book-${b.id}` })),
+          }
+        : {}),
+      ...(relatedUrls.length > 0 ? { relatedLink: relatedUrls } : {}),
+      ...(externalBacklinks.length > 0 ? { citation: externalBacklinks.slice(0, 20) } : {}),
       description: post.excerpt,
       articleBody: post.content.join(' '),
       commentCount: post.comments.length,
@@ -985,20 +1295,33 @@ export function getSeoMetadata(
   siteData: SiteData,
   activeSection: string,
   baseUrl = '',
-  focusedBookId?: string
+  focusedBookId?: string,
+  focusedPostId?: string
 ) {
-  const { author, books, gallery } = siteData;
+  const { author, books, gallery, blogPosts = [] } = siteData;
   const focusedBookFromPath = parseBookSlugFromPath(activeSection, books);
+  const focusedPostFromPath = parseBlogPostSlugFromPath(activeSection, blogPosts);
   const page = focusedBookFromPath
     ? 'books'
+    : focusedPostFromPath
+    ? 'blogs'
     : parsePathnamePage(`/${activeSection.replace(/^\/+/, '')}`);
   const focusedBook =
     page === 'books'
       ? focusedBookFromPath ||
         (focusedBookId ? books.find((b) => b.id === focusedBookId) : undefined)
       : undefined;
+  const focusedPost =
+    page === 'blogs'
+      ? focusedPostFromPath ||
+        (focusedPostId ? blogPosts.find((p) => p.id === focusedPostId) : undefined)
+      : undefined;
   const cleanBase = baseUrl.replace(/\/+$/, '');
-  const path = focusedBook ? getBookPath(focusedBook) : getPagePath(page);
+  const path = focusedBook
+    ? getBookPath(focusedBook)
+    : focusedPost
+    ? getBlogPostPath(focusedPost)
+    : getPagePath(page);
   const canonicalUrl = cleanBase ? `${cleanBase}${path === '/' ? '/' : path}` : path;
 
   const heroAlt = buildHeroImageAlt({
@@ -1018,6 +1341,10 @@ export function getSeoMetadata(
   let ogType = 'website';
   let ogImage = normalizeUrl(author.photoUrl, cleanBase);
   let ogImageAlt = heroAlt;
+
+  const focusedPostConnectedBooks = focusedPost
+    ? resolveBlogConnectedBooks(focusedPost, books, 3)
+    : [];
 
   if (focusedBook) {
     const cleanBookTitle = focusedBook.title.trim();
@@ -1045,9 +1372,32 @@ export function getSeoMetadata(
       ogImage = normalizeUrl(
         focusedBook.coverImage,
         cleanBase,
-        '/src/assets/images/book_cover_hypothesis_1793976660929.jpg'
+        DEFAULT_BOOK_COVER_URL
       );
     }
+  } else if (focusedPost) {
+    const cleanPostTitle = focusedPost.title.trim();
+    const hasAuthorInTitle = cleanPostTitle.toLowerCase().includes(author.name.toLowerCase());
+    pageTitle = hasAuthorInTitle
+      ? `${truncateSeoText(cleanPostTitle, 52)} | Reviews & Links`
+      : `${truncateSeoText(cleanPostTitle, 42)} | ${author.name}`;
+    const connectedSummary = focusedPostConnectedBooks
+      .map((b) => {
+        const s = getBookRatingSummary(b, siteData.reviews);
+        return s.count > 0 ? `${b.title.trim()} (${s.average}★)` : b.title.trim();
+      })
+      .join(', ');
+    pageDesc = truncateSeoText(
+      `${focusedPost.excerpt.trim()}${connectedSummary ? ` Featured books & reviews: ${connectedSummary}.` : ''}`,
+      160
+    );
+    ogType = 'article';
+    const postCover =
+      focusedPost.coverImage || focusedPostConnectedBooks[0]?.coverImage || author.photoUrl;
+    if (postCover) {
+      ogImage = normalizeUrl(postCover, cleanBase, DEFAULT_BOOK_COVER_URL);
+    }
+    ogImageAlt = `${cleanPostTitle} — ${author.name}`;
   } else if (page === 'books') {
     pageTitle = `Books & Novels | ${author.name} Official Catalog`;
     pageDesc = truncateSeoText(
@@ -1085,9 +1435,9 @@ export function getSeoMetadata(
       });
     }
   } else if (page === 'blogs') {
-    pageTitle = `Blog & Studio Journal | ${author.name}`;
+    pageTitle = `Blog, Book Guides & Reader Reviews | ${author.name}`;
     pageDesc = truncateSeoText(
-      `Latest book announcements, cover reveals, studio journal articles, and writing updates directly from author ${author.name}.`,
+      `Book guides, verified reader reviews, and official Amazon & Goodreads links for No More Lies, What Are We Now, and Murder Muse by ${author.name}.`,
       160
     );
     ogType = 'blog';
@@ -1122,6 +1472,13 @@ export function getSeoMetadata(
             focusedBook.isbn || '',
           ]
         : []),
+      ...(focusedPost
+        ? [
+            focusedPost.title.trim(),
+            focusedPost.category,
+            ...focusedPostConnectedBooks.map((b) => `${b.title.trim()} reviews`),
+          ]
+        : []),
       ...books.map((b) => b.title.trim()),
       ...books.map((b) => b.genre),
       ...books.map((b) => b.publisherInfo?.name || ''),
@@ -1146,7 +1503,8 @@ export function getSeoMetadata(
 }
 
 /**
- * Generates standards-compliant robots.txt inviting Googlebot, Googlebot-Image, and AI search crawlers
+ * Generates standards-compliant robots.txt inviting search and AI citation crawlers
+ * while enforcing Content-Signal: search=yes, ai-input=yes, ai-train=no
  */
 export function generateRobotsTxt(baseUrl: string): string {
   const cleanBase = baseUrl.replace(/\/+$/, '');
@@ -1165,17 +1523,29 @@ export function generateRobotsTxt(baseUrl: string): string {
     'User-agent: Bingbot',
     'Allow: /',
     '',
+    'User-agent: Applebot',
+    'Allow: /',
+    '',
     'User-agent: OAI-SearchBot',
     'Allow: /',
     '',
-    'User-agent: GPTBot',
-    'Allow: /',
-    '',
-    'User-agent: Google-Extended',
+    'User-agent: ChatGPT-User',
     'Allow: /',
     '',
     'User-agent: PerplexityBot',
     'Allow: /',
+    '',
+    'User-agent: GPTBot',
+    'Disallow: /',
+    '',
+    'User-agent: Google-Extended',
+    'Disallow: /',
+    '',
+    'User-agent: CCBot',
+    'Disallow: /',
+    '',
+    'User-agent: ClaudeBot',
+    'Disallow: /',
     '',
     `Sitemap: ${cleanBase}/sitemap.xml`,
     '',
@@ -1242,7 +1612,7 @@ export function generateSitemapXml(siteData: SiteData, baseUrl: string): string 
       ? normalizeUrl(
           b.coverImage,
           cleanBase,
-          '/src/assets/images/book_cover_hypothesis_1793976660929.jpg'
+          DEFAULT_BOOK_COVER_URL
         )
       : '';
     const imageXml = coverLoc
@@ -1258,11 +1628,32 @@ export function generateSitemapXml(siteData: SiteData, baseUrl: string): string 
     ].join('\n');
   });
 
+  const blogEntries = (siteData.blogPosts || []).map((post) => {
+    const loc = `${cleanBase}${getBlogPostPath(post)}`;
+    const connectedBooks = resolveBlogConnectedBooks(post, siteData.books, 3);
+    const imagesXml = connectedBooks
+      .filter((b) => Boolean(b.coverImage?.trim()))
+      .map((b) => {
+        const coverLoc = normalizeUrl(b.coverImage, cleanBase, DEFAULT_BOOK_COVER_URL);
+        return `\n    <image:image>\n      <image:loc>${escapeXml(coverLoc)}</image:loc>\n      <image:title>${escapeXml(formatBookHeadingWithAuthor(b.title, authorName))}</image:title>\n      <image:caption>${escapeXml(`${post.title.trim()} — Featured book: ${b.title.trim()}`)}</image:caption>\n    </image:image>`;
+      })
+      .join('');
+    return [
+      '  <url>',
+      `    <loc>${escapeXml(loc)}</loc>`,
+      `    <lastmod>${toIsoDateString(post.date) || lastmod}</lastmod>`,
+      '    <changefreq>weekly</changefreq>',
+      `    <priority>0.85</priority>${imagesXml}`,
+      '  </url>',
+    ].join('\n');
+  });
+
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ...routeEntries,
     ...bookEntries,
+    ...blogEntries,
     '</urlset>',
     '',
   ].join('\n');
@@ -1280,12 +1671,18 @@ export function generateLlmsTxt(siteData: SiteData, baseUrl: string): string {
         e.location ? `, ${e.location}` : ''
       }${e.year ? ` (${e.year})` : ''}`
   );
+  const rawFamLoc = author.parents?.familyLocation?.trim() || '';
+  const famNote = author.parents?.familyNote || '';
+  const isSibling =
+    Boolean(rawFamLoc) &&
+    /sibling/i.test(famNote) &&
+    famNote.toLowerCase().includes(rawFamLoc.toLowerCase());
   const parentLines = [
     author.parents?.fatherName ? `- Father: ${author.parents.fatherName}` : null,
     author.parents?.motherName ? `- Mother: ${author.parents.motherName}` : null,
+    isSibling ? `- Sibling: ${rawFamLoc}` : rawFamLoc ? `- Family Roots: ${rawFamLoc}` : null,
     author.birthPlace ? `- Birthplace: ${author.birthPlace}` : null,
     author.nationality ? `- Nationality: ${author.nationality}` : null,
-    author.parents?.familyLocation ? `- Family Roots: ${author.parents.familyLocation}` : null,
     author.parents?.familyNote ? `- Family Background: ${author.parents.familyNote}` : null,
   ].filter(Boolean) as string[];
 
@@ -1365,10 +1762,19 @@ export function generateLlmsTxt(siteData: SiteData, baseUrl: string): string {
         `- **${g.title} — ${author.name}** (${g.date}): ${g.caption} | Image: ${normalizeUrl(g.imageUrl, cleanBase)}`
     ),
     '',
-    '## Latest Articles & News',
-    ...(blogPosts || []).map(
-      (p) => `- **${p.title}** (${p.date}): ${p.excerpt}`
-    ),
+    '## Latest Articles, Book Guides & Backlinks',
+    ...(blogPosts || []).map((p) => {
+      const connectedBooks = resolveBlogConnectedBooks(p, books, 3);
+      const bookNotes = connectedBooks
+        .map((b) => `${b.title.trim()} (${cleanBase}${getBookPath(b)})`)
+        .join(', ');
+      const backlinks = resolveBlogBacklinks(p, connectedBooks, author, cleanBase)
+        .filter((l) => l.kind !== 'internal')
+        .slice(0, 6)
+        .map((l) => `${l.label}: ${l.url}`)
+        .join(' | ');
+      return `- **${p.title.trim()}** (${p.date}) — URL: ${cleanBase}${getBlogPostPath(p)} | Connected Books: ${bookNotes} | Excerpt: ${p.excerpt}${backlinks ? ` | Backlinks: ${backlinks}` : ''}`;
+    }),
     '',
   ];
 
@@ -1383,7 +1789,8 @@ function buildSemanticRouteInnerHtml(
   siteData: SiteData,
   activePage: PageId,
   baseUrl: string,
-  focusedBookId?: string
+  focusedBookId?: string,
+  focusedPostId?: string
 ): string {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const { author, books, blogPosts, gallery } = siteData;
@@ -1405,12 +1812,23 @@ function buildSemanticRouteInnerHtml(
           .join('\n')}</ul>`
       : '';
 
+  const rawHtmlFamLoc = author.parents?.familyLocation?.trim() || '';
+  const htmlFamNote = author.parents?.familyNote || '';
+  const isHtmlSibling =
+    Boolean(rawHtmlFamLoc) &&
+    /sibling/i.test(htmlFamNote) &&
+    htmlFamNote.toLowerCase().includes(rawHtmlFamLoc.toLowerCase());
+
   const parentFacts = [
     author.parents?.fatherName ? `Father: ${author.parents.fatherName}` : '',
     author.parents?.motherName ? `Mother: ${author.parents.motherName}` : '',
+    isHtmlSibling
+      ? `Sibling: ${rawHtmlFamLoc}`
+      : rawHtmlFamLoc
+      ? `Family Roots: ${rawHtmlFamLoc}`
+      : '',
     author.birthPlace ? `Birthplace: ${author.birthPlace}` : '',
     author.nationality ? `Nationality: ${author.nationality}` : '',
-    author.parents?.familyLocation ? `Family Roots: ${author.parents.familyLocation}` : '',
   ].filter(Boolean);
 
   const parentsHtml =
@@ -1422,7 +1840,7 @@ function buildSemanticRouteInnerHtml(
         }`
       : '';
 
-  const renderBookCrawlerItem = (b: Book, headingTag: 'h1' | 'h2' = 'h2') => {
+  const renderBookCrawlerItem = (b: Book, headingTag: 'h1' | 'h2' | 'h3' = 'h2') => {
     const ratingSummary = getBookRatingSummary(b, allReviews);
     const bookReviews = allReviews.filter((r) => r.bookId === b.id);
     const reviewSlice = selectRepresentativeReviews(bookReviews, headingTag === 'h1' ? 25 : 5);
@@ -1453,17 +1871,29 @@ function buildSemanticRouteInnerHtml(
     const cleanIsbn = (b.isbn || b.publisherInfo?.isbn13 || '').trim();
     const cleanPubName = (b.publisherInfo?.name || '').trim();
     const cleanParentCo = (b.publisherInfo?.parentCompany || '').trim();
+    const buyLinksHtml = (b.buyLinks || [])
+      .map((l) => {
+        const cleanUrl = normalizeProfileUrl(l.url) || l.url.trim();
+        return cleanUrl
+          ? `<a href="${escapeHtml(cleanUrl)}" rel="noopener noreferrer">${escapeHtml(l.retailer.trim())}</a>`
+          : '';
+      })
+      .filter(Boolean)
+      .join(' | ');
+    const pubUrl = normalizeProfileUrl(b.publisherInfo?.url);
     return `<article itemscope itemtype="https://schema.org/Book">
       <${headingTag}><a href="${escapeHtml(getBookPath(b))}" itemprop="name">${escapeHtml(cleanTitle)}</a></${headingTag}>
-      <img itemprop="image" src="${escapeHtml(normalizeUrl(b.coverImage, cleanBase, '/src/assets/images/book_cover_hypothesis_1793976660929.jpg'))}" alt="${escapeHtml(coverAlt)}" />
-      <p itemprop="description">${cleanTagline ? `${escapeHtml(cleanTagline)} — ` : ''}Genre: <span itemprop="genre">${escapeHtml(b.genre)}</span> | Release: ${escapeHtml(b.releaseDate)}${cleanIsbn ? ` | ISBN: <span itemprop="isbn">${escapeHtml(cleanIsbn)}</span>` : ''}${cleanPubName ? ` | Publisher: ${escapeHtml(cleanPubName)}${cleanParentCo ? ` (${escapeHtml(cleanParentCo)})` : ''}` : ''}</p>
+      <img itemprop="image" src="${escapeHtml(normalizeUrl(b.coverImage, cleanBase, DEFAULT_BOOK_COVER_URL))}" alt="${escapeHtml(coverAlt)}" />
+      <p itemprop="description">${cleanTagline ? `${escapeHtml(cleanTagline)} — ` : ''}Genre: <span itemprop="genre">${escapeHtml(b.genre)}</span> | Release: ${escapeHtml(b.releaseDate)}${cleanIsbn ? ` | ISBN: <span itemprop="isbn">${escapeHtml(cleanIsbn)}</span>` : ''}${cleanPubName ? ` | Publisher: ${pubUrl ? `<a href="${escapeHtml(pubUrl)}" rel="noopener noreferrer">${escapeHtml(cleanPubName)}</a>` : escapeHtml(cleanPubName)}${cleanParentCo ? ` (${escapeHtml(cleanParentCo)})` : ''}` : ''}</p>
       <p>${escapeHtml(cleanBookSyn)}</p>
+      ${buyLinksHtml ? `<p>Official Buy Links: ${buyLinksHtml}</p>` : ''}
       ${ratingHtml}
       ${reviewsHtml}
     </article>`;
   };
 
   let bodyHtml = '';
+  const profileLinks = buildAuthorProfileLinks(author);
 
   if (activePage === 'about') {
     const portraitUrl = normalizeUrl(author.photoUrl, cleanBase);
@@ -1478,6 +1908,19 @@ function buildSemanticRouteInnerHtml(
     const { topics, publishers, languages } = buildAuthorTopicsAndPublishers(siteData);
     const faqs = resolveAuthorFaqs(siteData).filter((f) => f.question.trim() && f.answer.trim());
     const publisherSummary = author.publishersNote?.trim() || publishers.join(', ');
+    const aboutProfilesHtml =
+      profileLinks.length > 0
+        ? `<h2>Official Author Profiles</h2><ul itemscope itemtype="https://schema.org/Person"><meta itemprop="name" content="${escapeHtml(
+            author.name
+          )}" />${profileLinks
+            .map(
+              (l) =>
+                `<li><a href="${escapeHtml(l.url)}" rel="me noopener noreferrer" itemprop="sameAs">${escapeHtml(
+                  l.label
+                )}</a></li>`
+            )
+            .join('\n')}</ul>`
+        : '';
     bodyHtml = `
       <h1>About ${escapeHtml(author.name)}</h1>
       <img src="${escapeHtml(portraitUrl)}" alt="${escapeHtml(portraitAlt)}" />
@@ -1485,22 +1928,26 @@ function buildSemanticRouteInnerHtml(
       ${author.bioParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n')}
       <h2>Notable Works, Genres &amp; Publishers</h2>
       <p>Genres &amp; Topics: ${escapeHtml(topics.join(', '))}${publisherSummary ? ` | Publishers: ${escapeHtml(publisherSummary)}` : ''} | Languages: ${escapeHtml(languages.join(', '))}</p>
-      <ul>${books.map((b) => `<li><a href="${escapeHtml(getBookPath(b))}">${escapeHtml(b.title)}</a>${b.publisherInfo?.name ? ` (${escapeHtml(b.publisherInfo.name)})` : ''}${b.isbn ? ` — ISBN ${escapeHtml(b.isbn)}` : ''}</li>`).join('\n')}</ul>
+      <ul>${books.map((b) => `<li><a href="${escapeHtml(getBookPath(b))}">${escapeHtml(b.title.trim())}</a>${b.publisherInfo?.name ? ` (${escapeHtml(b.publisherInfo.name.trim())})` : ''}${b.isbn?.trim() ? ` — ISBN ${escapeHtml(b.isbn.trim())}` : ''}</li>`).join('\n')}</ul>
       ${educationHtml}
       ${parentsHtml}
+      ${aboutProfilesHtml}
       ${faqs.length > 0 ? `<h2>Frequently Asked Questions</h2><dl>${faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('\n')}</dl>` : ''}
     `;
   } else if (activePage === 'books') {
     const focusedBook = focusedBookId ? books.find((b) => b.id === focusedBookId) : undefined;
     if (focusedBook) {
       const otherBooks = books.filter((b) => b.id !== focusedBook.id);
+      const relatedPosts = resolveBookConnectedPosts(focusedBook, blogPosts || [], books);
       bodyHtml = `
         ${renderBookCrawlerItem(focusedBook, 'h1')}
+        ${relatedPosts.length > 0 ? `<h2>Featured in Blog &amp; Studio Journal</h2><ul>${relatedPosts.map((p) => `<li><a href="${escapeHtml(getBlogPostPath(p))}">${escapeHtml(p.title.trim())}</a> — ${escapeHtml(p.excerpt)}</li>`).join('\n')}</ul>` : ''}
         ${otherBooks.length > 0 ? `<h2>More Books by ${escapeHtml(author.name)}</h2><ul>${otherBooks.map((b) => `<li><a href="${escapeHtml(getBookPath(b))}">${escapeHtml(b.title)}</a></li>`).join('\n')}</ul>` : ''}
       `;
     } else {
       bodyHtml = `
         <h1>Books &amp; Novels by ${escapeHtml(author.name)}</h1>
+        <p>Explore more: <a href="/blogs">Read Book Guides &amp; Reviews</a> | <a href="/about">Author Biography &amp; Publishers</a> | <a href="/gallery">Photo Gallery</a></p>
         ${books.map((b) => renderBookCrawlerItem(b, 'h2')).join('\n')}
       `;
     }
@@ -1526,25 +1973,61 @@ function buildSemanticRouteInnerHtml(
           })
           .join('\n')}
       </div>
+      <p>Explore more: <a href="/books">Published Books &amp; Reviews</a> | <a href="/blogs">Blogs &amp; Book Guides</a> | <a href="/about">Author Biography &amp; Credentials</a></p>
     `;
   } else if (activePage === 'blogs') {
-    bodyHtml = `
-      <h1>Blog &amp; Studio Journal — ${escapeHtml(author.name)}</h1>
-      <ul>
-        ${blogPosts.map((p) => `<li><h2>${escapeHtml(p.title)}</h2><p>${escapeHtml(p.date)} · ${escapeHtml(p.authorByline)} — ${escapeHtml(p.excerpt)}</p></li>`).join('\n')}
-      </ul>
-    `;
+    const focusedPost = focusedPostId
+      ? (blogPosts || []).find((p) => p.id === focusedPostId)
+      : undefined;
+    if (focusedPost) {
+      const connectedBooks = resolveBlogConnectedBooks(focusedPost, books, 3);
+      const backlinks = resolveBlogBacklinks(focusedPost, connectedBooks, author, cleanBase);
+      const otherPosts = (blogPosts || []).filter((p) => p.id !== focusedPost.id);
+      bodyHtml = `
+        <article itemscope itemtype="https://schema.org/BlogPosting">
+          <h1 itemprop="headline">${escapeHtml(focusedPost.title.trim())}</h1>
+          <p>${escapeHtml(focusedPost.date)} · ${escapeHtml(focusedPost.category)} · By ${escapeHtml(focusedPost.authorByline)}</p>
+          <p itemprop="description">${escapeHtml(focusedPost.excerpt)}</p>
+          <div itemprop="articleBody">${focusedPost.content.map((para) => `<p>${escapeHtml(para)}</p>`).join('\n')}</div>
+        </article>
+        <h2>Featured Books &amp; Verified Reader Reviews (${connectedBooks.length})</h2>
+        ${connectedBooks.map((b) => renderBookCrawlerItem(b, 'h3')).join('\n')}
+        <h2>Official Backlinks &amp; External References</h2>
+        <ul>
+          ${backlinks.map((bl) => `<li><a href="${escapeHtml(bl.url)}"${bl.kind === 'internal' ? '' : ' rel="noopener noreferrer"'}>${escapeHtml(bl.label)}</a></li>`).join('\n')}
+        </ul>
+        ${otherPosts.length > 0 ? `<h2>More Journal Articles</h2><ul>${otherPosts.map((p) => `<li><a href="${escapeHtml(getBlogPostPath(p))}">${escapeHtml(p.title.trim())}</a> — ${escapeHtml(p.excerpt)}</li>`).join('\n')}</ul>` : ''}
+      `;
+    } else {
+      const flagshipBooks =
+        blogPosts.length > 0
+          ? resolveBlogConnectedBooks(blogPosts[0], books, 3)
+          : books.slice(0, 3);
+      bodyHtml = `
+        <h1>Blog &amp; Studio Journal — ${escapeHtml(author.name)}</h1>
+        <ul>
+          ${blogPosts.map((p) => {
+            const postBooks = resolveBlogConnectedBooks(p, books, 3);
+            return `<li><h2><a href="${escapeHtml(getBlogPostPath(p))}">${escapeHtml(p.title.trim())}</a></h2><p>${escapeHtml(p.date)} · ${escapeHtml(p.authorByline)} — ${escapeHtml(p.excerpt)}</p><p>Featured Books: ${postBooks.map((b) => `<a href="${escapeHtml(getBookPath(b))}">${escapeHtml(b.title.trim())}</a>`).join(' | ')}</p></li>`;
+          }).join('\n')}
+        </ul>
+        <h2>Featured Books, Verified Reader Reviews &amp; Official Backlinks</h2>
+        ${flagshipBooks.map((b) => renderBookCrawlerItem(b, 'h3')).join('\n')}
+      `;
+    }
   } else if (activePage === 'privacy') {
     bodyHtml = `
       <h1>Privacy Policy — ${escapeHtml(author.name)}</h1>
       <p>${escapeHtml(siteData.contactSettings?.privacyText || 'Reader privacy and data handling notice.')}</p>
       ${siteData.contactSettings?.email?.trim() ? `<p>Studio Contact: <a href="mailto:${escapeHtml(siteData.contactSettings.email.trim())}">${escapeHtml(siteData.contactSettings.email.trim())}</a></p>` : ''}
+      <p>Related Pages: <a href="/terms">Terms of Use</a> | <a href="/about">About ${escapeHtml(author.name)}</a> | <a href="/books">Books &amp; Catalog</a> | <a href="/blogs">Blogs &amp; Journal</a> | <a href="/gallery">Photo Gallery</a></p>
     `;
   } else if (activePage === 'terms') {
     bodyHtml = `
       <h1>Terms of Use — ${escapeHtml(author.name)}</h1>
       <p>${escapeHtml(siteData.contactSettings?.termsText || 'Copyright and terms of use notice.')}</p>
       ${siteData.contactSettings?.email?.trim() ? `<p>Rights &amp; Editorial Inquiries: <a href="mailto:${escapeHtml(siteData.contactSettings.email.trim())}">${escapeHtml(siteData.contactSettings.email.trim())}</a></p>` : ''}
+      <p>Related Pages: <a href="/privacy">Privacy Policy</a> | <a href="/about">About ${escapeHtml(author.name)}</a> | <a href="/books">Books &amp; Catalog</a> | <a href="/blogs">Blogs &amp; Journal</a> | <a href="/gallery">Photo Gallery</a></p>
     `;
   } else {
     const heroUrl = normalizeUrl(siteData.hero?.heroImage || author.photoUrl, cleanBase);
@@ -1561,12 +2044,14 @@ function buildSemanticRouteInnerHtml(
       <img src="${escapeHtml(heroUrl)}" alt="${escapeHtml(heroAlt)}" />
       <p>${escapeHtml(siteData.hero.subheadline)}</p>
       <p>${escapeHtml(author.shortBio)}</p>
+      <p><a href="/about">Full Biography, Education &amp; Family</a> | <a href="/books">Explore All Books &amp; Reviews</a> | <a href="/blogs">Read Book Guides &amp; Blog</a> | <a href="/gallery">View Photo Gallery</a></p>
       ${educationHtml}
       ${parentsHtml}
       <h2>Featured Books</h2>
       <ul>
         ${books.map((b) => `<li><a href="${escapeHtml(getBookPath(b))}">${escapeHtml(b.title.trim())}</a>${b.publisherInfo?.name ? ` (${escapeHtml(b.publisherInfo.name)}${b.isbn?.trim() ? `, ISBN ${escapeHtml(b.isbn.trim())}` : ''})` : ''}</li>`).join('\n')}
       </ul>
+      ${(blogPosts || []).length > 0 ? `<h2>Latest Journal &amp; Book Guides</h2><ul>${(blogPosts || []).map((p) => `<li><a href="${escapeHtml(getBlogPostPath(p))}">${escapeHtml(p.title.trim())}</a> — ${escapeHtml(p.excerpt)}</li>`).join('\n')}</ul>` : ''}
       <h2>Photo Gallery Preview</h2>
       <div>
         ${gallery
@@ -1591,17 +2076,18 @@ function buildSemanticRouteInnerHtml(
     `;
   }
 
-  const profileLinks = buildAuthorProfileLinks(author);
   const contactEmail = siteData.contactSettings?.email?.trim();
   const legalLinksHtml = LEGAL_ROUTES.map(
     (r) => `<a href="${escapeHtml(r.path)}">${escapeHtml(r.label)}</a>`
   ).join(' | ');
   const profileLinksNavHtml =
     profileLinks.length > 0
-      ? `<nav aria-label="Official Profiles">${profileLinks
+      ? `<nav aria-label="Official Profiles" itemscope itemtype="https://schema.org/Person"><meta itemprop="name" content="${escapeHtml(
+          author.name
+        )}" />${profileLinks
           .map(
             (l) =>
-              `<a href="${escapeHtml(l.url)}" rel="me noopener noreferrer">${escapeHtml(l.label)}</a>`
+              `<a href="${escapeHtml(l.url)}" rel="me noopener noreferrer" itemprop="sameAs">${escapeHtml(l.label)}</a>`
           )
           .join(' | ')}</nav>`
       : '';
@@ -1626,9 +2112,16 @@ export function generateStaticFallbackHtml(
   siteData: SiteData,
   activePage: PageId,
   baseUrl: string,
-  focusedBookId?: string
+  focusedBookId?: string,
+  focusedPostId?: string
 ): string {
-  return buildSemanticRouteInnerHtml(siteData, activePage, baseUrl, focusedBookId);
+  return buildSemanticRouteInnerHtml(
+    siteData,
+    activePage,
+    baseUrl,
+    focusedBookId,
+    focusedPostId
+  );
 }
 
 /**
@@ -1639,11 +2132,12 @@ export function generateCrawlerNoscriptHtml(
   siteData: SiteData,
   activePage: PageId,
   baseUrl: string,
-  focusedBookId?: string
+  focusedBookId?: string,
+  focusedPostId?: string
 ): string {
   return [
     '<noscript id="crawler-fallback">',
-    buildSemanticRouteInnerHtml(siteData, activePage, baseUrl, focusedBookId),
+    buildSemanticRouteInnerHtml(siteData, activePage, baseUrl, focusedBookId, focusedPostId),
     '</noscript>',
   ].join('\n');
 }

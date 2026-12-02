@@ -27,17 +27,16 @@ test('validateSiteData validates correct SiteData structure', () => {
 test('filterBooks filters by query, category and format', () => {
   const books = INITIAL_SITE_DATA.books;
 
-  const queryResult = filterBooks(books, { query: 'Olive' });
+  const queryResult = filterBooks(books, { query: 'Murder Muse' });
   assert.equal(queryResult.length, 1);
-  assert.equal(queryResult[0].title, 'The Love Hypothesis');
+  assert.equal(queryResult[0].id, 'book-1796020888455');
 
-  const catResult = filterBooks(books, { categoryId: 'paranormal-novels' });
-  assert.equal(catResult.length, 1);
-  assert.equal(catResult[0].title, 'Bride');
+  const catResult = filterBooks(books, { categoryId: 'contemporary-novels' });
+  assert.equal(catResult.length, 3);
+  assert.ok(catResult.some((b) => b.title === 'No More Lies'));
 
-  const novellaResult = filterBooks(books, { format: 'novella' });
-  assert.equal(novellaResult.length, 1);
-  assert.equal(novellaResult[0].title, 'Below Zero');
+  const novelResult = filterBooks(books, { format: 'novel' });
+  assert.equal(novelResult.length, 6);
 
   const emptyResult = filterBooks(books, { query: 'NonexistentKeywordXYZ' });
   assert.equal(emptyResult.length, 0);
@@ -48,7 +47,7 @@ test('groupBooksByCategory groups books correctly', () => {
   assert.ok(groups.length >= 2);
   const contemporary = groups.find((g) => g.category.id === 'contemporary-novels');
   assert.ok(contemporary);
-  assert.equal(contemporary.books.length, 2);
+  assert.equal(contemporary.books.length, 3);
 });
 
 test('createNewBook, updateBookInList, and deleteBookFromList work correctly', () => {
@@ -71,8 +70,8 @@ test('createNewBook, updateBookInList, and deleteBookFromList work correctly', (
 
 test('createNewBlogPost, updateBlogPostInList, addCommentToBlogPost work correctly', async () => {
   const { createNewBlogPost, updateBlogPostInList, addCommentToBlogPost, deleteBlogPostFromList } = await import('./authorData');
-  const post = createNewBlogPost('Ali Hazelwood');
-  assert.equal(post.authorByline, 'Ali Hazelwood');
+  const post = createNewBlogPost('Abhishek Morkhade');
+  assert.equal(post.authorByline, 'Abhishek Morkhade');
   assert.equal(post.comments.length, 0);
 
   const list = updateBlogPostInList([], post);
@@ -98,7 +97,7 @@ test('updateAuthorProfile immutably updates author attributes', () => {
   assert.equal(updated.author.name, 'Jane Doe');
   assert.equal(updated.author.brushColor, '#E0929F');
   assert.equal(updated.author.shortBio, 'Short bio preview test');
-  assert.equal(INITIAL_SITE_DATA.author.name, 'Ali Hazelwood');
+  assert.equal(INITIAL_SITE_DATA.author.name, 'Abhishek Morkhade');
 });
 
 test('addReaderReview, deleteReaderReview, and calculateBookRating work without requiring login', async () => {
@@ -168,7 +167,8 @@ test('upsertItemInList and deleteItemFromList manage campaigns, gallery, activit
   assert.equal(removed.length, INITIAL_SITE_DATA.campaigns.length);
 });
 
-test('repairImagePath heals legacy broken book cover filenames', () => {
+test('repairImagePath heals legacy broken book cover and portrait filenames', async () => {
+  const { DEFAULT_AUTHOR_PORTRAIT_URL } = await import('./authorData');
   assert.equal(
     repairImagePath('/src/assets/images/book_cover_brain_1793976661339.jpg', '/fallback.jpg'),
     '/src/assets/images/book_cover_brain_1793976662195.jpg'
@@ -178,22 +178,23 @@ test('repairImagePath heals legacy broken book cover filenames', () => {
     '/src/assets/images/book_cover_novella_1793976662222.jpg'
   );
   assert.equal(
-    repairImagePath('/src/assets/images/book_cover_bride_1793976661647.jpg', '/fallback.jpg'),
-    '/src/assets/images/book_cover_bride_1793976661647.jpg'
+    repairImagePath('/src/assets/images/author_portrait_1793976661045.jpg', '/fallback.jpg'),
+    DEFAULT_AUTHOR_PORTRAIT_URL
   );
 });
 
 test('updateHeroConfig and updateContactSettings immutably update nested state', () => {
   const heroUpdated = updateHeroConfig(INITIAL_SITE_DATA, { headline: 'New Author Headline' });
   assert.equal(heroUpdated.hero.headline, 'New Author Headline');
-  assert.equal(INITIAL_SITE_DATA.hero.headline, 'Stories of Love, Science & Unlikely Alliances');
+  assert.equal(INITIAL_SITE_DATA.hero.headline, 'Stories of Love, Crime & Fantasy');
 
+  const beforeEmail = INITIAL_SITE_DATA.contactSettings.email;
   const contactUpdated = updateContactSettings(heroUpdated, { email: 'press@example.com' });
   assert.equal(contactUpdated.contactSettings.email, 'press@example.com');
-  assert.equal(INITIAL_SITE_DATA.contactSettings.email, 'studio@alihazelwood.com');
+  assert.equal(INITIAL_SITE_DATA.contactSettings.email, beforeEmail);
 });
 
-test('mergeServerAndLocalData syncs studio timestamps and prioritizes studio server copy for visitors', async () => {
+test('mergeServerAndLocalData syncs studio timestamps, prioritizes server/default for visitors, and discards stale Ali Hazelwood caches', async () => {
   const { mergeServerAndLocalData } = await import('./authorData');
 
   const serverOld = { ...INITIAL_SITE_DATA, hero: { ...INITIAL_SITE_DATA.hero, headline: 'Server Old' }, updatedAt: 100 };
@@ -202,8 +203,24 @@ test('mergeServerAndLocalData syncs studio timestamps and prioritizes studio ser
 
   assert.equal(mergeServerAndLocalData(serverOld, localNew, true).hero.headline, 'Local New');
   assert.equal(mergeServerAndLocalData(serverNew, localNew, true).hero.headline, 'Server New');
-  // Non-studio shared preview visitors always see studio-saved server data
+  // Non-studio visitors never inherit localStorage overrides
   assert.equal(mergeServerAndLocalData(serverOld, localNew, false).hero.headline, 'Server Old');
+  assert.equal(mergeServerAndLocalData(null, localNew, false).author.name, 'Abhishek Morkhade');
+  assert.equal(mergeServerAndLocalData(null, localNew, false).hero.headline, INITIAL_SITE_DATA.hero.headline);
+
+  // Stale Ali Hazelwood / legacy portrait localStorage or server cache is rejected
+  const staleAliCache = {
+    ...INITIAL_SITE_DATA,
+    author: {
+      ...INITIAL_SITE_DATA.author,
+      name: 'Ali Hazelwood',
+      photoUrl: '/src/assets/images/author_portrait_1793976661045.jpg',
+    },
+    updatedAt: 9999999999999,
+  };
+  const resolvedFromStale = mergeServerAndLocalData(null, staleAliCache, true);
+  assert.equal(resolvedFromStale.author.name, 'Abhishek Morkhade');
+  assert.equal(resolvedFromStale.author.photoUrl.includes('author_portrait_1793976661045'), false);
 });
 
 test('syncBookEditionFields updates publisher, imprint, releaseDate and keeps isbn and isbn13 synced', async () => {
@@ -269,7 +286,7 @@ test('normalizeAuthorKnowledgeFields keeps defaults for default author and isola
   assert.equal(defaultNormalized.education?.length, INITIAL_SITE_DATA.author.education?.length);
 
   const customNormalized = normalizeAuthorKnowledgeFields({
-    name: 'Abhishek Morkhade',
+    name: 'Sample Custom Author',
     fastFacts: [{ id: 'ff-2', label: 'Education', value: 'MBA in Marketing' }],
   });
   assert.equal(customNormalized.birthPlace, '');
@@ -280,7 +297,7 @@ test('normalizeAuthorKnowledgeFields keeps defaults for default author and isola
   assert.equal(customNormalized.education?.[0].degree, 'MBA in Marketing');
 
   const withCustomFaqAndNote = normalizeAuthorKnowledgeFields({
-    name: 'Abhishek Morkhade',
+    name: 'Sample Custom Author',
     publishersNote: 'Published by Oxford India.',
     knowledgeFaqs: [{ id: 'faq-1', question: 'Custom Q?', answer: 'Custom A.' }],
   });

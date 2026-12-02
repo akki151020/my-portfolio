@@ -1,12 +1,18 @@
 import React, { useState, useMemo } from 'react';
-import { Book, Category, ReaderReview } from '../types';
+import { Book, Category, PageId, ReaderReview } from '../types';
 import {
   filterBooks,
   groupBooksByCategory,
   syncBookEditionFields,
   getBookRatingSummary,
+  DEFAULT_BOOK_COVER_URL,
 } from '../utils/authorData';
-import { getBookPath, getCleanBookDescription } from '../utils/seoData';
+import {
+  getBookPath,
+  getCleanBookDescription,
+  getPagePath,
+  normalizeProfileUrl,
+} from '../utils/seoData';
 import {
   Search,
   Plus,
@@ -34,6 +40,7 @@ interface BookCatalogProps {
   onSaveBook?: (book: Book) => void;
   onWriteReview?: (bookId: string) => void;
   onRenameCategory?: (categoryId: string, name: string) => void;
+  onNavigate?: (page: PageId) => void;
   activeFilter?: string;
   reviews?: ReaderReview[];
   pageCopy?: Record<string, string>;
@@ -41,7 +48,7 @@ interface BookCatalogProps {
   isStandalonePage?: boolean;
 }
 
-const FALLBACK_COVER = '/src/assets/images/book_cover_hypothesis_1793976660929.jpg';
+const FALLBACK_COVER = DEFAULT_BOOK_COVER_URL;
 
 function buildBookCoverAlt(book: Book, authorName?: string): string {
   const cleanTitle = book.title.trim();
@@ -65,6 +72,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
   onSaveBook,
   onWriteReview,
   onRenameCategory,
+  onNavigate,
   activeFilter = 'all',
   reviews = [],
   pageCopy = {},
@@ -109,7 +117,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
         <EditableText
           value={
             pageCopy.booksSubtext ||
-            'Contemporary STEM romantic comedies and dark paranormal urban fantasies featuring fierce women in science, brooding academic rivals, and happily-ever-afters.'
+            'Contemporary romantic comedies, gripping crime thrillers, and sweeping dark fantasy stories by Abhishek Morkhade.'
           }
           onSave={(next) => onUpdatePageCopy?.('booksSubtext', next)}
           isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
@@ -118,6 +126,33 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
           className="text-sm text-stone-600 leading-relaxed font-normal"
           ariaLabel="Books section subtitle"
         />
+        {onNavigate && (
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-stone-500">
+            <a
+              href={getPagePath('blogs')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onNavigate('blogs');
+              }}
+              className="text-stone-800 underline underline-offset-4 hover:text-stone-500"
+            >
+              Read Book Guides &amp; Blog Articles
+            </a>
+            <span className="text-stone-300" aria-hidden="true">·</span>
+            <a
+              href={getPagePath('about')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onNavigate('about');
+              }}
+              className="text-stone-800 underline underline-offset-4 hover:text-stone-500"
+            >
+              Author Biography &amp; Credentials
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Search & Format Filter Bar */}
@@ -576,14 +611,18 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                                 </button>
                               </div>
                             ) : (
-                              <button
-                                type="button"
-                                onClick={() => onSelectBook(book)}
+                              <a
+                                href={bookUrl}
+                                onClick={(e) => {
+                                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                                  e.preventDefault();
+                                  onSelectBook(book);
+                                }}
                                 className="text-xs text-zinc-900 hover:text-zinc-600 font-mono uppercase tracking-wider underline underline-offset-4 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                               >
                                 <span>{pageCopy.booksDetailsCta || 'Book & Publisher Details'}</span>
                                 <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
-                              </button>
+                              </a>
                             )}
                             {(book.isbn || book.publisherInfo?.imprint || (isEditMode && onSaveBook)) && (
                               <span className="text-[10px] font-mono text-zinc-400 inline-flex flex-wrap items-center gap-1.5">
@@ -629,7 +668,9 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                             className="text-[11px] uppercase tracking-wider text-zinc-400"
                             ariaLabel="Retailers label"
                           />
-                          {book.buyLinks.map((link, idx) => (
+                          {book.buyLinks.map((link, idx) => {
+                            const cleanBuyUrl = normalizeProfileUrl(link.url) || link.url;
+                            return (
                             <React.Fragment key={idx}>
                               {isEditMode && onSaveBook ? (
                                 <EditableText
@@ -647,7 +688,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                                 />
                               ) : (
                                 <a
-                                  href={link.url}
+                                  href={cleanBuyUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="text-zinc-800 hover:text-zinc-500 transition-colors"
@@ -659,18 +700,30 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                                 <span className="text-zinc-300" aria-hidden="true">·</span>
                               )}
                             </React.Fragment>
-                          ))}
+                            );
+                          })}
                         </div>
                         <span className="text-[11px] font-mono text-zinc-400 inline-flex items-center gap-1">
-                          <EditableText
-                            value={book.publisherInfo?.name || 'Berkley'}
-                            onSave={(next) =>
-                              onSaveBook?.(syncBookEditionFields(book, {}, { name: next }))
-                            }
-                            isEditMode={isEditMode && Boolean(onSaveBook)}
-                            as="span"
-                            ariaLabel="Footer publisher name"
-                          />
+                          {isEditMode || !normalizeProfileUrl(book.publisherInfo?.url) ? (
+                            <EditableText
+                              value={book.publisherInfo?.name || 'Official Publisher'}
+                              onSave={(next) =>
+                                onSaveBook?.(syncBookEditionFields(book, {}, { name: next }))
+                              }
+                              isEditMode={isEditMode && Boolean(onSaveBook)}
+                              as="span"
+                              ariaLabel="Footer publisher name"
+                            />
+                          ) : (
+                            <a
+                              href={normalizeProfileUrl(book.publisherInfo?.url)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="hover:text-zinc-700 underline underline-offset-2"
+                            >
+                              {book.publisherInfo?.name?.trim() || 'Official Publisher'}
+                            </a>
+                          )}
                           <span aria-hidden="true">·</span>
                           <EditableText
                             value={book.releaseDate}
@@ -734,23 +787,31 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                         />
                       ) : isStandalonePage ? (
                         <h3 className="font-editorial text-sm sm:text-base text-stone-900 font-normal">
-                          <button
-                            type="button"
-                            onClick={() => onSelectBook(book)}
+                          <a
+                            href={getBookPath(book)}
+                            onClick={(e) => {
+                              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                              e.preventDefault();
+                              onSelectBook(book);
+                            }}
                             className="hover:text-stone-600 transition-colors text-left line-clamp-1 cursor-pointer block w-full"
                           >
                             {book.title}
-                          </button>
+                          </a>
                         </h3>
                       ) : (
                         <h4 className="font-editorial text-sm sm:text-base text-stone-900 font-normal">
-                          <button
-                            type="button"
-                            onClick={() => onSelectBook(book)}
+                          <a
+                            href={getBookPath(book)}
+                            onClick={(e) => {
+                              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                              e.preventDefault();
+                              onSelectBook(book);
+                            }}
                             className="hover:text-stone-600 transition-colors text-left line-clamp-1 cursor-pointer block w-full"
                           >
                             {book.title}
-                          </button>
+                          </a>
                         </h4>
                       )}
                       <EditableText

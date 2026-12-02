@@ -14,14 +14,33 @@ import { INITIAL_SITE_DATA } from '../data/initialData.ts';
 
 export const STORAGE_KEY = 'author_site_custom_data_v1';
 
+export const DEFAULT_AUTHOR_PORTRAIT_URL =
+  INITIAL_SITE_DATA.author.photoUrl ||
+  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgvc-moz1owyon1iHCDWjopSvMGTaO51ZNPOculTr92KbmBfEZ5P46VSCwdRuYPhCtgVm3zTVd82p05pE_57CdoCMGcdwSXtmpB14zr1Zt0-FaxLYI5_i0X3S79EACoredUwZ9cVKrWG1iIYNB4tm3yAYIsyREMKYrBqeHpH75QQ_PQmBCA7tykNsz_DvE8/s1152/44.png';
+
+export const DEFAULT_BOOK_COVER_URL =
+  INITIAL_SITE_DATA.books[0]?.coverImage ||
+  'https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/711AZlgMywL._SL1500_.jpg';
+
 const LEGACY_IMAGE_FIXES: Record<string, string> = {
   '/src/assets/images/book_cover_brain_1793976661339.jpg': '/src/assets/images/book_cover_brain_1793976662195.jpg',
   '/src/assets/images/book_cover_belowzero_1793976661912.jpg': '/src/assets/images/book_cover_novella_1793976662222.jpg',
+  '/src/assets/images/author_portrait_1793976661045.jpg': DEFAULT_AUTHOR_PORTRAIT_URL,
 };
 
 export function repairImagePath(url: string | undefined, fallback: string): string {
   if (!url) return fallback;
   return LEGACY_IMAGE_FIXES[url] || url;
+}
+
+function isLegacyTemplateCache(data: SiteData | null | undefined): boolean {
+  if (!data) return false;
+  const authorName = (data.author?.name || '').trim().toLowerCase();
+  const photo = (data.author?.photoUrl || '').trim();
+  return (
+    authorName === 'ali hazelwood' ||
+    photo.includes('author_portrait_1793976661045.jpg')
+  );
 }
 
 export function normalizeAuthorKnowledgeFields(
@@ -105,12 +124,16 @@ export function mergeSiteDataFields(parsed: Partial<SiteData>): SiteData {
   return {
     ...INITIAL_SITE_DATA,
     ...parsed,
-    author: normalizeAuthorKnowledgeFields(parsed.author),
+    author: {
+      ...normalizeAuthorKnowledgeFields(parsed.author),
+      photoUrl: repairImagePath(parsed.author?.photoUrl, DEFAULT_AUTHOR_PORTRAIT_URL),
+    },
     hero:
       parsed.hero && typeof parsed.hero === 'object'
         ? {
             ...INITIAL_SITE_DATA.hero,
             ...parsed.hero,
+            heroImage: repairImagePath(parsed.hero.heroImage, DEFAULT_AUTHOR_PORTRAIT_URL),
             stats:
               Array.isArray(parsed.hero.stats) && parsed.hero.stats.length > 0
                 ? parsed.hero.stats
@@ -124,10 +147,10 @@ export function mergeSiteDataFields(parsed: Partial<SiteData>): SiteData {
             ...b,
             coverImage: repairImagePath(
               b.coverImage,
-              initB?.coverImage || '/src/assets/images/book_cover_hypothesis_1793976660929.jpg'
+              initB?.coverImage || DEFAULT_BOOK_COVER_URL
             ),
             genre: b.genre || initB?.genre || 'Contemporary Romance',
-            isbn: b.isbn || initB?.isbn || '978-0593336823',
+            isbn: b.isbn ?? initB?.isbn ?? '',
             customRating:
               typeof b.customRating === 'number' && Number.isFinite(b.customRating) && b.customRating > 0
                 ? Number(Math.min(5, Math.max(1, b.customRating)).toFixed(1))
@@ -149,7 +172,21 @@ export function mergeSiteDataFields(parsed: Partial<SiteData>): SiteData {
           };
         })
       : INITIAL_SITE_DATA.books,
-    blogPosts: Array.isArray(parsed.blogPosts) ? parsed.blogPosts : INITIAL_SITE_DATA.blogPosts,
+    blogPosts: Array.isArray(parsed.blogPosts)
+      ? parsed.blogPosts.map((p: BlogPost) => ({
+          ...p,
+          comments: Array.isArray(p.comments) ? p.comments : [],
+          relatedBookIds: Array.isArray(p.relatedBookIds)
+            ? p.relatedBookIds.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+            : undefined,
+          backlinks: Array.isArray(p.backlinks)
+            ? p.backlinks.filter(
+                (bl) =>
+                  Boolean(bl && typeof bl.label === 'string' && bl.label.trim() && typeof bl.url === 'string' && bl.url.trim())
+              )
+            : undefined,
+        }))
+      : INITIAL_SITE_DATA.blogPosts,
     reviews: Array.isArray(parsed.reviews) ? parsed.reviews : INITIAL_SITE_DATA.reviews,
     faqs: Array.isArray(parsed.faqs) ? parsed.faqs : INITIAL_SITE_DATA.faqs,
     extras: Array.isArray(parsed.extras) ? parsed.extras : INITIAL_SITE_DATA.extras,
@@ -181,11 +218,16 @@ export function mergeServerAndLocalData(
   canEditHere: boolean
 ): SiteData {
   const validServer = serverData && validateSiteData(serverData) ? mergeSiteDataFields(serverData) : null;
-  const validLocal = localData && validateSiteData(localData) ? mergeSiteDataFields(localData) : null;
+  const rawValidLocal = localData && validateSiteData(localData) ? mergeSiteDataFields(localData) : null;
+  const validLocal =
+    rawValidLocal &&
+    !(isLegacyTemplateCache(rawValidLocal) && !isLegacyTemplateCache(INITIAL_SITE_DATA))
+      ? rawValidLocal
+      : null;
 
   if (!canEditHere) {
-    // Public/shared preview visitors always see the studio-saved server data
-    return validServer || validLocal || INITIAL_SITE_DATA;
+    // Public/shared preview visitors always see the studio-saved server or bundled production data
+    return validServer || INITIAL_SITE_DATA;
   }
 
   if (validServer && validLocal) {
@@ -306,21 +348,21 @@ export function createNewBook(categoryId: string): Book {
     title: 'New Book Title',
     series: 'Series Name #1',
     genre: 'Contemporary Romance',
-    coverImage: '/src/assets/images/book_cover_hypothesis_1793976660929.jpg',
-    tagline: 'An unforgettable romance that defies expectations.',
+    coverImage: DEFAULT_BOOK_COVER_URL,
+    tagline: 'An unforgettable story of heart, secrets, and unexpected turns.',
     synopsis: [
-      'Olive and her rival clash in an academic showdown that neither was prepared for, turning simmering tension into scorching chemistry.'
+      'Add your book synopsis here to help readers and search engines discover this title.'
     ],
     releaseDate: 'Coming Soon',
     format: 'novel',
-    isbn: '978-0-0000-0000-0',
+    isbn: '',
     publisherInfo: {
-      name: 'Berkley',
-      imprint: 'Berkley Romance',
-      parentCompany: 'Penguin Random House LLC',
-      url: 'https://www.penguinrandomhouse.com',
-      isbn13: '978-0-0000-0000-0',
-      publicationCity: 'New York',
+      name: 'HarperCollins India',
+      imprint: 'HarperFiction India',
+      parentCompany: 'HarperCollins Publishers',
+      url: 'https://harpercollins.co.in',
+      isbn13: '',
+      publicationCity: 'New Delhi',
     },
     contentWarnings: ['Mild language'],
     praise: [
@@ -413,7 +455,9 @@ export function createNewBlogPost(authorName: string): BlogPost {
     content: [
       'Write your full article, announcement, or behind-the-scenes thoughts here.'
     ],
-    comments: []
+    comments: [],
+    relatedBookIds: ['the-love-hypothesis', 'love-on-the-brain', 'book-1796020888455'],
+    backlinks: []
   };
 }
 

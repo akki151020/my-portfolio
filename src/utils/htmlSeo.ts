@@ -3,7 +3,9 @@ import {
   getSeoMetadata,
   generateSchemaGraph,
   generateStaticFallbackHtml,
+  buildAuthorProfileLinks,
 } from './seoData.ts';
+import { DEFAULT_AUTHOR_PORTRAIT_URL } from './authorData.ts';
 
 function escapeAttr(str: string): string {
   return str
@@ -16,6 +18,7 @@ function escapeAttr(str: string): string {
 export interface InjectSeoHtmlOptions {
   isNotFound?: boolean;
   embedSiteData?: boolean;
+  focusedPostId?: string;
 }
 
 export function injectRouteSeoIntoHtml(
@@ -26,22 +29,41 @@ export function injectRouteSeoIntoHtml(
   focusedBookId?: string,
   options: InjectSeoHtmlOptions = {}
 ): string {
-  const { isNotFound = false, embedSiteData = true } = options;
-  const meta = getSeoMetadata(siteData, activePage, baseUrl, focusedBookId);
+  const { isNotFound = false, embedSiteData = true, focusedPostId } = options;
+  const meta = getSeoMetadata(siteData, activePage, baseUrl, focusedBookId, focusedPostId);
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const authorImage =
     meta.ogImage ||
     (siteData.author.photoUrl?.startsWith('http')
       ? siteData.author.photoUrl
-      : `${cleanBase}${siteData.author.photoUrl || '/src/assets/images/author_portrait_1793976661045.jpg'}`);
+      : siteData.author.photoUrl
+        ? `${cleanBase}${siteData.author.photoUrl}`
+        : DEFAULT_AUTHOR_PORTRAIT_URL);
+  const rawHeroUrl = siteData.hero?.heroImage?.trim();
+  const resolvedHeroImage =
+    rawHeroUrl && !rawHeroUrl.startsWith('data:') && !rawHeroUrl.startsWith('blob:')
+      ? rawHeroUrl.startsWith('http')
+        ? rawHeroUrl
+        : `${cleanBase}${rawHeroUrl.startsWith('/') ? rawHeroUrl : `/${rawHeroUrl}`}`
+      : authorImage;
+  const lcpImageUrl =
+    activePage === 'home' && !focusedBookId && !focusedPostId ? resolvedHeroImage : authorImage;
+
   const imageAlt = meta.ogImageAlt || meta.title;
-  const schemaGraph = generateSchemaGraph(siteData, cleanBase, activePage, focusedBookId);
+  const schemaGraph = generateSchemaGraph(
+    siteData,
+    cleanBase,
+    activePage,
+    focusedBookId,
+    focusedPostId
+  );
   const schemaJson = JSON.stringify(schemaGraph).replace(/<\//g, '<\\/');
   const staticRootHtml = generateStaticFallbackHtml(
     siteData,
     activePage,
     cleanBase,
-    focusedBookId
+    focusedBookId,
+    focusedPostId
   );
 
   let out = html;
@@ -102,6 +124,32 @@ export function injectRouteSeoIntoHtml(
       /<\/head>/i,
       `    <link rel="alternate" type="text/plain" title="LLMs Knowledge Profile" href="${escapeAttr(cleanBase)}/llms.txt" />\n  </head>`
     );
+  }
+
+  // Strip & re-inject rel="me" social/authority verification links idempotently
+  out = out.replace(/\s*<link\s+rel="me"[^>]*\/?>/gi, '');
+  const relMeLinksHtml = buildAuthorProfileLinks(siteData.author)
+    .map((link) => `    <link rel="me" href="${escapeAttr(link.url)}" />`)
+    .join('\n');
+  if (relMeLinksHtml) {
+    out = out.replace(/<\/head>/i, `${relMeLinksHtml}\n  </head>`);
+  }
+
+  // Sync LCP hero/route image preload hint only for routes that immediately render that image
+  const shouldPreloadLcp =
+    activePage === 'home' ||
+    activePage === 'about' ||
+    Boolean(focusedBookId) ||
+    Boolean(focusedPostId);
+  if (shouldPreloadLcp) {
+    const lcpPreloadTag = `    <link rel="preload" id="lcp-image-preload" as="image" href="${escapeAttr(lcpImageUrl)}" fetchpriority="high" />`;
+    if (/<link\s+[^>]*id="lcp-image-preload"[^>]*\/?>/i.test(out)) {
+      out = out.replace(/<link\s+[^>]*id="lcp-image-preload"[^>]*\/?>/i, lcpPreloadTag.trim());
+    } else {
+      out = out.replace(/<\/head>/i, `${lcpPreloadTag}\n  </head>`);
+    }
+  } else {
+    out = out.replace(/\s*<link\s+[^>]*id="lcp-image-preload"[^>]*\/?>/gi, '');
   }
 
   out = out.replace(

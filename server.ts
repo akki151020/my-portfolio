@@ -8,6 +8,7 @@ import type { SiteData } from './src/types/index.ts';
 import {
   parsePathnamePage,
   parseBookSlugFromPath,
+  parseBlogPostSlugFromPath,
   generateRobotsTxt,
   generateSitemapXml,
   generateLlmsTxt,
@@ -417,6 +418,10 @@ export function removeStyle(id) {
       const baseUrl = resolveBaseUrl(req);
       const activePage = parsePathnamePage(reqPath);
       const focusedBook = parseBookSlugFromPath(reqPath, activeSiteData.books);
+      const focusedPost =
+        activePage === 'blogs'
+          ? parseBlogPostSlugFromPath(reqPath, activeSiteData.blogPosts || [])
+          : undefined;
       const isKnownRoute =
         cleanReqPath === '' ||
         cleanReqPath === 'about' ||
@@ -425,7 +430,8 @@ export function removeStyle(id) {
         cleanReqPath === 'blogs' ||
         cleanReqPath === 'privacy' ||
         cleanReqPath === 'terms' ||
-        Boolean(focusedBook);
+        Boolean(focusedBook) ||
+        Boolean(focusedPost);
 
       const renderedHtml = injectRouteSeoIntoHtml(
         template,
@@ -433,7 +439,11 @@ export function removeStyle(id) {
         activePage,
         baseUrl,
         focusedBook?.id,
-        { isNotFound: !isKnownRoute, embedSiteData: true }
+        {
+          isNotFound: !isKnownRoute,
+          embedSiteData: true,
+          focusedPostId: focusedPost?.id,
+        }
       );
 
       sendCompressed(

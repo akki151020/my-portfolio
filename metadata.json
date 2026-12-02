@@ -1,0 +1,6 @@
+{
+  "name": "Author Portfolio & Book Hub",
+  "description": "An elegant, fully-customizable author website and book catalog inspired by Ali Hazelwood's signature bookstore display theme.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

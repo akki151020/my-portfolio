@@ -112,8 +112,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
       aria-labelledby="modal-book-title"
     >
       <div
-        itemScope
-        itemType="https://schema.org/Book"
         className="relative bg-white w-full max-w-4xl shadow-2xl overflow-hidden my-6 border border-zinc-200"
         onClick={(e) => e.stopPropagation()}
       >
@@ -170,7 +168,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             <div className="md:col-span-5 flex flex-col items-center">
               <div className="w-full max-w-[260px] aspect-3/4 shadow-md overflow-hidden bg-zinc-100 border border-zinc-200 relative">
                 <EditableImage
-                  itemProp="image"
                   src={book.coverImage}
                   fallbackSrc={DEFAULT_BOOK_COVER_URL}
                   alt={`${book.title.trim()}${
@@ -187,12 +184,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
               {/* Star Rating Badge */}
               {reviewCount > 0 && avgRating > 0 ? (
-                <div
-                  itemProp="aggregateRating"
-                  itemScope
-                  itemType="https://schema.org/AggregateRating"
-                  className="mt-4 flex items-center gap-2"
-                >
+                <div className="mt-4 flex items-center gap-2">
                   <div className="flex items-center gap-0.5 text-amber-500" aria-hidden="true">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Star
@@ -208,13 +200,10 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                     ))}
                   </div>
                   <span className="text-xs font-mono text-zinc-700 font-semibold">
-                    <span itemProp="ratingValue">{avgRating.toFixed(1)}</span>{' '}
-                    (<span itemProp="reviewCount">{reviewCount}</span>{' '}
+                    <span>{avgRating.toFixed(1)}</span>{' '}
+                    (<span>{reviewCount}</span>{' '}
                     {reviewCount === 1 ? 'review' : 'reviews'})
                   </span>
-                  <meta itemProp="bestRating" content="5" />
-                  <meta itemProp="worstRating" content="1" />
-                  <meta itemProp="ratingCount" content={String(reviewCount)} />
                 </div>
               ) : (
                 <div className="mt-4 flex items-center gap-2 text-xs font-mono text-zinc-400">
@@ -227,13 +216,8 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 </div>
               )}
 
-              {/* Publisher & Edition Details (Google SEO / Microdata) */}
-              <div
-                itemProp="publisher"
-                itemScope
-                itemType="https://schema.org/Organization"
-                className="w-full mt-4 p-3 bg-zinc-50 border border-zinc-200 text-left space-y-1.5 text-xs font-mono"
-              >
+              {/* Publisher & Edition Details */}
+              <div className="w-full mt-4 p-3 bg-zinc-50 border border-zinc-200 text-left space-y-1.5 text-xs font-mono">
                 <div className="flex items-center gap-1.5 text-zinc-500 uppercase tracking-widest text-[10px] font-semibold border-b border-zinc-200 pb-1">
                   <Building2 className="w-3.5 h-3.5" />
                   <EditableText
@@ -251,13 +235,12 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                       href={normalizeProfileUrl(publisher.url)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      itemProp="url"
                       className="text-zinc-900 font-semibold underline underline-offset-2 hover:text-zinc-600"
                     >
-                      <span itemProp="name">{publisher.name.trim()}</span>
+                      <span>{publisher.name.trim()}</span>
                     </a>
                   ) : (
-                    <span itemProp="name">
+                    <span>
                       <EditableText
                         value={publisher.name}
                         onSave={(next) =>
@@ -498,10 +481,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
               {/* Tab 1: Synopsis */}
               {activeTab === 'synopsis' && (
-                <div
-                  itemProp="description"
-                  className="space-y-4 text-xs sm:text-sm text-zinc-700 leading-relaxed font-sans"
-                >
+                <div className="space-y-4 text-xs sm:text-sm text-zinc-700 leading-relaxed font-sans">
                   {book.synopsis.map((paragraph, index) => (
                     <div key={index} className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
@@ -789,21 +769,10 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                             {visibleModalReviews.map((rev) => (
                               <div
                                 key={rev.id}
-                                itemProp="review"
-                                itemScope
-                                itemType="https://schema.org/Review"
                                 className="p-3 bg-zinc-50 border border-zinc-200 text-xs"
                               >
                           <div className="flex items-center justify-between mb-1 gap-2">
-                            <div
-                              itemProp="reviewRating"
-                              itemScope
-                              itemType="https://schema.org/Rating"
-                              className="flex items-center gap-0.5 text-amber-500"
-                            >
-                              <meta itemProp="ratingValue" content={String(rev.rating)} />
-                              <meta itemProp="bestRating" content="5" />
-                              <meta itemProp="worstRating" content="1" />
+                            <div className="flex items-center gap-0.5 text-amber-500">
                               {[1, 2, 3, 4, 5].map((s) =>
                                 isEditMode && onUpdateReview ? (
                                   <button
@@ -866,7 +835,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                           </div>
 
                           {(rev.reviewTitle || (isEditMode && onUpdateReview)) && (
-                            <span itemProp="name" className="block">
+                            <span className="block">
                               <EditableText
                                 value={rev.reviewTitle || ''}
                                 onSave={(next) => onUpdateReview?.(rev.id, { reviewTitle: next })}
@@ -879,7 +848,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                             </span>
                           )}
 
-                          <span itemProp="reviewBody" className="block">
+                          <span className="block">
                             <EditableText
                               value={rev.content}
                               onSave={(next) => onUpdateReview?.(rev.id, { content: next })}
@@ -893,8 +862,8 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
                           <div className="text-[11px] font-mono text-zinc-500 flex items-center gap-1">
                             <span>By</span>
-                            <span itemProp="author" itemScope itemType="https://schema.org/Person">
-                              <span itemProp="name">
+                            <span>
+                              <span>
                                 <EditableText
                                   value={rev.authorName}
                                   onSave={(next) => onUpdateReview?.(rev.id, { authorName: next })}

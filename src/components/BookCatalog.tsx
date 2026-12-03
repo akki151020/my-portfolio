@@ -382,11 +382,8 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                   return (
                     <article
                       key={book.id}
-                      itemScope
-                      itemType="https://schema.org/Book"
                       className="group relative flex flex-col justify-between"
                     >
-                      <meta itemProp="url" content={bookUrl} />
                       {isEditMode && (
                         <div className="absolute top-0 right-0 flex items-center gap-1.5 z-20">
                           <button
@@ -413,7 +410,6 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                       <div className="flex gap-6 items-start">
                         <div className="w-28 sm:w-32 aspect-3/4 overflow-hidden bg-stone-100 shrink-0 shadow-xs group-hover:opacity-90 transition-opacity">
                           <EditableImage
-                            itemProp="image"
                             src={book.coverImage || FALLBACK_COVER}
                             fallbackSrc={FALLBACK_COVER}
                             alt={buildBookCoverAlt(book, authorName)}
@@ -448,7 +444,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                           </div>
 
                           {isEditMode && onSaveBook ? (
-                            <span itemProp="name" className="block">
+                            <span className="block">
                               <EditableText
                                 value={book.title}
                                 onSave={(next) => onSaveBook({ ...book, title: next })}
@@ -462,7 +458,6 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                             <h3 className="font-serif text-xl sm:text-2xl text-zinc-900 leading-snug pr-12">
                               <a
                                 href={bookUrl}
-                                itemProp="name"
                                 onClick={(e) => {
                                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                                   e.preventDefault();
@@ -477,7 +472,6 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                             <h4 className="font-serif text-xl sm:text-2xl text-zinc-900 leading-snug pr-12">
                               <a
                                 href={bookUrl}
-                                itemProp="name"
                                 onClick={(e) => {
                                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                                   e.preventDefault();
@@ -507,9 +501,6 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onSelectBook(book, 'reviews')}
-                                itemProp="aggregateRating"
-                                itemScope
-                                itemType="https://schema.org/AggregateRating"
                                 className="inline-flex items-center gap-1.5 hover:text-zinc-900 cursor-pointer"
                                 title="View reader reviews"
                               >
@@ -527,14 +518,11 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                                     />
                                   ))}
                                 </span>
-                                <span itemProp="ratingValue" className="font-semibold text-zinc-800">
+                                <span className="font-semibold text-zinc-800">
                                   {ratingSummary.average.toFixed(1)}
                                 </span>
-                                <meta itemProp="bestRating" content="5" />
-                                <meta itemProp="worstRating" content="1" />
-                                <meta itemProp="ratingCount" content={String(ratingSummary.count)} />
                                 <span className="text-zinc-500 underline underline-offset-2">
-                                  (<span itemProp="reviewCount">{ratingSummary.count}</span>{' '}
+                                  (<span>{ratingSummary.count}</span>{' '}
                                   {ratingSummary.count === 1 ? 'review' : 'reviews'})
                                 </span>
                               </button>

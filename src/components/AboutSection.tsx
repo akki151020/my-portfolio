@@ -578,10 +578,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                                 onNavigate('books');
                               }
                             }}
-                            itemProp="name"
+                            itemProp="url"
                             className="font-editorial text-sm text-stone-900 hover:underline underline-offset-4 block truncate"
                           >
-                            {book.title.trim()}
+                            <span itemProp="name">{book.title.trim()}</span>
                           </a>
                         )}
                         <div className="text-[11px] text-stone-500 flex flex-wrap items-center gap-1">

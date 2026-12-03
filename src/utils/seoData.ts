@@ -1071,20 +1071,22 @@ export function generateSchemaGraph(
         : {}),
     };
 
+    const cleanTitle = book.title.trim();
+
     const schemaReviews = sampledReviews.map((r) => {
       const isoRevDate = toIsoDateString(r.date);
+      const reviewerName = (r.authorName || '').trim() || 'Verified Reader';
+      const reviewHeadline = (r.reviewTitle || '').trim() || `${cleanTitle} Reader Review`;
+      const reviewText = (r.content || '').trim() || `Recommended reader review for ${cleanTitle}.`;
       return {
         '@type': 'Review',
         author: {
           '@type': 'Person',
-          name: r.authorName,
+          name: reviewerName,
         },
         ...(isoRevDate ? { datePublished: isoRevDate } : {}),
-        name: r.reviewTitle || `${book.title} Reader Review`,
-        reviewBody: r.content,
-        itemReviewed: {
-          '@id': `${baseUrl}/#book-${book.id}`,
-        },
+        name: reviewHeadline,
+        reviewBody: reviewText,
         reviewRating: {
           '@type': 'Rating',
           ratingValue: r.rating,
@@ -1104,7 +1106,6 @@ export function generateSchemaGraph(
       .map((l) => l.url)
       .filter((u) => /^https?:\/\//i.test(u));
     const bookIsoDate = toIsoDateString(book.releaseDate);
-    const cleanTitle = book.title.trim();
     const isbnVal = (book.isbn || book.publisherInfo?.isbn13 || '').trim();
 
     const cleanHeadline = getCleanBookTagline(book);
@@ -1841,30 +1842,35 @@ function buildSemanticRouteInnerHtml(
       : '';
 
   const renderBookCrawlerItem = (b: Book, headingTag: 'h1' | 'h2' | 'h3' = 'h2') => {
+    const cleanTitle = b.title.trim();
     const ratingSummary = getBookRatingSummary(b, allReviews);
     const bookReviews = allReviews.filter((r) => r.bookId === b.id);
     const reviewSlice = selectRepresentativeReviews(bookReviews, headingTag === 'h1' ? 25 : 5);
     const ratingHtml =
       ratingSummary.count > 0 && ratingSummary.average > 0
-        ? `<div itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating"><span itemprop="ratingValue">${ratingSummary.average}</span> / <span itemprop="bestRating">5</span> (<span itemprop="ratingCount">${ratingSummary.count}</span> <span itemprop="reviewCount">${ratingSummary.count}</span> reviews)</div>`
+        ? `<div itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating"><meta itemprop="worstRating" content="1" /><span itemprop="ratingValue">${ratingSummary.average}</span> / <span itemprop="bestRating">5</span> (<span itemprop="ratingCount">${ratingSummary.count}</span> <span itemprop="reviewCount">${ratingSummary.count}</span> reviews)</div>`
         : '';
     const reviewsHtml =
       reviewSlice.length > 0
         ? `<ul>${reviewSlice
-            .map(
-              (r) =>
-                `<li itemprop="review" itemscope itemtype="https://schema.org/Review"><strong itemprop="name">${escapeHtml(
-                  r.reviewTitle || `${b.title} Review`
-                )}</strong> — <span itemprop="reviewRating" itemscope itemtype="https://schema.org/Rating"><span itemprop="ratingValue">${r.rating}</span>/5</span> by <span itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">${escapeHtml(
-                  r.authorName
-                )}</span></span> (${escapeHtml(r.date)}): <span itemprop="reviewBody">${escapeHtml(
-                  r.content
-                )}</span></li>`
-            )
+            .map((r) => {
+              const isoRevDate = toIsoDateString(r.date);
+              const reviewerName = (r.authorName || '').trim() || 'Verified Reader';
+              const headline = (r.reviewTitle || '').trim() || `${cleanTitle} Review`;
+              const body = (r.content || '').trim() || `Reader review for ${cleanTitle}.`;
+              return `<li itemprop="review" itemscope itemtype="https://schema.org/Review">${
+                isoRevDate ? `<meta itemprop="datePublished" content="${escapeHtml(isoRevDate)}" />` : ''
+              }<strong itemprop="name">${escapeHtml(
+                headline
+              )}</strong> — <span itemprop="reviewRating" itemscope itemtype="https://schema.org/Rating"><meta itemprop="bestRating" content="5" /><meta itemprop="worstRating" content="1" /><span itemprop="ratingValue">${r.rating}</span>/5</span> by <span itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">${escapeHtml(
+                reviewerName
+              )}</span></span> (${escapeHtml(r.date)}): <span itemprop="reviewBody">${escapeHtml(
+                body
+              )}</span></li>`;
+            })
             .join('\n')}</ul>`
         : '';
 
-    const cleanTitle = b.title.trim();
     const coverAlt = `${formatBookHeadingWithAuthor(cleanTitle, author.name)} (${b.genre}) book cover`;
     const cleanBookSyn = getCleanBookDescription(b, author.name);
     const cleanTagline = getCleanBookTagline(b);
@@ -1882,7 +1888,8 @@ function buildSemanticRouteInnerHtml(
       .join(' | ');
     const pubUrl = normalizeProfileUrl(b.publisherInfo?.url);
     return `<article itemscope itemtype="https://schema.org/Book">
-      <${headingTag}><a href="${escapeHtml(getBookPath(b))}" itemprop="name">${escapeHtml(cleanTitle)}</a></${headingTag}>
+      <${headingTag}><a href="${escapeHtml(getBookPath(b))}" itemprop="url"><span itemprop="name">${escapeHtml(cleanTitle)}</span></a></${headingTag}>
+      <span itemprop="author" itemscope itemtype="https://schema.org/Person"><meta itemprop="name" content="${escapeHtml(author.name)}" /></span>
       <img itemprop="image" src="${escapeHtml(normalizeUrl(b.coverImage, cleanBase, DEFAULT_BOOK_COVER_URL))}" alt="${escapeHtml(coverAlt)}" />
       <p itemprop="description">${cleanTagline ? `${escapeHtml(cleanTagline)} — ` : ''}Genre: <span itemprop="genre">${escapeHtml(b.genre)}</span> | Release: ${escapeHtml(b.releaseDate)}${cleanIsbn ? ` | ISBN: <span itemprop="isbn">${escapeHtml(cleanIsbn)}</span>` : ''}${cleanPubName ? ` | Publisher: ${pubUrl ? `<a href="${escapeHtml(pubUrl)}" rel="noopener noreferrer">${escapeHtml(cleanPubName)}</a>` : escapeHtml(cleanPubName)}${cleanParentCo ? ` (${escapeHtml(cleanParentCo)})` : ''}` : ''}</p>
       <p>${escapeHtml(cleanBookSyn)}</p>

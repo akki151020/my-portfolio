@@ -56,6 +56,8 @@ import {
   parseBookSlugFromPath,
   parseBlogPostSlugFromPath,
 } from './utils/seoData';
+import { resolveImageSrc } from './utils/imageUpload';
+import { buildGalleryImageAlt } from './utils/imageAlt';
 import { ArrowRight } from 'lucide-react';
 
 const BookDetailModal = lazy(() =>
@@ -183,6 +185,9 @@ export default function App() {
           if (merged.updatedAt !== prev.updatedAt || !canEditHere) {
             saveSiteData(merged);
             return merged;
+          }
+          if ((merged.updatedAt ?? 0) > (serverData.updatedAt ?? 0)) {
+            syncServerSiteData(merged);
           }
           return prev;
         });
@@ -672,6 +677,101 @@ export default function App() {
                 ))}
               </div>
             </section>
+
+            {/* Featured Photo Gallery Preview */}
+            {siteData.gallery.length > 0 && (
+              <section
+                id="home-gallery-preview"
+                className="py-12 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-b border-stone-200/70"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                  <div>
+                    <EditableText
+                      value={pageCopy.galleryKicker || 'Visual Archive'}
+                      onSave={(next) => handleUpdatePageCopy('galleryKicker', next)}
+                      isEditMode={effectiveEditMode}
+                      as="span"
+                      className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 inline-block"
+                      ariaLabel="Homepage gallery kicker"
+                    />
+                    <EditableText
+                      value={pageCopy.homeGalleryHeading || 'Author Photos & Appearances'}
+                      onSave={(next) => handleUpdatePageCopy('homeGalleryHeading', next)}
+                      isEditMode={effectiveEditMode}
+                      as="h2"
+                      className="font-editorial text-2xl sm:text-3xl text-stone-900 mt-1"
+                      ariaLabel="Homepage gallery heading"
+                    />
+                  </div>
+                  <a
+                    href={getPagePath('gallery')}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      handleNavigate('gallery');
+                    }}
+                    className="self-start sm:self-auto text-xs font-medium text-stone-800 underline underline-offset-4 hover:text-stone-500 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>View All {siteData.gallery.length} Photos</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {siteData.gallery.slice(0, 6).map((item, idx) => {
+                    const imgSrc =
+                      resolveImageSrc(
+                        item.imageUrl,
+                        '/src/assets/images/gallery_bookstore_signing_1795781238514.jpg'
+                      ) || '/src/assets/images/gallery_bookstore_signing_1795781238514.jpg';
+                    const imgAlt = buildGalleryImageAlt({
+                      title: item.title,
+                      caption: item.caption,
+                      authorName: siteData.author.name,
+                      category: item.category,
+                      date: item.date,
+                      imageUrl: item.imageUrl,
+                      imageFileName: item.imageFileName,
+                    });
+                    return (
+                      <a
+                        key={item.id}
+                        href={getPagePath('gallery')}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          e.preventDefault();
+                          handleNavigate('gallery');
+                        }}
+                        className="group bg-white border border-stone-200/80 hover:border-stone-900 transition-colors overflow-hidden flex flex-col cursor-pointer"
+                      >
+                        <div className="aspect-[4/3] w-full overflow-hidden bg-stone-100">
+                          <img
+                            src={imgSrc}
+                            alt={imgAlt}
+                            loading={idx < 3 ? 'eager' : 'lazy'}
+                            className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-300"
+                          />
+                        </div>
+                        <div className="p-4 space-y-1">
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-stone-400 uppercase tracking-wider">
+                            <span>{item.category}</span>
+                            <span>{item.date}</span>
+                          </div>
+                          <h3 className="font-editorial text-lg text-stone-900 group-hover:text-stone-600 transition-colors line-clamp-1">
+                            {item.title}
+                          </h3>
+                          {item.caption && (
+                            <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
+                              {item.caption}
+                            </p>
+                          )}
+                        </div>
+                      </a>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
             {/* Full Featured Books Catalog */}
             <BookCatalog

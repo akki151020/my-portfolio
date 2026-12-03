@@ -536,8 +536,6 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                 return (
                   <div
                     key={book.id}
-                    itemScope
-                    itemType="https://schema.org/Book"
                     className="bg-white border border-stone-200/90 p-5 flex flex-col justify-between space-y-4"
                   >
                     <div className="space-y-3">
@@ -552,7 +550,6 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                           className="w-16 h-24 bg-stone-100 border border-stone-200 shrink-0 overflow-hidden block"
                         >
                           <img
-                            itemProp="image"
                             src={book.coverImage || DEFAULT_BOOK_COVER_URL}
                             alt={`${book.title.trim()} book cover`}
                             loading="lazy"
@@ -567,7 +564,6 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                               e.preventDefault();
                               onSelectBook(book, 'synopsis');
                             }}
-                            itemProp="name"
                             className="font-editorial text-lg text-stone-900 leading-snug hover:underline block"
                           >
                             {book.title.trim()}
@@ -576,15 +572,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                             {book.genre} · {book.releaseDate}
                           </p>
                           {summary.count > 0 && (
-                            <div
-                              itemProp="aggregateRating"
-                              itemScope
-                              itemType="https://schema.org/AggregateRating"
-                              className="flex items-center gap-1 text-xs text-stone-800 font-medium pt-0.5"
-                            >
-                              <meta itemProp="ratingValue" content={String(summary.average)} />
-                              <meta itemProp="ratingCount" content={String(summary.count)} />
-                              <meta itemProp="bestRating" content="5" />
+                            <div className="flex items-center gap-1 text-xs text-stone-800 font-medium pt-0.5">
                               <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                               <span>{summary.average.toFixed(1)}</span>
                               <span className="text-stone-400 font-normal">
@@ -613,7 +601,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                             )}
                           </p>
                         )}
-                        {isbn && <p>ISBN-13: <span itemProp="isbn">{isbn}</span></p>}
+                        {isbn && <p>ISBN-13: <span>{isbn}</span></p>}
                       </div>
 
                       {bookReviews.length > 0 && (
@@ -621,25 +609,20 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                           {bookReviews.map((rev) => (
                             <div
                               key={rev.id}
-                              itemProp="review"
-                              itemScope
-                              itemType="https://schema.org/Review"
                               className="p-2.5 bg-stone-50 border border-stone-200/70 text-xs space-y-1"
                             >
                               <div className="flex items-center justify-between text-[10px] font-mono text-stone-500">
-                                <span itemProp="author" itemScope itemType="https://schema.org/Person">
-                                  <span itemProp="name" className="font-semibold text-stone-800">
-                                    {rev.authorName}
-                                  </span>
+                                <span className="font-semibold text-stone-800">
+                                  {rev.authorName}
                                 </span>
                                 <span>{rev.rating}/5 ★</span>
                               </div>
                               {rev.reviewTitle && (
-                                <p itemProp="name" className="font-medium text-stone-900">
+                                <p className="font-medium text-stone-900">
                                   {rev.reviewTitle}
                                 </p>
                               )}
-                              <p itemProp="reviewBody" className="text-stone-600 line-clamp-2 leading-relaxed">
+                              <p className="text-stone-600 line-clamp-2 leading-relaxed">
                                 &ldquo;{rev.content}&rdquo;
                               </p>
                             </div>

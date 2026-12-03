@@ -6,6 +6,7 @@ import express from 'express';
 import { INITIAL_SITE_DATA } from './src/data/initialData.ts';
 import type { SiteData } from './src/types/index.ts';
 import {
+  DEFAULT_SITE_URL,
   parsePathnamePage,
   parseBookSlugFromPath,
   parseBlogPostSlugFromPath,
@@ -63,29 +64,71 @@ function readSiteDataFile(filePath: string): SiteData | null {
   return null;
 }
 
-function loadServerSiteData(): SiteData {
+const PUBLIC_DIR = resolveProjectPath('public');
+const INDEX_HTML_PATH = resolveProjectPath('index.html');
+
+function writeFileIfChanged(filePath: string, nextContent: string): void {
+  try {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    if (fs.existsSync(filePath)) {
+      const prevContent = fs.readFileSync(filePath, 'utf-8');
+      if (prevContent === nextContent) return;
+    }
+    fs.writeFileSync(filePath, nextContent, 'utf-8');
+  } catch {
+    // ignore non-fatal / read-only filesystem errors
+  }
+}
+
+function syncWorkspaceSeoFiles(data: SiteData): void {
+  writeFileIfChanged(path.join(PUBLIC_DIR, 'robots.txt'), generateRobotsTxt(DEFAULT_SITE_URL));
+  writeFileIfChanged(path.join(PUBLIC_DIR, 'sitemap.xml'), generateSitemapXml(data, DEFAULT_SITE_URL));
+  writeFileIfChanged(path.join(PUBLIC_DIR, 'llms.txt'), generateLlmsTxt(data, DEFAULT_SITE_URL));
+
+  try {
+    if (fs.existsSync(INDEX_HTML_PATH)) {
+      const rawIndex = fs.readFileSync(INDEX_HTML_PATH, 'utf-8');
+      const syncedIndex = injectRouteSeoIntoHtml(
+        rawIndex,
+        data,
+        'home',
+        DEFAULT_SITE_URL,
+        undefined,
+        { embedSiteData: false }
+      );
+      if (syncedIndex !== rawIndex) {
+        fs.writeFileSync(INDEX_HTML_PATH, syncedIndex, 'utf-8');
+      }
+    }
+  } catch {
+    // ignore non-fatal index sync errors
+  }
+}
+
+function loadServerSiteData(): { data: SiteData; needsProjectSync: boolean } {
   const projectData = readSiteDataFile(PROJECT_DATA_PATH);
   const tmpData = readSiteDataFile(DATA_CACHE_PATH);
 
   if (projectData && tmpData) {
-    return (tmpData.updatedAt ?? 0) > (projectData.updatedAt ?? 0) ? tmpData : projectData;
+    if ((tmpData.updatedAt ?? 0) > (projectData.updatedAt ?? 0)) {
+      return { data: tmpData, needsProjectSync: true };
+    }
+    return { data: projectData, needsProjectSync: false };
   }
-  return projectData || tmpData || INITIAL_SITE_DATA;
+  if (projectData) {
+    return { data: projectData, needsProjectSync: false };
+  }
+  if (tmpData) {
+    return { data: tmpData, needsProjectSync: true };
+  }
+  return { data: INITIAL_SITE_DATA, needsProjectSync: false };
 }
 
 function saveServerSiteData(data: SiteData): void {
   const serialized = JSON.stringify(data, null, 2);
-  try {
-    fs.mkdirSync(path.dirname(PROJECT_DATA_PATH), { recursive: true });
-    fs.writeFileSync(PROJECT_DATA_PATH, serialized, 'utf-8');
-  } catch {
-    // ignore read-only project fs in production containers
-  }
-  try {
-    fs.writeFileSync(DATA_CACHE_PATH, serialized, 'utf-8');
-  } catch {
-    // ignore non-fatal cache write errors
-  }
+  writeFileIfChanged(PROJECT_DATA_PATH, serialized);
+  writeFileIfChanged(DATA_CACHE_PATH, serialized);
+  syncWorkspaceSeoFiles(data);
 }
 
 function resolveBaseUrl(req: express.Request): string {
@@ -145,7 +188,13 @@ export async function createApp() {
     res.status(204).end();
   });
 
-  let activeSiteData = loadServerSiteData();
+  const initialLoad = loadServerSiteData();
+  let activeSiteData = initialLoad.data;
+  if (initialLoad.needsProjectSync) {
+    saveServerSiteData(activeSiteData);
+  } else {
+    syncWorkspaceSeoFiles(activeSiteData);
+  }
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', author: activeSiteData.author.name });

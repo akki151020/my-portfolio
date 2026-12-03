@@ -1084,13 +1084,16 @@ test('whole-site SEO audit across every route, book page, blog post, sitemap, an
   );
 });
 
-test('uploaded portrait /uploads/img-1796207464050-7rq3lj.png and all 7 social profiles are synced into Person schema, sitemap.xml, and llms.txt', () => {
+test('latest Blogger portrait gal-1796207290647 and all 7 social profiles are synced into Person schema, sitemap.xml, and llms.txt', () => {
   const baseUrl = 'https://www.abhishekmorkhade.in';
-  const uploadedUrl = '/uploads/img-1796207464050-7rq3lj.png';
+  const expectedPortraitUrl =
+    'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiQRTd4gJpWzJXrPR3eZsbn28MyPog_CTd8TxncS_3Tq6u1f_hf9QtzOCc2pWnOebfvE5yjdT1nP5d5oRZQNQkRhPfhZZCLZUGmZF49MnCO5ksd5JsJlmeFbJH0STVQocz2ZByU3VE9br0Mjw6mV27mkX3XiaWG8u1WY4xmN7yUdzJboDh3s7pVrwuP03_Z/w1684-h1069-p-k-no-nu/Abhishek%20Morkhade%20Author-%20Side.png';
 
   assert.ok(
-    INITIAL_SITE_DATA.gallery.some((g) => g.id === 'gal-1796207290647' && g.imageUrl === uploadedUrl),
-    'Gallery must include uploaded profile photo gal-1796207290647'
+    INITIAL_SITE_DATA.gallery.some(
+      (g) => g.id === 'gal-1796207290647' && g.imageUrl === expectedPortraitUrl
+    ),
+    'Gallery must include latest profile photo gal-1796207290647'
   );
   assert.ok(
     typeof INITIAL_SITE_DATA.updatedAt === 'number' && INITIAL_SITE_DATA.updatedAt <= Date.now(),
@@ -1102,8 +1105,8 @@ test('uploaded portrait /uploads/img-1796207464050-7rq3lj.png and all 7 social p
   };
   const person = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/#author`);
   assert.ok(
-    person.image.some((img: any) => img.contentUrl === `${baseUrl}${uploadedUrl}`),
-    'Uploaded gallery portrait must be linked on Person.image'
+    person.image.some((img: any) => img.contentUrl === expectedPortraitUrl),
+    'Latest gallery portrait must be linked on Person.image'
   );
 
   const profiles = buildAuthorProfileLinks(INITIAL_SITE_DATA.author);
@@ -1113,13 +1116,100 @@ test('uploaded portrait /uploads/img-1796207464050-7rq3lj.png and all 7 social p
   }
 
   const sitemap = generateSitemapXml(INITIAL_SITE_DATA, baseUrl);
-  assert.ok(sitemap.includes(`<image:loc>${baseUrl}${uploadedUrl}</image:loc>`));
+  assert.ok(sitemap.includes(`<image:loc>${expectedPortraitUrl}</image:loc>`));
 
   const llms = generateLlmsTxt(INITIAL_SITE_DATA, baseUrl);
   for (const profile of profiles) {
     assert.ok(llms.includes(profile.url), `llms.txt missing ${profile.label}`);
   }
 });
+
+test('Search Console Review Snippets compliance: zero nested itemReviewed conflicts, non-empty author/book names, and complete ratings on all routes', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
+  const routeTargets: Array<{ page: any; bookId?: string; postId?: string; label: string }> = [
+    ...[...ALL_SITE_ROUTES, ...LEGAL_ROUTES].map((r) => ({ page: r.id, label: r.path })),
+    ...INITIAL_SITE_DATA.books.map((b) => ({ page: 'books', bookId: b.id, label: getBookPath(b) })),
+    ...INITIAL_SITE_DATA.blogPosts.map((p) => ({
+      page: 'blogs',
+      postId: p.id,
+      label: getBlogPostPath(p),
+    })),
+  ];
+
+  for (const target of routeTargets) {
+    const schema = generateSchemaGraph(
+      INITIAL_SITE_DATA,
+      baseUrl,
+      target.page,
+      target.bookId,
+      target.postId
+    ) as { '@graph': Array<any> };
+
+    const bookNodes = schema['@graph'].filter((n) => n['@type'] === 'Book');
+    assert.ok(bookNodes.length > 0, `${target.label} must emit Book nodes`);
+
+    for (const bookNode of bookNodes) {
+      assert.ok(
+        typeof bookNode.name === 'string' && bookNode.name.trim().length > 0,
+        `${target.label} Book missing non-empty name`
+      );
+      if (bookNode.aggregateRating) {
+        assert.equal(bookNode.aggregateRating.bestRating, 5);
+        assert.equal(bookNode.aggregateRating.worstRating, 1);
+        assert.ok(bookNode.aggregateRating.ratingValue > 0);
+      }
+      if (Array.isArray(bookNode.review)) {
+        for (const rev of bookNode.review) {
+          assert.equal(
+            'itemReviewed' in rev,
+            false,
+            `${target.label} nested Review inside Book must NOT contain itemReviewed`
+          );
+          assert.ok(
+            typeof rev.author?.name === 'string' && rev.author.name.trim().length > 0,
+            `${target.label} Review missing author.name`
+          );
+          assert.ok(
+            typeof rev.name === 'string' && rev.name.trim().length > 0,
+            `${target.label} Review missing name`
+          );
+          assert.ok(
+            typeof rev.reviewBody === 'string' && rev.reviewBody.trim().length > 0,
+            `${target.label} Review missing reviewBody`
+          );
+          assert.ok(rev.reviewRating?.ratingValue >= 1 && rev.reviewRating?.ratingValue <= 5);
+          assert.equal(rev.reviewRating?.bestRating, 5);
+          assert.equal(rev.reviewRating?.worstRating, 1);
+        }
+      }
+    }
+
+    const staticHtml = generateStaticFallbackHtml(
+      INITIAL_SITE_DATA,
+      target.page,
+      baseUrl,
+      target.bookId,
+      target.postId
+    );
+    assert.equal(
+      staticHtml.includes('itemprop="itemReviewed"'),
+      false,
+      `${target.label} static fallback must not emit nested itemReviewed`
+    );
+    if (staticHtml.includes('https://schema.org/Book')) {
+      assert.ok(
+        staticHtml.includes('itemprop="author" itemscope itemtype="https://schema.org/Person"'),
+        `${target.label} fallback Book should declare itemprop="author"`
+      );
+      assert.equal(
+        /<a\b[^>]*itemprop="name"/.test(staticHtml),
+        false,
+        `${target.label} fallback Book must not place itemprop="name" on an <a> tag`
+      );
+    }
+  }
+});
+
 
 
 

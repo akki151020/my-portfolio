@@ -1,0 +1,2 @@
+Property,Value
+Issue,A nested '<parent_node>' object can't contain the 'itemReviewed' field. Remove 'itemReviewed' to avoid directional conflict. Object type '<parent_node>' is incompatible with this object

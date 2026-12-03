@@ -1210,6 +1210,26 @@ test('Search Console Review Snippets compliance: zero nested itemReviewed confli
   }
 });
 
+test('WebSite and Person schemas link reviewed Book entities via about and workExample without invalid itemReviewed on Person or WebSite', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
+  const schema = generateSchemaGraph(INITIAL_SITE_DATA, baseUrl, 'home') as {
+    '@graph': Array<any>;
+  };
 
+  const webSite = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/#website`);
+  const person = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/#author`);
+  assert.ok(webSite && person);
 
+  assert.equal(webSite.publisher?.['@id'], `${baseUrl}/#author`);
+  assert.equal(webSite.mainEntity?.['@id'], `${baseUrl}/#author`);
+  assert.equal('itemReviewed' in webSite, false);
+  assert.equal('itemReviewed' in person, false);
 
+  assert.equal(webSite.about.length, INITIAL_SITE_DATA.books.length);
+  assert.equal(person.workExample.length, INITIAL_SITE_DATA.books.length);
+  for (const book of INITIAL_SITE_DATA.books) {
+    const expectedId = `${baseUrl}/#book-${book.id}`;
+    assert.ok(webSite.about.some((ref: any) => ref['@id'] === expectedId));
+    assert.ok(person.workExample.some((ref: any) => ref['@id'] === expectedId));
+  }
+});

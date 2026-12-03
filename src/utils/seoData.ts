@@ -917,6 +917,16 @@ export function generateSchemaGraph(
     publisher: {
       '@id': `${baseUrl}/#author`,
     },
+    mainEntity: {
+      '@id': `${baseUrl}/#author`,
+    },
+    ...(books.length > 0
+      ? {
+          about: books.map((b) => ({
+            '@id': `${baseUrl}/#book-${b.id}`,
+          })),
+        }
+      : {}),
     potentialAction: {
       '@type': 'SearchAction',
       target: `${baseUrl}/books?q={search_term_string}`,

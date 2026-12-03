@@ -2,11 +2,12 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Star, MessageSquarePlus, Trash2, CheckCircle2, Filter, Edit, Plus, Search } from 'lucide-react';
 import { Book, ReaderReview } from '../types';
 import { EditableText } from './EditableText';
-import { getBookPath } from '../utils/seoData';
+import { DEFAULT_SITE_URL, getBookPath, toIsoDateString } from '../utils/seoData';
 
 interface ReviewsSectionProps {
   reviews: ReaderReview[];
   books: Book[];
+  authorName?: string;
   onOpenReviewModal: (defaultBookId?: string) => void;
   onSelectBook?: (book: Book, initialTab?: 'synopsis' | 'excerpt' | 'reviews') => void;
   onDeleteReview?: (reviewId: string) => void;
@@ -23,6 +24,7 @@ const REVIEWS_PAGE_SIZE = 12;
 export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
   reviews,
   books,
+  authorName = 'Abhishek Morkhade',
   onOpenReviewModal,
   onSelectBook,
   onDeleteReview,
@@ -351,17 +353,46 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               {visibleReviews.map((review) => {
                 const matchedBook = books.find((b) => b.id === review.bookId);
                 const bookHref = matchedBook ? getBookPath(matchedBook) : '';
+                const cleanAuthorName = authorName.trim() || 'Abhishek Morkhade';
+                const cleanBookTitle =
+                  (matchedBook?.title || review.bookTitle || '').trim() || 'Published Book';
+                const cleanBookUrl = bookHref ? `${DEFAULT_SITE_URL}${bookHref}` : '';
+                const cleanBookIsbn = (
+                  matchedBook?.isbn ||
+                  matchedBook?.publisherInfo?.isbn13 ||
+                  ''
+                ).trim();
+                const cleanReviewerName = (review.authorName || '').trim() || 'Verified Reader';
+                const cleanHeadline =
+                  (review.reviewTitle || '').trim() || `${cleanBookTitle} Reader Review`;
+                const cleanBody =
+                  (review.content || '').trim() || `Reader review for ${cleanBookTitle}.`;
+                const normalizedRating = Math.min(5, Math.max(1, Number(review.rating) || 5));
+                const isoDate = toIsoDateString(review.date);
 
                 return (
               <article
                 key={review.id}
+                itemScope
+                itemType="https://schema.org/Review"
                 className="bg-white border border-zinc-200 p-6 sm:p-7 flex flex-col justify-between hover:border-zinc-400 transition-colors"
               >
+                <meta itemProp="name" content={cleanHeadline} />
+                {isoDate && <meta itemProp="datePublished" content={isoDate} />}
+                <meta itemProp="reviewBody" content={cleanBody} />
                 <div>
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div>
                       {/* Star Display (clickable in Edit Mode) */}
-                      <div className="flex items-center gap-1 mb-1.5">
+                      <div
+                        itemProp="reviewRating"
+                        itemScope
+                        itemType="https://schema.org/Rating"
+                        className="flex items-center gap-1 mb-1.5"
+                      >
+                        <meta itemProp="ratingValue" content={String(normalizedRating)} />
+                        <meta itemProp="bestRating" content="5" />
+                        <meta itemProp="worstRating" content="1" />
                         {[1, 2, 3, 4, 5].map((star) =>
                           isEditing && onUpdateReview ? (
                             <button
@@ -396,7 +427,21 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                         </span>
                       </div>
 
-                      <div>
+                      <div
+                        itemProp="itemReviewed"
+                        itemScope
+                        itemType="https://schema.org/Book"
+                      >
+                        <meta itemProp="name" content={cleanBookTitle} />
+                        {cleanBookUrl && <meta itemProp="url" content={cleanBookUrl} />}
+                        {cleanBookIsbn && <meta itemProp="isbn" content={cleanBookIsbn} />}
+                        <span
+                          itemProp="author"
+                          itemScope
+                          itemType="https://schema.org/Person"
+                        >
+                          <meta itemProp="name" content={cleanAuthorName} />
+                        </span>
                         {matchedBook && !(isEditing && onUpdateReview) ? (
                           <a
                             href={bookHref}
@@ -480,7 +525,13 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                 </div>
 
                 <div className="pt-5 mt-5 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500 font-mono">
-                  <div className="flex items-center gap-1.5">
+                  <div
+                    itemProp="author"
+                    itemScope
+                    itemType="https://schema.org/Person"
+                    className="flex items-center gap-1.5"
+                  >
+                    <meta itemProp="name" content={cleanReviewerName} />
                     <span>
                       <span>
                         <EditableText

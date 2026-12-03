@@ -805,6 +805,7 @@ export default function App() {
             <ReviewsSection
               reviews={siteData.reviews || []}
               books={siteData.books}
+              authorName={siteData.author.name}
               onSelectBook={handleSelectBook}
               onOpenReviewModal={handleOpenReviewModal}
               onDeleteReview={effectiveEditMode ? handleDeleteReview : undefined}
@@ -863,6 +864,7 @@ export default function App() {
             <ReviewsSection
               reviews={siteData.reviews || []}
               books={siteData.books}
+              authorName={siteData.author.name}
               onSelectBook={handleSelectBook}
               onOpenReviewModal={handleOpenReviewModal}
               onDeleteReview={effectiveEditMode ? handleDeleteReview : undefined}

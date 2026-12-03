@@ -61,7 +61,7 @@
       "fatherName": "Nitin Morkhade",
       "motherName": "Shalini Nitin Morkhade",
       "familyLocation": "Yash Morkhade",
-      "familyNote": "Abhishek Morkhade was born in Shegaon, Maharashtra to Nitin Morkhade, a retired clerk, and Shalini Morkhade, a homemaker and Yash Morkhade, a sibling."
+      "familyNote": "Abhishek Morkhade was born in Shegaon, Maharashtra to Nitin Morkhade, and Shalini Morkhade, a homemaker and Yash Morkhade, a sibling.\n\"Abhishek Morkhade studied MBA at Suryadatta Institute Of Manaagement And Mass Communication\" and \"Bachelo Of Pharmacy at Dr. R. G. Bhoyar Institute Of Pharmaceutical Education And Research\""
     },
     "birthPlace": "Shegaon, Maharashtra",
     "nationality": "Indian",
@@ -106,7 +106,7 @@
       {
         "id": "faq-auto-books",
         "question": "What books has Abhishek Morkhade written?",
-        "answer": "Abhishek Morkhade's published works include Murder Muse Publish by Penguin Random House India,  Whisper Of The Vanishing  By Namya Press,  So.. Am I Temporarily In By Namya Press, No More Lies By HarperCollins India, The Moonwroth Crown Volume I By Rupa Publications India, What Are We Now By HarperCollins India."
+        "answer": "Abhishek Morkhade's published works include Murder Muse Publish by Penguin Random House India, Whisper Of The Vanishing By Namya Press, So.. Am I Temporarily In By Namya Press, No More Lies By HarperCollins India, The Moonwroth Crown Volume I By Rupa Publications India, What Are We Now By HarperCollins India."
       },
       {
         "id": "faq-auto-edu",
@@ -209,19 +209,19 @@
       "series": "The Canal Case",
       "genre": "Crime/ Thriller",
       "coverImage": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/711AZlgMywL._SL1500_.jpg",
-      "tagline": " Penguin's - Murder Muse by Abhishek Morkhade ",
+      "tagline": "Penguin's - Murder Muse by Abhishek Morkhade",
       "synopsis": [
         "Murder Muse- The Canal case is a gripping crime thriller novel by Abhishek Morkhade, published by Penguin Random House India. When a senior scientist at a high-security power plant is found dead in a sleazy highway lodge - naked, bound to a bed, and with no obvious signs of violence - the case lands on the desks of two determined Inspectors. \nTo the world, the scientist was a quiet family man with an immaculate security clearance. But as the detectives dig beneath the surface, they uncover a dangerous double life involving high-class escort networks, corporate espionage, and institutional corruption running deep into the country's energy sector. In a world where everyone is hiding something, the duo must rely on psychological wit, careful investigation, and patient grit to solve a puzzle in which one wrong move could trigger a national security crisis. An ebook edition is also available."
       ],
-      "releaseDate": " 6 October 2026 ",
+      "releaseDate": "6 October 2026",
       "format": "novel",
-      "isbn": " 978-9334550375",
+      "isbn": "978-9334550375",
       "publisherInfo": {
-        "name": " Penguin Random House India",
-        "imprint": " Penguin Random House India",
+        "name": "Penguin Random House India",
+        "imprint": "Penguin Random House India",
         "parentCompany": "Penguin Random House LLC",
         "url": "https://www.penguin.co.in/",
-        "isbn13": " 978-9334550375",
+        "isbn13": "978-9334550375",
         "publicationCity": "Delhi"
       },
       "contentWarnings": [
@@ -256,7 +256,7 @@
     {
       "id": "book-1796020237590",
       "categoryId": "contemporary-novellas",
-      "title": " Whisper Of The Vanishing ",
+      "title": "Whisper Of The Vanishing",
       "series": "",
       "genre": "Suspense",
       "coverImage": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/71CQgged59L._SL1368_.jpg",
@@ -264,15 +264,15 @@
       "synopsis": [
         "No synopsis provided."
       ],
-      "releaseDate": " 24 August 2025 ",
+      "releaseDate": "24 August 2025",
       "format": "novel",
-      "isbn": "978-93554549420",
+      "isbn": "978-9355454942",
       "publisherInfo": {
         "name": "Namya Press",
         "imprint": "Namya Setu",
-        "parentCompany": " Namya Press ( Self Publishing) ",
+        "parentCompany": "Namya Press ( Self Publishing)",
         "url": "https://namyasetu.com/nbl/p/whisper-of-the-vanishing/9789355454942",
-        "isbn13": "978-93554549420",
+        "isbn13": "978-9355454942",
         "publicationCity": "Mumbai"
       },
       "contentWarnings": [
@@ -313,7 +313,7 @@
     {
       "id": "book-1796019941397",
       "categoryId": "contemporary-novels",
-      "title": " So.. Am I Temporarily In ",
+      "title": "So.. Am I Temporarily In",
       "series": "",
       "genre": "Contemporary Romance",
       "coverImage": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/71PWg+z-I+L._SL1500_.jpg",
@@ -321,11 +321,11 @@
       "synopsis": [
         "No synopsis provided."
       ],
-      "releaseDate": " 6 August 2025 ",
+      "releaseDate": "6 August 2025",
       "format": "novel",
       "isbn": "978-9355457752",
       "publisherInfo": {
-        "name": " Namya Press ( Self Publishing) ",
+        "name": "Namya Press ( Self Publishing)",
         "imprint": "Namya Setu",
         "parentCompany": "Namya Press",
         "url": "https://namyasetu.com/nbl/p/so-am-i-temporarily-in/9789355457752",
@@ -428,7 +428,7 @@
       "synopsis": [
         "In the ancient kingdom of Eldoria, the Sun Throne rules through light, ritual, and sacrifice. Its golden mirrors shine across the land, its armies march in the name of purity, and its immortal heirs are worshipped as children of the Flame Father. But beneath that light, old things are stirring. Aren, a boy raised in the quiet village of Brackenford, carries a moon-mark on his palm and a river-stone tied to a forgotten bloodline. When he is drawn into the world of Princess Selene, Prince Vaelor, and the radiant court of Aurelion, he discovers that kindness in the palace often comes disguised as duty- and that the Sun Throne’s purity is built on hidden cruelty. After freeing Riven, a sharp-tongued Rootborn boy, and Caelum, a lost immortal prince chained beneath Sunspire Palace, Aren is pulled into a war older than any crown. The Rootborn armies rise against Aurelion, seeking to break the golden mirrors and free the earth gods imprisoned beneath them."
       ],
-      "releaseDate": " 6 July 2026 ",
+      "releaseDate": "6 July 2026",
       "format": "novel",
       "isbn": "978-9376500451",
       "publisherInfo": {
@@ -716,7 +716,7 @@
     {
       "id": "rev-1796124941861-0h3b1",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Lakshya",
       "rating": 5,
       "reviewTitle": "Nice",
@@ -1178,7 +1178,7 @@
     {
       "id": "rev-gen-book17960199-4s-208",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Kaushik Sen",
       "rating": 4,
       "reviewTitle": "Light, warm, and honest",
@@ -2355,7 +2355,7 @@
     {
       "id": "rev-gen-book17960199-5s-180",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Ankita Chauhan",
       "rating": 5,
       "reviewTitle": "Charming contemporary read",
@@ -2839,7 +2839,7 @@
     {
       "id": "rev-gen-book17960202-2s-146",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Gautam Thakur",
       "rating": 2,
       "reviewTitle": "Rushed ending",
@@ -5171,7 +5171,7 @@
     {
       "id": "rev-gen-book17960199-3s-229",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Diya Sengupta",
       "rating": 3,
       "reviewTitle": "Sweet concept, needed more depth",
@@ -7096,7 +7096,7 @@
     {
       "id": "rev-gen-book17960199-4s-188",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Nikhil Chatterjee",
       "rating": 4,
       "reviewTitle": "Light, warm, and honest",
@@ -8119,7 +8119,7 @@
     {
       "id": "rev-gen-book17960199-3s-225",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Sucheta V.",
       "rating": 3,
       "reviewTitle": "Light but slightly thin",
@@ -9087,7 +9087,7 @@
     {
       "id": "rev-gen-book17960202-2s-139",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Dr. Vrinda Patnaik",
       "rating": 2,
       "reviewTitle": "Underdeveloped suspense",
@@ -9450,7 +9450,7 @@
     {
       "id": "rev-gen-book17960202-2s-140",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Nisha Kaushik",
       "rating": 2,
       "reviewTitle": "Rushed ending",
@@ -10946,7 +10946,7 @@
     {
       "id": "rev-gen-book17960202-2s-142",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Utkarsh Chakraborty",
       "rating": 2,
       "reviewTitle": "Pacing fell flat",
@@ -11991,7 +11991,7 @@
     {
       "id": "rev-gen-book17960202-4s-109",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Devendra Chavan",
       "rating": 4,
       "reviewTitle": "Nice eerie atmosphere",
@@ -12002,7 +12002,7 @@
     {
       "id": "rev-gen-book17960202-2s-145",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Kanchan Pillai",
       "rating": 2,
       "reviewTitle": "Needed stronger editing",
@@ -12420,7 +12420,7 @@
     {
       "id": "rev-gen-book17960199-3s-230",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Vidya Chopra",
       "rating": 3,
       "reviewTitle": "Light but slightly thin",
@@ -13267,7 +13267,7 @@
     {
       "id": "rev-gen-book17960199-5s-187",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Reyansh S.",
       "rating": 5,
       "reviewTitle": "Breezed through in one evening",
@@ -13531,7 +13531,7 @@
     {
       "id": "rev-gen-book17960199-5s-173",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Prachi S. Upadhyay",
       "rating": 5,
       "reviewTitle": "Relatable modern love questions",
@@ -13630,7 +13630,7 @@
     {
       "id": "rev-gen-book17960199-3s-219",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Ekta Dixit",
       "rating": 3,
       "reviewTitle": "Okay afternoon romance",
@@ -14114,7 +14114,7 @@
     {
       "id": "rev-gen-book17960199-5s-176",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Madhav J.",
       "rating": 5,
       "reviewTitle": "Relatable modern love questions",
@@ -14235,7 +14235,7 @@
     {
       "id": "rev-gen-book17960202-4s-112",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Rashmi Alva",
       "rating": 4,
       "reviewTitle": "Nice eerie atmosphere",
@@ -14246,7 +14246,7 @@
     {
       "id": "rev-gen-book17960199-3s-220",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Urvashi Ghosh",
       "rating": 3,
       "reviewTitle": "Light but slightly thin",
@@ -14510,7 +14510,7 @@
     {
       "id": "rev-gen-book17960202-4s-111",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Subhash Bhatia",
       "rating": 4,
       "reviewTitle": "Quick tense mystery",
@@ -14730,7 +14730,7 @@
     {
       "id": "rev-gen-book17960202-3s-122",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Myra Srivastava",
       "rating": 3,
       "reviewTitle": "Interesting idea, uneven polish",
@@ -14785,7 +14785,7 @@
     {
       "id": "rev-gen-book17960202-4s-116",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Gargi Basu",
       "rating": 4,
       "reviewTitle": "Nice eerie atmosphere",
@@ -14796,7 +14796,7 @@
     {
       "id": "rev-gen-book17960199-2s-233",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Vanya Sengupta",
       "rating": 2,
       "reviewTitle": "Needed stronger editing",
@@ -14807,7 +14807,7 @@
     {
       "id": "rev-gen-book17960202-1s-161",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Pramod Chitale",
       "rating": 1,
       "reviewTitle": "Disappointing read",
@@ -14829,7 +14829,7 @@
     {
       "id": "rev-gen-book17960199-4s-190",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Mahak Das",
       "rating": 4,
       "reviewTitle": "Crisp contemporary romance",
@@ -14840,7 +14840,7 @@
     {
       "id": "rev-gen-book17960202-4s-107",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Koyal Gaikwad",
       "rating": 4,
       "reviewTitle": "Good indie suspense",
@@ -14851,7 +14851,7 @@
     {
       "id": "rev-gen-book17960199-5s-175",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Rajiv G. Anand",
       "rating": 5,
       "reviewTitle": "Loved the title and vibe",
@@ -14862,7 +14862,7 @@
     {
       "id": "rev-gen-book17960199-3s-231",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Jeevan Sharma",
       "rating": 3,
       "reviewTitle": "Light but slightly thin",
@@ -14884,7 +14884,7 @@
     {
       "id": "rev-gen-book17960199-5s-164",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Shubham Bhattacharya",
       "rating": 5,
       "reviewTitle": "Short, crisp, and heartfelt",
@@ -14895,7 +14895,7 @@
     {
       "id": "rev-gen-book17960202-4s-103",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Srikant S.",
       "rating": 4,
       "reviewTitle": "Good indie suspense",
@@ -14906,7 +14906,7 @@
     {
       "id": "rev-gen-book17960199-4s-204",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Minal Dutta",
       "rating": 4,
       "reviewTitle": "Good quick romance",
@@ -14917,7 +14917,7 @@
     {
       "id": "rev-gen-book17960202-5s-95",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Pushkar Khanna",
       "rating": 5,
       "reviewTitle": "Haunting title and tense vibe",
@@ -14928,7 +14928,7 @@
     {
       "id": "rev-gen-book17960199-2s-234",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Balaji Jindal",
       "rating": 2,
       "reviewTitle": "Too short and rushed",
@@ -14939,7 +14939,7 @@
     {
       "id": "rev-gen-book17960199-3s-218",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Varun Tiwari",
       "rating": 3,
       "reviewTitle": "Sweet concept, needed more depth",
@@ -14961,7 +14961,7 @@
     {
       "id": "rev-gen-book17960199-5s-166",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Kabir Gawde",
       "rating": 5,
       "reviewTitle": "Sweet modern romance",
@@ -14972,7 +14972,7 @@
     {
       "id": "rev-gen-book17960202-1s-157",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Rachna Goel",
       "rating": 1,
       "reviewTitle": "Disappointing read",
@@ -14983,7 +14983,7 @@
     {
       "id": "rev-gen-book17960199-4s-200",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Mahesh Saxena",
       "rating": 4,
       "reviewTitle": "Enjoyable coffee-break book",
@@ -14994,7 +14994,7 @@
     {
       "id": "rev-gen-book17960199-4s-191",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Lalita Patil",
       "rating": 4,
       "reviewTitle": "Enjoyable coffee-break book",
@@ -15005,7 +15005,7 @@
     {
       "id": "rev-gen-book17960202-4s-115",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Krishna Chatterjee",
       "rating": 4,
       "reviewTitle": "Good indie suspense",
@@ -15016,7 +15016,7 @@
     {
       "id": "rev-gen-book17960199-3s-217",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Arpita Subramanian",
       "rating": 3,
       "reviewTitle": "Okay afternoon romance",
@@ -15027,7 +15027,7 @@
     {
       "id": "rev-gen-book17960202-2s-149",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Mansi Naik",
       "rating": 2,
       "reviewTitle": "Great title, weak payoff",
@@ -15071,7 +15071,7 @@
     {
       "id": "rev-gen-book17960202-2s-151",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Parth Tambe",
       "rating": 2,
       "reviewTitle": "Underdeveloped suspense",
@@ -15082,7 +15082,7 @@
     {
       "id": "rev-gen-book17960199-4s-214",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Rajni M.",
       "rating": 4,
       "reviewTitle": "Good quick romance",
@@ -15115,7 +15115,7 @@
     {
       "id": "rev-gen-book17960199-4s-203",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Harshita Iyer",
       "rating": 4,
       "reviewTitle": "Crisp contemporary romance",
@@ -15126,7 +15126,7 @@
     {
       "id": "rev-gen-book17960199-3s-216",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Naveen Kaur",
       "rating": 3,
       "reviewTitle": "Okay afternoon romance",
@@ -15137,7 +15137,7 @@
     {
       "id": "rev-gen-book17960199-2s-237",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Seema K.",
       "rating": 2,
       "reviewTitle": "Needed stronger editing",
@@ -15148,7 +15148,7 @@
     {
       "id": "rev-gen-book17960202-3s-138",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Roshni K. Upadhyay",
       "rating": 3,
       "reviewTitle": "Good hook, abrupt ending",
@@ -15170,7 +15170,7 @@
     {
       "id": "rev-gen-book17960199-3s-226",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Ketan Anand",
       "rating": 3,
       "reviewTitle": "Sweet concept, needed more depth",
@@ -15192,7 +15192,7 @@
     {
       "id": "rev-gen-book17960202-3s-131",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Arjun P.",
       "rating": 3,
       "reviewTitle": "Interesting idea, uneven polish",
@@ -15203,7 +15203,7 @@
     {
       "id": "rev-gen-book17960199-5s-162",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Aarohi K.",
       "rating": 5,
       "reviewTitle": "Short, crisp, and heartfelt",
@@ -15214,7 +15214,7 @@
     {
       "id": "rev-gen-book17960199-4s-209",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Sonal Chavan",
       "rating": 4,
       "reviewTitle": "Sweet breezy read",
@@ -15225,7 +15225,7 @@
     {
       "id": "rev-gen-book17960202-3s-136",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Ganesh Kulkarni",
       "rating": 3,
       "reviewTitle": "Average thriller read",
@@ -15236,7 +15236,7 @@
     {
       "id": "rev-gen-book17960199-5s-185",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Vivaan Anand",
       "rating": 5,
       "reviewTitle": "Sweet modern romance",
@@ -15247,7 +15247,7 @@
     {
       "id": "rev-gen-book17960202-4s-106",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Dr. Lakshmi Chauhan",
       "rating": 4,
       "reviewTitle": "Intriguing suspense read",
@@ -15258,7 +15258,7 @@
     {
       "id": "rev-gen-book17960202-1s-160",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Aarav Srivastava",
       "rating": 1,
       "reviewTitle": "Not for me",
@@ -15269,7 +15269,7 @@
     {
       "id": "rev-gen-book17960202-3s-123",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Ruchi Sahoo",
       "rating": 3,
       "reviewTitle": "Interesting idea, uneven polish",
@@ -15280,7 +15280,7 @@
     {
       "id": "rev-gen-book17960199-4s-195",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Nehal R. Deshmukh",
       "rating": 4,
       "reviewTitle": "Crisp contemporary romance",
@@ -15302,7 +15302,7 @@
     {
       "id": "rev-gen-book17960202-4s-110",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Sanskriti Sandhu",
       "rating": 4,
       "reviewTitle": "Nice eerie atmosphere",
@@ -15313,7 +15313,7 @@
     {
       "id": "rev-gen-book17960199-5s-177",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Venkat Sahoo",
       "rating": 5,
       "reviewTitle": "Honest and tender",
@@ -15324,7 +15324,7 @@
     {
       "id": "rev-gen-book17960199-4s-211",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Upasana D. Khanna",
       "rating": 4,
       "reviewTitle": "Crisp contemporary romance",
@@ -15346,7 +15346,7 @@
     {
       "id": "rev-gen-book17960199-4s-199",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Rhea K.",
       "rating": 4,
       "reviewTitle": "Light, warm, and honest",
@@ -15390,7 +15390,7 @@
     {
       "id": "rev-gen-book17960199-4s-202",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Anjali Shenoy",
       "rating": 4,
       "reviewTitle": "Crisp contemporary romance",
@@ -15412,7 +15412,7 @@
     {
       "id": "rev-gen-book17960199-5s-178",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Rishi D. Sinha",
       "rating": 5,
       "reviewTitle": "Breezed through in one evening",
@@ -15423,7 +15423,7 @@
     {
       "id": "rev-gen-book17960202-3s-120",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Atharv Joshi",
       "rating": 3,
       "reviewTitle": "Average thriller read",
@@ -15434,7 +15434,7 @@
     {
       "id": "rev-gen-book17960199-4s-206",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Omkar Chaturvedi",
       "rating": 4,
       "reviewTitle": "Good quick romance",
@@ -15445,7 +15445,7 @@
     {
       "id": "rev-gen-book17960202-5s-94",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Mitali Shukla",
       "rating": 5,
       "reviewTitle": "Kept me guessing late at night",
@@ -15456,7 +15456,7 @@
     {
       "id": "rev-gen-book17960199-5s-186",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Prateek Chitale",
       "rating": 5,
       "reviewTitle": "Breezed through in one evening",
@@ -15467,7 +15467,7 @@
     {
       "id": "rev-gen-book17960199-4s-189",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Vandana G.",
       "rating": 4,
       "reviewTitle": "Sweet breezy read",
@@ -15478,7 +15478,7 @@
     {
       "id": "rev-gen-book17960202-3s-124",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Saanvi K.",
       "rating": 3,
       "reviewTitle": "Decent quick read with flaws",
@@ -15489,7 +15489,7 @@
     {
       "id": "rev-gen-book17960202-5s-93",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Harini Krishnan",
       "rating": 5,
       "reviewTitle": "Haunting title and tense vibe",
@@ -15500,7 +15500,7 @@
     {
       "id": "rev-gen-book17960202-3s-132",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Kashish M. Rathore",
       "rating": 3,
       "reviewTitle": "Strong opening mood, flat middle",
@@ -15511,7 +15511,7 @@
     {
       "id": "rev-gen-book17960199-5s-184",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Ashwin D. Sethi",
       "rating": 5,
       "reviewTitle": "Charming contemporary read",
@@ -15522,7 +15522,7 @@
     {
       "id": "rev-gen-book17960202-2s-148",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Sahil Khurana",
       "rating": 2,
       "reviewTitle": "Underdeveloped suspense",
@@ -15533,7 +15533,7 @@
     {
       "id": "rev-gen-book17960202-4s-102",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Ishaan M.",
       "rating": 4,
       "reviewTitle": "Good indie suspense",
@@ -15544,7 +15544,7 @@
     {
       "id": "rev-gen-book17960202-1s-159",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Chaitali Sharma",
       "rating": 1,
       "reviewTitle": "Couldn’t connect with the writing",
@@ -15555,7 +15555,7 @@
     {
       "id": "rev-gen-book17960199-5s-170",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Jagdish Tripathi",
       "rating": 5,
       "reviewTitle": "Sweet modern romance",
@@ -15566,7 +15566,7 @@
     {
       "id": "rev-gen-book17960199-4s-205",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Shrishti Gupta",
       "rating": 4,
       "reviewTitle": "Crisp contemporary romance",
@@ -15577,7 +15577,7 @@
     {
       "id": "rev-gen-book17960199-5s-174",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Eshan Gandhi",
       "rating": 5,
       "reviewTitle": "Charming contemporary read",
@@ -15588,7 +15588,7 @@
     {
       "id": "rev-gen-book17960199-1s-239",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Gayatri Choudhary",
       "rating": 1,
       "reviewTitle": "Too brief and unpolished",
@@ -15599,7 +15599,7 @@
     {
       "id": "rev-gen-book17960202-5s-92",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Lokesh Rathore",
       "rating": 5,
       "reviewTitle": "Haunting title and tense vibe",
@@ -15610,7 +15610,7 @@
     {
       "id": "rev-gen-book17960199-2s-235",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Mukesh Anand",
       "rating": 2,
       "reviewTitle": "Didn’t connect emotionally",
@@ -15621,7 +15621,7 @@
     {
       "id": "rev-gen-book17960199-5s-171",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Sharanya Banerjee",
       "rating": 5,
       "reviewTitle": "Short, crisp, and heartfelt",
@@ -15632,7 +15632,7 @@
     {
       "id": "rev-gen-book17960202-2s-144",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Suman K.",
       "rating": 2,
       "reviewTitle": "Great title, weak payoff",
@@ -15643,7 +15643,7 @@
     {
       "id": "rev-gen-book17960199-4s-213",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Stuti Shetty",
       "rating": 4,
       "reviewTitle": "Good quick romance",
@@ -15654,7 +15654,7 @@
     {
       "id": "rev-gen-book17960199-4s-198",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Aparna Kamath",
       "rating": 4,
       "reviewTitle": "Crisp contemporary romance",
@@ -15665,7 +15665,7 @@
     {
       "id": "rev-gen-book17960199-3s-221",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Geeta B.",
       "rating": 3,
       "reviewTitle": "Okay afternoon romance",
@@ -15676,7 +15676,7 @@
     {
       "id": "rev-gen-book17960199-5s-181",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Dr. Payal Grover",
       "rating": 5,
       "reviewTitle": "Honest and tender",
@@ -15687,7 +15687,7 @@
     {
       "id": "rev-gen-book17960202-1s-153",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Inder D.",
       "rating": 1,
       "reviewTitle": "Disappointing read",
@@ -15698,7 +15698,7 @@
     {
       "id": "rev-gen-book17960199-3s-228",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Preeti Sharma",
       "rating": 3,
       "reviewTitle": "Light but slightly thin",
@@ -15709,7 +15709,7 @@
     {
       "id": "rev-gen-book17960202-3s-117",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Santosh Gill",
       "rating": 3,
       "reviewTitle": "Average thriller read",
@@ -15720,7 +15720,7 @@
     {
       "id": "rev-gen-book17960202-5s-89",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Sukanya Kohli",
       "rating": 5,
       "reviewTitle": "Eerie and captivating suspense",
@@ -15731,7 +15731,7 @@
     {
       "id": "rev-gen-book17960202-5s-96",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Prerna Pawar",
       "rating": 5,
       "reviewTitle": "Haunting title and tense vibe",
@@ -15742,7 +15742,7 @@
     {
       "id": "rev-gen-book17960202-5s-98",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Vani Phadke",
       "rating": 5,
       "reviewTitle": "Atmospheric indie suspense",
@@ -15753,7 +15753,7 @@
     {
       "id": "rev-gen-book17960199-5s-165",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Kushal P.",
       "rating": 5,
       "reviewTitle": "Breezed through in one evening",
@@ -15764,7 +15764,7 @@
     {
       "id": "rev-gen-book17960202-1s-158",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Shweta Arora",
       "rating": 1,
       "reviewTitle": "Not for me",
@@ -15775,7 +15775,7 @@
     {
       "id": "rev-gen-book17960202-4s-104",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Palak Phadke",
       "rating": 4,
       "reviewTitle": "Engaging evening read",
@@ -15786,7 +15786,7 @@
     {
       "id": "rev-gen-book17960199-4s-201",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Prakash Roy",
       "rating": 4,
       "reviewTitle": "Charming early romance",
@@ -15797,7 +15797,7 @@
     {
       "id": "rev-gen-book17960202-3s-133",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Manav Kapoor",
       "rating": 3,
       "reviewTitle": "Mixed suspense experience",
@@ -15808,7 +15808,7 @@
     {
       "id": "rev-gen-book17960202-1s-154",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Vansh Yadav",
       "rating": 1,
       "reviewTitle": "Couldn’t connect with the writing",
@@ -15819,7 +15819,7 @@
     {
       "id": "rev-gen-book17960199-5s-182",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Rohit Rajput",
       "rating": 5,
       "reviewTitle": "Charming contemporary read",
@@ -15830,7 +15830,7 @@
     {
       "id": "rev-gen-book17960202-4s-101",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Charu Bansal",
       "rating": 4,
       "reviewTitle": "Intriguing suspense read",
@@ -15841,7 +15841,7 @@
     {
       "id": "rev-gen-book17960202-1s-155",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Swapnil Mittal",
       "rating": 1,
       "reviewTitle": "Disappointing read",
@@ -15852,7 +15852,7 @@
     {
       "id": "rev-gen-book17960202-3s-125",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Sangeeta Iyer",
       "rating": 3,
       "reviewTitle": "Interesting idea, uneven polish",
@@ -15863,7 +15863,7 @@
     {
       "id": "rev-gen-book17960202-3s-135",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Milind D.",
       "rating": 3,
       "reviewTitle": "Promising but unrefined",
@@ -15874,7 +15874,7 @@
     {
       "id": "rev-gen-book17960202-2s-141",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Shalaka Patnaik",
       "rating": 2,
       "reviewTitle": "Underdeveloped suspense",
@@ -15885,7 +15885,7 @@
     {
       "id": "rev-gen-book17960202-3s-137",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Reema S.",
       "rating": 3,
       "reviewTitle": "Good hook, abrupt ending",
@@ -15896,7 +15896,7 @@
     {
       "id": "rev-gen-book17960199-5s-169",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Ranveer Chaturvedi",
       "rating": 5,
       "reviewTitle": "Relatable modern love questions",
@@ -15907,7 +15907,7 @@
     {
       "id": "rev-gen-book17960202-4s-108",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Kamlesh Alva",
       "rating": 4,
       "reviewTitle": "Intriguing suspense read",
@@ -15918,7 +15918,7 @@
     {
       "id": "rev-gen-book17960199-2s-236",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Vasudha Ghosh",
       "rating": 2,
       "reviewTitle": "Needed stronger editing",
@@ -15929,7 +15929,7 @@
     {
       "id": "rev-gen-book17960199-4s-193",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Vedika Sethi",
       "rating": 4,
       "reviewTitle": "Sweet breezy read",
@@ -15940,7 +15940,7 @@
     {
       "id": "rev-gen-book17960199-5s-183",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Nirali Gawde",
       "rating": 5,
       "reviewTitle": "Charming contemporary read",
@@ -15951,7 +15951,7 @@
     {
       "id": "rev-gen-book17960202-5s-99",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Somesh M. Waghmare",
       "rating": 5,
       "reviewTitle": "Eerie and captivating suspense",
@@ -15962,7 +15962,7 @@
     {
       "id": "rev-gen-book17960199-3s-222",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Shashank Nair",
       "rating": 3,
       "reviewTitle": "Light but slightly thin",
@@ -15973,7 +15973,7 @@
     {
       "id": "rev-gen-book17960202-3s-119",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Dhruv N. Jindal",
       "rating": 3,
       "reviewTitle": "Strong opening mood, flat middle",
@@ -15984,7 +15984,7 @@
     {
       "id": "rev-gen-book17960202-3s-134",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Naresh Jadhav",
       "rating": 3,
       "reviewTitle": "Average thriller read",
@@ -15995,7 +15995,7 @@
     {
       "id": "rev-gen-book17960202-5s-100",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Tanuja Yadav",
       "rating": 5,
       "reviewTitle": "Atmospheric indie suspense",
@@ -16006,7 +16006,7 @@
     {
       "id": "rev-gen-book17960199-3s-224",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Malvika Jindal",
       "rating": 3,
       "reviewTitle": "Sweet concept, needed more depth",
@@ -16017,7 +16017,7 @@
     {
       "id": "rev-gen-book17960199-1s-238",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Sarika Joshi",
       "rating": 1,
       "reviewTitle": "Too brief and unpolished",
@@ -16028,7 +16028,7 @@
     {
       "id": "rev-gen-book17960199-4s-197",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Jatin Pillai",
       "rating": 4,
       "reviewTitle": "Good quick romance",
@@ -16039,7 +16039,7 @@
     {
       "id": "rev-gen-book17960202-2s-152",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Yamini Gaikwad",
       "rating": 2,
       "reviewTitle": "Needed stronger editing",
@@ -16050,7 +16050,7 @@
     {
       "id": "rev-gen-book17960202-3s-128",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Manisha Gandhi",
       "rating": 3,
       "reviewTitle": "Interesting idea, uneven polish",
@@ -16061,7 +16061,7 @@
     {
       "id": "rev-gen-book17960202-5s-97",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Zoya Mahajan",
       "rating": 5,
       "reviewTitle": "Haunting title and tense vibe",
@@ -16072,7 +16072,7 @@
     {
       "id": "rev-gen-book17960202-3s-118",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Vaishali Verma",
       "rating": 3,
       "reviewTitle": "Promising but unrefined",
@@ -16083,7 +16083,7 @@
     {
       "id": "rev-gen-book17960199-4s-207",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Trupti P.",
       "rating": 4,
       "reviewTitle": "Crisp contemporary romance",
@@ -16094,7 +16094,7 @@
     {
       "id": "rev-gen-book17960202-3s-121",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Smita Patil",
       "rating": 3,
       "reviewTitle": "Decent quick read with flaws",
@@ -16105,7 +16105,7 @@
     {
       "id": "rev-gen-book17960199-3s-223",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Sanket Ghosh",
       "rating": 3,
       "reviewTitle": "Okay afternoon romance",
@@ -16116,7 +16116,7 @@
     {
       "id": "rev-gen-book17960199-5s-179",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Gopal Garg",
       "rating": 5,
       "reviewTitle": "Loved the title and vibe",
@@ -16127,7 +16127,7 @@
     {
       "id": "rev-gen-book17960199-4s-212",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Shaurya Sethi",
       "rating": 4,
       "reviewTitle": "Good quick romance",
@@ -16138,7 +16138,7 @@
     {
       "id": "rev-gen-book17960202-3s-127",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Dr. Shivani Alva",
       "rating": 3,
       "reviewTitle": "Decent quick read with flaws",
@@ -16149,7 +16149,7 @@
     {
       "id": "rev-gen-book17960202-2s-150",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Nitya More",
       "rating": 2,
       "reviewTitle": "Pacing fell flat",
@@ -16160,7 +16160,7 @@
     {
       "id": "rev-gen-book17960202-1s-156",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Kiara S.",
       "rating": 1,
       "reviewTitle": "Rushed and unpolished",
@@ -16171,7 +16171,7 @@
     {
       "id": "rev-gen-book17960202-5s-91",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Pratibha Khatri",
       "rating": 5,
       "reviewTitle": "Haunting title and tense vibe",
@@ -16182,7 +16182,7 @@
     {
       "id": "rev-gen-book17960199-4s-194",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Nagesh Ghosh",
       "rating": 4,
       "reviewTitle": "Sweet breezy read",
@@ -16193,7 +16193,7 @@
     {
       "id": "rev-gen-book17960202-4s-113",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Suhas Khatri",
       "rating": 4,
       "reviewTitle": "Quick tense mystery",
@@ -16204,7 +16204,7 @@
     {
       "id": "rev-gen-book17960202-2s-143",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Tushar G.",
       "rating": 2,
       "reviewTitle": "Great title, weak payoff",
@@ -16215,7 +16215,7 @@
     {
       "id": "rev-gen-book17960199-2s-232",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Zubin Kamble",
       "rating": 2,
       "reviewTitle": "Too short and rushed",
@@ -16226,7 +16226,7 @@
     {
       "id": "rev-gen-book17960202-5s-90",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Lalit M. Bhattacharya",
       "rating": 5,
       "reviewTitle": "Atmospheric indie suspense",
@@ -16237,7 +16237,7 @@
     {
       "id": "rev-gen-book17960202-2s-147",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Harish Deshmukh",
       "rating": 2,
       "reviewTitle": "Great title, weak payoff",
@@ -16248,7 +16248,7 @@
     {
       "id": "rev-gen-book17960199-4s-196",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Rajesh Upadhyay",
       "rating": 4,
       "reviewTitle": "Good quick romance",
@@ -16259,7 +16259,7 @@
     {
       "id": "rev-gen-book17960202-3s-130",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Sandhya Singhal",
       "rating": 3,
       "reviewTitle": "Strong opening mood, flat middle",
@@ -16270,7 +16270,7 @@
     {
       "id": "rev-gen-book17960199-5s-168",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Darshan Srivastava",
       "rating": 5,
       "reviewTitle": "Warm, breezy, and lingering",
@@ -16281,7 +16281,7 @@
     {
       "id": "rev-gen-book17960202-3s-126",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Tanishq D. Sahoo",
       "rating": 3,
       "reviewTitle": "Decent quick read with flaws",
@@ -16292,7 +16292,7 @@
     {
       "id": "rev-gen-book17960202-4s-114",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Vasant Subramanian",
       "rating": 4,
       "reviewTitle": "Good indie suspense",
@@ -16303,7 +16303,7 @@
     {
       "id": "rev-gen-book17960199-3s-227",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Tejas S.",
       "rating": 3,
       "reviewTitle": "Nice quick read, a bit brief",
@@ -16314,7 +16314,7 @@
     {
       "id": "rev-gen-book17960202-3s-129",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Kavya R. Srivastava",
       "rating": 3,
       "reviewTitle": "Good hook, abrupt ending",
@@ -16325,7 +16325,7 @@
     {
       "id": "rev-gen-book17960202-4s-105",
       "bookId": "book-1796020237590",
-      "bookTitle": " Whisper Of The Vanishing ",
+      "bookTitle": "Whisper Of The Vanishing",
       "authorName": "Reshma M.",
       "rating": 4,
       "reviewTitle": "Intriguing suspense read",
@@ -16336,7 +16336,7 @@
     {
       "id": "rev-gen-book17960199-5s-167",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Rupali T.",
       "rating": 5,
       "reviewTitle": "Warm, breezy, and lingering",
@@ -16347,7 +16347,7 @@
     {
       "id": "rev-gen-book17960199-4s-192",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Sneha Patnaik",
       "rating": 4,
       "reviewTitle": "Charming early romance",
@@ -16358,7 +16358,7 @@
     {
       "id": "rev-gen-book17960199-3s-215",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Kriti Ramanathan",
       "rating": 3,
       "reviewTitle": "Okay afternoon romance",
@@ -16369,7 +16369,7 @@
     {
       "id": "rev-gen-book17960199-4s-210",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Ritika Jadhav",
       "rating": 4,
       "reviewTitle": "Sweet breezy read",
@@ -16380,7 +16380,7 @@
     {
       "id": "rev-gen-book17960199-5s-172",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Rekha Deshmukh",
       "rating": 5,
       "reviewTitle": "Short, crisp, and heartfelt",
@@ -16391,7 +16391,7 @@
     {
       "id": "rev-gen-book17960199-5s-163",
       "bookId": "book-1796019941397",
-      "bookTitle": " So.. Am I Temporarily In ",
+      "bookTitle": "So.. Am I Temporarily In",
       "authorName": "Tanisha Awasthi",
       "rating": 5,
       "reviewTitle": "Breezed through in one evening",
@@ -16733,5 +16733,5 @@
     "blogsReadMoreLabel": "Read entry",
     "aboutLabelFamilyRoots": "Sibling"
   },
-  "updatedAt": 1796285700000
+  "updatedAt": 1796292165707
 }

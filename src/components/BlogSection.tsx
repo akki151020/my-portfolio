@@ -250,8 +250,6 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
             return (
               <article
                 key={post.id}
-                itemScope
-                itemType="https://schema.org/BlogPosting"
                 className="py-8 group relative flex flex-col gap-5"
               >
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
@@ -295,7 +293,6 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                       <h2 className="font-editorial text-xl sm:text-2xl text-stone-900 leading-snug">
                         <a
                           href={postHref}
-                          itemProp="headline"
                           onClick={(e) => {
                             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                             e.preventDefault();
@@ -310,7 +307,6 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                       <h3 className="font-editorial text-xl sm:text-2xl text-stone-900 leading-snug">
                         <a
                           href={postHref}
-                          itemProp="headline"
                           onClick={(e) => {
                             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                             e.preventDefault();
@@ -680,8 +676,6 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
           aria-labelledby="blog-modal-title"
         >
           <div
-            itemScope
-            itemType="https://schema.org/BlogPosting"
             className="bg-white w-full max-w-3xl shadow-2xl p-6 sm:p-8 border border-stone-200 max-h-[90vh] overflow-y-auto space-y-6"
             onClick={(e) => e.stopPropagation()}
           >

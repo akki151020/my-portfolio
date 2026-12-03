@@ -144,6 +144,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                 itemType="https://schema.org/Question"
                 className="py-5"
               >
+                <meta itemProp="name" content={item.question} />
                 <div className="flex items-center justify-between gap-3">
                   {isEditMode && onSaveFaq ? (
                     <div className="flex-1 flex items-center justify-between gap-4">
@@ -177,7 +178,6 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                       aria-expanded={isOpen}
                     >
                       <span
-                        itemProp="name"
                         className="font-serif text-lg sm:text-xl text-zinc-900 group-hover:text-zinc-600 transition-colors font-normal"
                       >
                         {item.question}
@@ -212,25 +212,23 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                   )}
                 </div>
 
-                {isOpen && (
-                  <div
-                    itemScope
-                    itemProp="acceptedAnswer"
-                    itemType="https://schema.org/Answer"
-                    className="mt-3 pr-6 text-sm text-zinc-600 leading-relaxed font-sans"
-                  >
-                    <div itemProp="text" className="space-y-2">
-                      <EditableText
-                        value={item.answer}
-                        onSave={(next) => onSaveFaq?.({ ...item, answer: next })}
-                        isEditMode={isEditMode && Boolean(onSaveFaq)}
-                        multiline
-                        as="p"
-                        ariaLabel="FAQ answer"
-                      />
-                    </div>
+                <div
+                  itemScope
+                  itemProp="acceptedAnswer"
+                  itemType="https://schema.org/Answer"
+                  className={isOpen ? 'mt-3 pr-6 text-sm text-zinc-600 leading-relaxed font-sans' : 'hidden'}
+                >
+                  <div itemProp="text" className="space-y-2">
+                    <EditableText
+                      value={item.answer}
+                      onSave={(next) => onSaveFaq?.({ ...item, answer: next })}
+                      isEditMode={isEditMode && Boolean(onSaveFaq)}
+                      multiline
+                      as="p"
+                      ariaLabel="FAQ answer"
+                    />
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

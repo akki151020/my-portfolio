@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { HeroConfig, AuthorProfile, PageId, HeroStat } from '../types';
-import { getPagePath } from '../utils/seoData';
+import { DEFAULT_SITE_URL, getPagePath } from '../utils/seoData';
 import { ArrowRight, Edit3, Plus, Trash2, Save, X } from 'lucide-react';
 import { EditableText } from './EditableText';
 import { EditableImage, ImageSaveMetadata } from './EditableImage';
@@ -274,17 +274,36 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
             itemType="https://schema.org/ImageObject"
             className="max-w-sm mx-auto lg:ml-auto space-y-2.5"
           >
-            <meta itemProp="contentUrl" content={activeHeroImage} />
-            <meta itemProp="url" content={activeHeroImage} />
+            <meta
+              itemProp="contentUrl"
+              content={
+                /^https?:\/\//i.test(activeHeroImage)
+                  ? activeHeroImage
+                  : `${DEFAULT_SITE_URL}${activeHeroImage.startsWith('/') ? '' : '/'}${activeHeroImage}`
+              }
+            />
+            <meta
+              itemProp="url"
+              content={
+                /^https?:\/\//i.test(activeHeroImage)
+                  ? activeHeroImage
+                  : `${DEFAULT_SITE_URL}${activeHeroImage.startsWith('/') ? '' : '/'}${activeHeroImage}`
+              }
+            />
             <meta itemProp="name" content={`${author.name} Official Portrait`} />
             <meta itemProp="caption" content={hero.heroImageCaption || heroAlt} />
             <meta itemProp="description" content={heroAlt} />
+            <meta itemProp="creditText" content={author.name} />
+            <meta itemProp="copyrightNotice" content={`© ${new Date().getFullYear()} ${author.name}`} />
+            <span itemProp="creator" itemScope itemType="https://schema.org/Person">
+              <meta itemProp="name" content={author.name} />
+            </span>
             <div className="aspect-4/5 overflow-hidden bg-stone-100 border border-stone-200/80">
               <EditableImage
                 src={activeHeroImage}
                 fallbackSrc={FALLBACK_PORTRAIT}
                 alt={heroAlt}
-                itemProp="image"
+                itemProp="thumbnailUrl"
                 loading="eager"
                 fetchPriority="high"
                 isEditMode={isEditMode}

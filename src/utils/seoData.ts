@@ -1897,11 +1897,16 @@ function buildSemanticRouteInnerHtml(
       .filter(Boolean)
       .join(' | ');
     const pubUrl = normalizeProfileUrl(b.publisherInfo?.url);
+    const bookUrl = `${cleanBase}${getBookPath(b)}`;
+    const bookIsoDate = toIsoDateString(b.releaseDate);
     return `<article itemscope itemtype="https://schema.org/Book">
-      <${headingTag}><a href="${escapeHtml(getBookPath(b))}" itemprop="url"><span itemprop="name">${escapeHtml(cleanTitle)}</span></a></${headingTag}>
+      <meta itemprop="url" content="${escapeHtml(bookUrl)}" />
+      <${headingTag}><a href="${escapeHtml(getBookPath(b))}"><span itemprop="name">${escapeHtml(cleanTitle)}</span></a></${headingTag}>
       <span itemprop="author" itemscope itemtype="https://schema.org/Person"><meta itemprop="name" content="${escapeHtml(author.name)}" /></span>
+      ${bookIsoDate ? `<meta itemprop="datePublished" content="${escapeHtml(bookIsoDate)}" />` : ''}
+      <span itemprop="publisher" itemscope itemtype="https://schema.org/Organization"><meta itemprop="name" content="${escapeHtml(cleanPubName || 'Independent Press')}" />${pubUrl ? `<meta itemprop="url" content="${escapeHtml(pubUrl)}" />` : ''}</span>
       <img itemprop="image" src="${escapeHtml(normalizeUrl(b.coverImage, cleanBase, DEFAULT_BOOK_COVER_URL))}" alt="${escapeHtml(coverAlt)}" />
-      <p itemprop="description">${cleanTagline ? `${escapeHtml(cleanTagline)} — ` : ''}Genre: <span itemprop="genre">${escapeHtml(b.genre)}</span> | Release: ${escapeHtml(b.releaseDate)}${cleanIsbn ? ` | ISBN: <span itemprop="isbn">${escapeHtml(cleanIsbn)}</span>` : ''}${cleanPubName ? ` | Publisher: ${pubUrl ? `<a href="${escapeHtml(pubUrl)}" rel="noopener noreferrer">${escapeHtml(cleanPubName)}</a>` : escapeHtml(cleanPubName)}${cleanParentCo ? ` (${escapeHtml(cleanParentCo)})` : ''}` : ''}</p>
+      <p itemprop="description">${cleanTagline ? `${escapeHtml(cleanTagline)} — ` : ''}Genre: <span itemprop="genre">${escapeHtml(b.genre)}</span> | Release: ${escapeHtml(b.releaseDate.trim())}${cleanIsbn ? ` | ISBN: <span itemprop="isbn">${escapeHtml(cleanIsbn)}</span>` : ''}${cleanPubName ? ` | Publisher: ${pubUrl ? `<a href="${escapeHtml(pubUrl)}" rel="noopener noreferrer">${escapeHtml(cleanPubName)}</a>` : escapeHtml(cleanPubName)}${cleanParentCo ? ` (${escapeHtml(cleanParentCo)})` : ''}` : ''}</p>
       <p>${escapeHtml(cleanBookSyn)}</p>
       ${buyLinksHtml ? `<p>Official Buy Links: ${buyLinksHtml}</p>` : ''}
       ${ratingHtml}
@@ -2000,10 +2005,23 @@ function buildSemanticRouteInnerHtml(
       const connectedBooks = resolveBlogConnectedBooks(focusedPost, books, 3);
       const backlinks = resolveBlogBacklinks(focusedPost, connectedBooks, author, cleanBase);
       const otherPosts = (blogPosts || []).filter((p) => p.id !== focusedPost.id);
+      const isoFocusedPostDate = toIsoDateString(focusedPost.date);
+      const focusedPostUrl = `${cleanBase}${getBlogPostPath(focusedPost)}`;
+      const focusedPostImgUrl = normalizeUrl(
+        focusedPost.coverImage || connectedBooks[0]?.coverImage || author.photoUrl,
+        cleanBase,
+        DEFAULT_BOOK_COVER_URL
+      );
+      const postAuthorName = focusedPost.authorByline?.trim() || author.name;
       bodyHtml = `
         <article itemscope itemtype="https://schema.org/BlogPosting">
+          <meta itemprop="url" content="${escapeHtml(focusedPostUrl)}" />
+          ${isoFocusedPostDate ? `<meta itemprop="datePublished" content="${escapeHtml(isoFocusedPostDate)}" />` : ''}
+          <meta itemprop="image" content="${escapeHtml(focusedPostImgUrl)}" />
+          <span itemprop="author" itemscope itemtype="https://schema.org/Person"><meta itemprop="name" content="${escapeHtml(postAuthorName)}" /></span>
+          <span itemprop="publisher" itemscope itemtype="https://schema.org/Person"><meta itemprop="name" content="${escapeHtml(author.name)}" /></span>
           <h1 itemprop="headline">${escapeHtml(focusedPost.title.trim())}</h1>
-          <p>${escapeHtml(focusedPost.date)} · ${escapeHtml(focusedPost.category)} · By ${escapeHtml(focusedPost.authorByline)}</p>
+          <p>${escapeHtml(focusedPost.date)} · ${escapeHtml(focusedPost.category)} · By ${escapeHtml(postAuthorName)}</p>
           <p itemprop="description">${escapeHtml(focusedPost.excerpt)}</p>
           <div itemprop="articleBody">${focusedPost.content.map((para) => `<p>${escapeHtml(para)}</p>`).join('\n')}</div>
         </article>

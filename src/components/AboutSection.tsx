@@ -26,12 +26,14 @@ import { ConfirmModal } from './ConfirmModal';
 import { EditableText } from './EditableText';
 import { EditableImage } from './EditableImage';
 import {
+  DEFAULT_SITE_URL,
   buildAuthorProfileLinks,
   buildAuthorTopicsAndPublishers,
   buildAuthorKnowledgeFaqs,
   resolveAuthorFaqs,
   getPagePath,
   getBookPath,
+  toIsoDateString,
 } from '../utils/seoData';
 import { syncBookEditionFields, DEFAULT_AUTHOR_PORTRAIT_URL } from '../utils/authorData';
 import { buildHeroImageAlt } from '../utils/imageAlt';
@@ -545,6 +547,9 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {books.map((book) => {
                       const bookHref = getBookPath(book);
+                      const bookIsoDate = toIsoDateString(book.releaseDate);
+                      const cleanTitle = book.title.trim();
+                      const cleanPubName = book.publisherInfo?.name?.trim() || '';
                       return (
                       <article
                         key={book.id}
@@ -553,16 +558,21 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                         itemType="https://schema.org/Book"
                         className="p-3 bg-white border border-stone-200/80 hover:border-stone-400 transition-colors space-y-1"
                       >
-                        <meta itemProp="url" content={bookHref} />
+                        <meta itemProp="url" content={`${DEFAULT_SITE_URL}${bookHref}`} />
+                        <meta itemProp="name" content={cleanTitle} />
+                        {bookIsoDate && <meta itemProp="datePublished" content={bookIsoDate} />}
+                        <span itemProp="author" itemScope itemType="https://schema.org/Person">
+                          <meta itemProp="name" content={author.name.trim()} />
+                        </span>
                         {isEditMode && onSaveBook ? (
-                          <span itemProp="name" className="block">
+                          <span className="block">
                             <EditableText
                               value={book.title}
                               onSave={(next) => onSaveBook({ ...book, title: next })}
                               isEditMode={isEditMode}
                               as="span"
                               className="font-editorial text-sm text-stone-900 block"
-                              ariaLabel={`Edit ${book.title} title`}
+                              ariaLabel={`Edit ${cleanTitle} title`}
                             />
                           </span>
                         ) : (
@@ -578,10 +588,9 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                                 onNavigate('books');
                               }
                             }}
-                            itemProp="url"
                             className="font-editorial text-sm text-stone-900 hover:underline underline-offset-4 block truncate"
                           >
-                            <span itemProp="name">{book.title.trim()}</span>
+                            <span>{cleanTitle}</span>
                           </a>
                         )}
                         <div className="text-[11px] text-stone-500 flex flex-wrap items-center gap-1">
@@ -591,13 +600,14 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                               onSave={(next) => onSaveBook?.({ ...book, genre: next })}
                               isEditMode={isEditMode && Boolean(onSaveBook)}
                               as="span"
-                              ariaLabel={`Edit ${book.title} genre`}
+                              ariaLabel={`Edit ${cleanTitle} genre`}
                             />
                           </span>
-                          {(book.publisherInfo?.name || (isEditMode && onSaveBook)) && (
+                          {(cleanPubName || (isEditMode && onSaveBook)) && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span itemProp="publisher">
+                              <span itemProp="publisher" itemScope itemType="https://schema.org/Organization">
+                                <meta itemProp="name" content={cleanPubName || 'Independent Press'} />
                                 <EditableText
                                   value={book.publisherInfo?.name || ''}
                                   onSave={(next) =>
@@ -606,7 +616,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                                   isEditMode={isEditMode && Boolean(onSaveBook)}
                                   as="span"
                                   placeholder="Add publisher"
-                                  ariaLabel={`Edit ${book.title} publisher`}
+                                  ariaLabel={`Edit ${cleanTitle} publisher`}
                                 />
                               </span>
                             </>
@@ -617,14 +627,14 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                             <span>ISBN:</span>
                             <span itemProp="isbn">
                               <EditableText
-                                value={book.isbn || book.publisherInfo?.isbn13 || ''}
+                                value={(book.isbn || book.publisherInfo?.isbn13 || '').trim()}
                                 onSave={(next) =>
                                   onSaveBook?.(syncBookEditionFields(book, { isbn: next }))
                                 }
                                 isEditMode={isEditMode && Boolean(onSaveBook)}
                                 as="span"
                                 placeholder="Add ISBN"
-                                ariaLabel={`Edit ${book.title} ISBN`}
+                                ariaLabel={`Edit ${cleanTitle} ISBN`}
                               />
                             </span>
                           </div>

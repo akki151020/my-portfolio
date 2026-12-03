@@ -211,6 +211,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
       <ReviewsSection
         reviews={reviews}
         books={books}
+        authorName={authorName}
         onOpenReviewModal={onOpenReviewModal}
         onDeleteReview={onDeleteReview}
         onUpdateReview={onUpdateReview}

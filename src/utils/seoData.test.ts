@@ -1233,3 +1233,131 @@ test('WebSite and Person schemas link reviewed Book entities via about and workE
     assert.ok(person.workExample.some((ref: any) => ref['@id'] === expectedId));
   }
 });
+
+test('Full Search Console forensic audit: valid 10/13-digit ISBNs, trimmed data, unique JSON-LD @ids, non-empty entity names, and complete SSR BlogPosting/Book Microdata', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
+
+  // 1. Validate every book & review record for whitespace and valid 10/13-digit ISBN
+  for (const book of INITIAL_SITE_DATA.books) {
+    assert.equal(book.title, book.title.trim(), `Untrimmed book title: ${book.id}`);
+    assert.equal(book.releaseDate, book.releaseDate.trim(), `Untrimmed releaseDate: ${book.id}`);
+    assert.equal(book.tagline, book.tagline.trim(), `Untrimmed tagline: ${book.id}`);
+    if (book.publisherInfo?.name) {
+      assert.equal(book.publisherInfo.name, book.publisherInfo.name.trim(), `Untrimmed publisher name: ${book.id}`);
+    }
+    const rawIsbn = (book.isbn || book.publisherInfo?.isbn13 || '').trim();
+    assert.ok(rawIsbn.length > 0, `Missing ISBN on ${book.title}`);
+    const compactIsbn = rawIsbn.replace(/[-\s]/g, '');
+    assert.match(
+      compactIsbn,
+      /^(?:\d{9}[\dX]|\d{13})$/,
+      `Book "${book.title}" has invalid ISBN "${rawIsbn}" (${compactIsbn.length} chars)`
+    );
+    assert.ok(toIsoDateString(book.releaseDate), `Invalid releaseDate on ${book.title}: ${book.releaseDate}`);
+  }
+
+  for (const rev of INITIAL_SITE_DATA.reviews) {
+    assert.equal(rev.bookTitle, rev.bookTitle.trim(), `Untrimmed review bookTitle on ${rev.id}`);
+    assert.ok(rev.authorName.trim().length > 0, `Empty review authorName on ${rev.id}`);
+    assert.ok(rev.content.trim().length > 0, `Empty review content on ${rev.id}`);
+    assert.ok(toIsoDateString(rev.date), `Invalid review date on ${rev.id}: ${rev.date}`);
+  }
+
+  // 2. Validate every route target across JSON-LD @graph and SSR static HTML
+  const routeTargets: Array<{ page: any; bookId?: string; postId?: string; label: string }> = [
+    ...[...ALL_SITE_ROUTES, ...LEGAL_ROUTES].map((r) => ({ page: r.id, label: r.path })),
+    ...INITIAL_SITE_DATA.books.map((b) => ({ page: 'books', bookId: b.id, label: getBookPath(b) })),
+    ...INITIAL_SITE_DATA.blogPosts.map((p) => ({
+      page: 'blogs',
+      postId: p.id,
+      label: getBlogPostPath(p),
+    })),
+  ];
+
+  const assertNoBrokenEntities = (node: any, contextLabel: string) => {
+    if (Array.isArray(node)) {
+      node.forEach((child, idx) => assertNoBrokenEntities(child, `${contextLabel}[${idx}]`));
+      return;
+    }
+    if (!node || typeof node !== 'object') return;
+
+    const rawType = node['@type'];
+    const types = Array.isArray(rawType) ? rawType : rawType ? [rawType] : [];
+    assert.equal('itemReviewed' in node, false, `Unexpected itemReviewed at ${contextLabel}`);
+
+    if (types.includes('Person') || types.includes('Organization') || types.includes('Book') || types.includes('EducationalOrganization') || types.includes('Place')) {
+      assert.ok(
+        typeof node.name === 'string' && node.name.trim().length > 0,
+        `Missing non-empty name on ${types.join('/')} at ${contextLabel}`
+      );
+    }
+    if (types.includes('Review')) {
+      assert.ok(typeof node.name === 'string' && node.name.trim().length > 0, `Review missing name at ${contextLabel}`);
+      assert.ok(typeof node.author?.name === 'string' && node.author.name.trim().length > 0, `Review missing author.name at ${contextLabel}`);
+      assert.ok(node.reviewRating?.ratingValue >= 1 && node.reviewRating?.ratingValue <= 5);
+    }
+    if (types.includes('BlogPosting') && typeof node.headline === 'string') {
+      assert.ok(node.headline.trim().length > 0, `BlogPosting missing headline at ${contextLabel}`);
+      assert.ok(/^https?:\/\//.test(node.url || ''), `BlogPosting missing absolute url at ${contextLabel}`);
+      if (typeof node.articleBody === 'string') {
+        assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(node.datePublished || ''), `BlogPosting missing ISO datePublished at ${contextLabel}`);
+        assert.ok(/^https?:\/\//.test(node.image || ''), `BlogPosting missing image at ${contextLabel}`);
+        assert.ok(node.author?.['@id'], `BlogPosting missing author ref at ${contextLabel}`);
+        assert.ok(node.publisher?.['@id'], `BlogPosting missing publisher ref at ${contextLabel}`);
+      }
+    }
+    if (types.includes('FAQPage')) {
+      assert.ok(Array.isArray(node.mainEntity) && node.mainEntity.length > 0);
+      for (const q of node.mainEntity) {
+        assert.ok(typeof q.name === 'string' && q.name.trim().length > 0);
+        assert.ok(typeof q.acceptedAnswer?.text === 'string' && q.acceptedAnswer.text.trim().length > 0);
+      }
+    }
+
+    for (const [k, v] of Object.entries(node)) {
+      if (v && typeof v === 'object') {
+        assertNoBrokenEntities(v, `${contextLabel}.${k}`);
+      }
+    }
+  };
+
+  for (const target of routeTargets) {
+    const schema = generateSchemaGraph(
+      INITIAL_SITE_DATA,
+      baseUrl,
+      target.page,
+      target.bookId,
+      target.postId
+    ) as { '@graph': Array<any> };
+
+    const seenIds = new Set<string>();
+    for (const node of schema['@graph']) {
+      if (node['@id']) {
+        assert.equal(seenIds.has(node['@id']), false, `Duplicate @id ${node['@id']} on ${target.label}`);
+        seenIds.add(node['@id']);
+      }
+    }
+    assertNoBrokenEntities(schema['@graph'], target.label);
+
+    const staticHtml = generateStaticFallbackHtml(
+      INITIAL_SITE_DATA,
+      target.page,
+      baseUrl,
+      target.bookId,
+      target.postId
+    );
+    if (staticHtml.includes('https://schema.org/BlogPosting')) {
+      assert.ok(staticHtml.includes('itemprop="headline"'), `${target.label} BlogPosting SSR missing headline`);
+      assert.ok(staticHtml.includes('itemprop="datePublished"'), `${target.label} BlogPosting SSR missing datePublished`);
+      assert.ok(staticHtml.includes('itemprop="image"'), `${target.label} BlogPosting SSR missing image`);
+      assert.ok(staticHtml.includes('itemprop="author" itemscope itemtype="https://schema.org/Person"'), `${target.label} BlogPosting SSR missing author`);
+      assert.ok(staticHtml.includes('itemprop="publisher"'), `${target.label} BlogPosting SSR missing publisher`);
+    }
+    if (staticHtml.includes('https://schema.org/Book')) {
+      assert.equal(/<a\b[^>]*itemprop="url"/.test(staticHtml), false, `${target.label} Book SSR should emit canonical <meta itemprop="url"> rather than relative <a>`);
+      assert.ok(staticHtml.includes(`<meta itemprop="url" content="${baseUrl}/books/`), `${target.label} Book SSR missing canonical Book url`);
+      assert.ok(staticHtml.includes('itemprop="publisher" itemscope itemtype="https://schema.org/Organization"'), `${target.label} Book SSR missing Organization publisher`);
+    }
+  }
+});
+

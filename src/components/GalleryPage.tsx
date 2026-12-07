@@ -184,7 +184,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
               onSave={(next) => onUpdatePageCopy?.('galleryKicker', next)}
               isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
               as="span"
-              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 inline-block"
+              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 inline-block"
               ariaLabel="Gallery kicker"
             />
             <EditableText
@@ -222,7 +222,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-6 text-xs uppercase tracking-wider font-medium text-stone-400">
+        <div className="flex flex-wrap items-center gap-6 text-xs uppercase tracking-wider font-medium text-stone-600">
           {categories.map((cat) => (
             <button
               key={cat}
@@ -231,10 +231,10 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                 setSelectedCategory(cat);
                 setLightboxIndex(null);
               }}
-              className={`py-1 border-b transition-colors cursor-pointer ${
+              className={`py-2 px-1 border-b transition-colors cursor-pointer ${
                 selectedCategory === cat
                   ? 'border-stone-900 text-stone-900 font-semibold'
-                  : 'border-transparent hover:text-stone-700'
+                  : 'border-transparent hover:text-stone-950'
               }`}
             >
               {cat === 'all' ? `${pageCopy.galleryAllTabLabel || 'All Photos'} (${gallery.length})` : cat}
@@ -310,11 +310,17 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                     fallbackSrc={FALLBACK_GALLERY_IMG}
                     alt={seoAlt}
                     itemProp="thumbnailUrl"
+                    loading="lazy"
+                    targetWidth={480}
+                    responsiveWidths={[360, 480, 640]}
+                    sizes="(max-width: 639px) 92vw, (max-width: 1023px) 45vw, 352px"
+                    width={480}
+                    height={360}
                     isEditMode={isEditMode}
                     onSave={(nextUrl) => onSavePhoto({ ...item, imageUrl: nextUrl })}
                     onSaveMetadata={(meta) => onSavePhoto(buildPhotoUpdateFromMetadata(item, meta))}
                     onReaderClick={() => setLightboxIndex(idx)}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-300"
                     label="Gallery Photo"
                   />
                 </div>
@@ -335,7 +341,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                         <button
                           type="button"
                           onClick={() => setLightboxIndex(idx)}
-                          className="text-left hover:text-stone-600 transition-colors cursor-pointer"
+                          className="py-1 text-left hover:text-stone-600 transition-colors cursor-pointer"
                         >
                           {item.title}
                         </button>
@@ -346,17 +352,17 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                       onSave={(next) => onSavePhoto({ ...item, date: next })}
                       isEditMode={isEditMode}
                       as="span"
-                      className="text-[11px] text-stone-400 shrink-0"
+                      className="text-[11px] text-stone-600 shrink-0"
                       ariaLabel="Photo date"
                     />
                   </div>
-                  <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-stone-400">
+                  <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-stone-600">
                     <EditableText
                       value={item.category}
                       onSave={(next) => onSavePhoto({ ...item, category: next })}
                       isEditMode={isEditMode}
                       as="span"
-                      className="font-medium text-stone-500"
+                      className="font-medium text-stone-600"
                       ariaLabel="Photo category"
                     />
                   </div>
@@ -366,7 +372,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                     isEditMode={isEditMode}
                     multiline
                     as="p"
-                    className="text-xs text-stone-500 leading-relaxed"
+                    className="text-xs text-stone-600 leading-relaxed"
                     ariaLabel="Photo caption"
                   />
                 </figcaption>
@@ -380,7 +386,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
           aria-label="Explore more author pages"
           className="pt-6 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-4 text-xs text-stone-600"
         >
-          <span className="uppercase tracking-[0.15em] text-[10px] font-medium text-stone-400">
+          <span className="uppercase tracking-[0.15em] text-[10px] font-medium text-stone-600">
             Continue Exploring
           </span>
           <div className="flex flex-wrap items-center gap-5 font-medium text-stone-800">
@@ -391,7 +397,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                 e.preventDefault();
                 onNavigate('books');
               }}
-              className="underline underline-offset-4 decoration-stone-300 hover:decoration-stone-900"
+              className="py-1.5 inline-flex items-center underline underline-offset-4 decoration-stone-400 hover:decoration-stone-900"
             >
               Browse Published Books &amp; Reviews
             </a>
@@ -402,7 +408,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                 e.preventDefault();
                 onNavigate('blogs');
               }}
-              className="underline underline-offset-4 decoration-stone-300 hover:decoration-stone-900"
+              className="py-1.5 inline-flex items-center underline underline-offset-4 decoration-stone-400 hover:decoration-stone-900"
             >
               Read Blogs &amp; Book Guides
             </a>
@@ -413,7 +419,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                 e.preventDefault();
                 onNavigate('about');
               }}
-              className="underline underline-offset-4 decoration-stone-300 hover:decoration-stone-900"
+              className="py-1.5 inline-flex items-center underline underline-offset-4 decoration-stone-400 hover:decoration-stone-900"
             >
               Author Biography &amp; Credentials
             </a>
@@ -440,6 +446,9 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                 fallbackSrc={FALLBACK_GALLERY_IMG}
                 alt={activeLightboxAlt}
                 loading="eager"
+                targetWidth={1024}
+                responsiveWidths={[640, 800, 1024]}
+                sizes="(max-width: 896px) 95vw, 896px"
                 isEditMode={isEditMode}
                 onSave={(nextUrl) => onSavePhoto({ ...activeLightboxItem, imageUrl: nextUrl })}
                 onSaveMetadata={(meta) =>
@@ -501,7 +510,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                   ariaLabel="Lightbox photo caption"
                 />
               </div>
-              <div className="text-[11px] uppercase tracking-wider text-stone-400 shrink-0 flex items-center gap-1.5">
+              <div className="text-[11px] uppercase tracking-wider text-stone-600 shrink-0 flex items-center gap-1.5">
                 <EditableText
                   value={activeLightboxItem.category}
                   onSave={(next) => onSavePhoto({ ...activeLightboxItem, category: next })}

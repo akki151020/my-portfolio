@@ -1,7 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Camera, Link2, Upload, X, Check } from 'lucide-react';
-import { validateAndNormalizeImageUrl, resolveImageSrc } from '../utils/imageUpload';
+import {
+  validateAndNormalizeImageUrl,
+  resolveImageSrc,
+  optimizeImageDeliveryUrl,
+  buildResponsiveImageSrcSet,
+} from '../utils/imageUpload';
 
 export interface ImageSaveMetadata {
   url: string;
@@ -26,6 +31,12 @@ interface EditableImageProps {
   loading?: 'eager' | 'lazy';
   decoding?: 'sync' | 'async' | 'auto';
   fetchPriority?: 'high' | 'low' | 'auto';
+  targetWidth?: number;
+  responsiveWidths?: number[];
+  sizes?: string;
+  width?: number;
+  height?: number;
+  imageQuality?: number;
 }
 
 export const EditableImage: React.FC<EditableImageProps> = ({
@@ -44,6 +55,12 @@ export const EditableImage: React.FC<EditableImageProps> = ({
   loading = 'lazy',
   decoding = 'async',
   fetchPriority,
+  targetWidth,
+  responsiveWidths,
+  sizes,
+  width,
+  height,
+  imageQuality,
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [urlDraft, setUrlDraft] = useState(src);
@@ -64,20 +81,33 @@ export const EditableImage: React.FC<EditableImageProps> = ({
   const activeSrc = resolveImageSrc(src, fallbackSrc);
   const safeFallback = resolveImageSrc(fallbackSrc);
   const previewSrc = resolveImageSrc(urlDraft, activeSrc);
+  const deliveredSrc =
+    activeSrc && targetWidth
+      ? optimizeImageDeliveryUrl(activeSrc, targetWidth, { quality: imageQuality })
+      : activeSrc;
+  const deliveredSrcSet =
+    activeSrc && responsiveWidths
+      ? buildResponsiveImageSrcSet(activeSrc, responsiveWidths, { quality: imageQuality })
+      : undefined;
 
   if (!isEditMode) {
     return (
       <div onClick={onReaderClick} className={containerClassName}>
-        {activeSrc && (
+        {deliveredSrc && (
           <img
             itemProp={itemProp}
-            src={activeSrc}
+            src={deliveredSrc}
+            srcSet={deliveredSrcSet}
+            sizes={deliveredSrcSet ? sizes : undefined}
+            width={width}
+            height={height}
             alt={alt}
             loading={loading}
             decoding={decoding}
             fetchPriority={fetchPriority}
             referrerPolicy={referrerPolicy}
             onError={(e) => {
+              e.currentTarget.removeAttribute('srcset');
               if (safeFallback && e.currentTarget.getAttribute('src') !== safeFallback) {
                 e.currentTarget.src = safeFallback;
               }
@@ -197,16 +227,21 @@ export const EditableImage: React.FC<EditableImageProps> = ({
         title="Click to upload an image or paste an image link"
         className={`${containerClassName} relative group/img cursor-pointer outline-1 outline-dashed outline-stone-300/90 hover:outline-amber-600`}
       >
-        {activeSrc && (
+        {deliveredSrc && (
           <img
             itemProp={itemProp}
-            src={activeSrc}
+            src={deliveredSrc}
+            srcSet={deliveredSrcSet}
+            sizes={deliveredSrcSet ? sizes : undefined}
+            width={width}
+            height={height}
             alt={alt}
             loading={loading}
             decoding={decoding}
             fetchPriority={fetchPriority}
             referrerPolicy={referrerPolicy}
             onError={(e) => {
+              e.currentTarget.removeAttribute('srcset');
               if (safeFallback && e.currentTarget.getAttribute('src') !== safeFallback) {
                 e.currentTarget.src = safeFallback;
               }
@@ -242,7 +277,7 @@ export const EditableImage: React.FC<EditableImageProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="p-1 text-stone-400 hover:text-stone-700 cursor-pointer"
+                  className="p-1.5 text-stone-600 hover:text-stone-900 cursor-pointer"
                   aria-label="Close image editor"
                 >
                   <X className="w-4 h-4" />
@@ -299,7 +334,7 @@ export const EditableImage: React.FC<EditableImageProps> = ({
                     Or Paste Image Link (URL)
                   </label>
                   <div className="relative">
-                    <Link2 className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <Link2 className="w-3.5 h-3.5 text-stone-600 absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
                       id="editable-image-url-input"
                       type="text"

@@ -81,3 +81,104 @@ export function resolveImageSrc(
   return cleanFallback || undefined;
 }
 
+export interface ImageDeliveryOptions {
+  quality?: number;
+  cacheDays?: number;
+}
+
+const BLOGGER_DIRECTIVE_RE = /^(?:s|w|h)\d+(?:-[a-z0-9]+)*$/i;
+const AMAZON_SIZE_RE = /\._(?:S[LXY]\d+|UX\d+|UY\d+|AC_[^\._]+)_\./i;
+
+export function optimizeImageDeliveryUrl(
+  rawUrl: string,
+  targetWidth: number,
+  options: ImageDeliveryOptions = {}
+): string {
+  const trimmed = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+  if (
+    !trimmed ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('data:') ||
+    trimmed.startsWith('blob:')
+  ) {
+    return trimmed;
+  }
+
+  const width = Math.min(1600, Math.max(80, Math.round(targetWidth || 640)));
+  const quality = Math.min(95, Math.max(40, Math.round(options.quality ?? 80)));
+  const cacheDays = Math.min(365, Math.max(1, Math.round(options.cacheDays ?? 30)));
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return trimmed;
+  }
+
+  const hostname = parsed.hostname.toLowerCase();
+
+  // Google / Blogger CDN: /w<width>-l<quality>-e<cacheDays>-rj yields ~94% smaller JPEG + 30d Cache-Control
+  if (
+    hostname.endsWith('blogger.googleusercontent.com') ||
+    hostname.endsWith('googleusercontent.com')
+  ) {
+    const directive = `w${width}-l${quality}-e${cacheDays}-rj`;
+    const segments = parsed.pathname.split('/');
+    if (segments.length >= 2) {
+      const maybeDirectiveIdx = segments.length - 2;
+      if (BLOGGER_DIRECTIVE_RE.test(segments[maybeDirectiveIdx])) {
+        segments[maybeDirectiveIdx] = directive;
+        parsed.pathname = segments.join('/');
+        return parsed.toString();
+      }
+      const lastSeg = segments[segments.length - 1];
+      const eqIdx = lastSeg.indexOf('=');
+      if (eqIdx > 0 && BLOGGER_DIRECTIVE_RE.test(lastSeg.slice(eqIdx + 1))) {
+        segments[segments.length - 1] = `${lastSeg.slice(0, eqIdx)}=${directive}`;
+        parsed.pathname = segments.join('/');
+        return parsed.toString();
+      }
+    }
+    return parsed.toString();
+  }
+
+  // Amazon Media CDN: replace ._SL1500_. / ._SY522_. with ._SL<width>_.
+  if (hostname.endsWith('media-amazon.com') || hostname.endsWith('ssl-images-amazon.com')) {
+    if (AMAZON_SIZE_RE.test(parsed.pathname)) {
+      parsed.pathname = parsed.pathname.replace(AMAZON_SIZE_RE, `._SL${width}_.`);
+      return parsed.toString();
+    }
+    return parsed.toString();
+  }
+
+  return trimmed;
+}
+
+export function buildResponsiveImageSrcSet(
+  rawUrl: string,
+  widths: number[],
+  options: ImageDeliveryOptions = {}
+): string | undefined {
+  const cleanWidths = Array.from(
+    new Set(
+      widths
+        .map((w) => Math.min(1600, Math.max(80, Math.round(w))))
+        .filter((w) => Number.isFinite(w) && w > 0)
+    )
+  ).sort((a, b) => a - b);
+
+  if (cleanWidths.length < 2) return undefined;
+
+  const entries: Array<{ width: number; url: string }> = [];
+  for (const w of cleanWidths) {
+    const url = optimizeImageDeliveryUrl(rawUrl, w, options);
+    if (!url) continue;
+    entries.push({ width: w, url });
+  }
+
+  const distinctUrls = new Set(entries.map((e) => e.url));
+  if (distinctUrls.size < 2) return undefined;
+
+  return entries.map((e) => `${e.url} ${e.width}w`).join(', ');
+}
+

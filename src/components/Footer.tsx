@@ -88,7 +88,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onSave={(next) => onUpdateAuthor({ subtitle: next })}
                   isEditMode={isEditMode}
                   as="p"
-                  className="text-xs text-stone-500 mt-1"
+                  className="text-xs text-stone-600 mt-1"
                   ariaLabel="Footer author subtitle"
                 />
               </>
@@ -97,22 +97,22 @@ export const Footer: React.FC<FooterProps> = ({
                 <a
                   href={getPagePath('home')}
                   onClick={(e) => handleNavLink(e, 'home')}
-                  className="font-editorial text-xl text-stone-900 hover:text-stone-600 transition-colors"
+                  className="font-editorial text-xl text-stone-900 hover:text-stone-600 transition-colors inline-block py-1"
                 >
                   {author.name}
                 </a>
-                <p className="text-xs text-stone-500 mt-1">{author.subtitle}</p>
+                <p className="text-xs text-stone-600 mt-1">{author.subtitle}</p>
               </>
             )}
           </div>
 
-          <nav aria-label="Footer Navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-stone-600">
+          <nav aria-label="Footer Navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-stone-700">
             {footerNav.map((link) => (
               <a
                 key={link.id}
                 href={getPagePath(link.id)}
                 onClick={(e) => handleNavLink(e, link.id)}
-                className="hover:text-stone-950 transition-colors cursor-pointer"
+                className="py-1.5 px-1 inline-flex items-center hover:text-stone-950 transition-colors cursor-pointer"
               >
                 {link.label}
               </a>
@@ -133,21 +133,21 @@ export const Footer: React.FC<FooterProps> = ({
                 onSave={(next) => onUpdatePageCopy?.('footerProfilesLabel', next)}
                 isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
                 as="span"
-                className="text-[10px] uppercase tracking-[0.18em] text-stone-400 font-medium"
+                className="text-[10px] uppercase tracking-[0.18em] text-stone-600 font-medium"
                 ariaLabel="Footer official profiles label"
               />
               {profileLinks.map((link, idx) => (
                 <React.Fragment key={link.id}>
-                  {idx > 0 && <span className="text-stone-300" aria-hidden="true">·</span>}
+                  {idx > 0 && <span className="text-stone-400" aria-hidden="true">·</span>}
                   <a
                     href={link.url}
                     target="_blank"
                     rel="me noopener noreferrer"
                     itemProp="sameAs"
-                    className="text-stone-600 hover:text-stone-950 inline-flex items-center gap-1 transition-colors underline underline-offset-4"
+                    className="py-1.5 text-stone-700 hover:text-stone-950 inline-flex items-center gap-1 transition-colors underline underline-offset-4"
                   >
                     <span>{link.label}</span>
-                    <ExternalLink className="w-2.5 h-2.5 text-stone-400" aria-hidden="true" />
+                    <ExternalLink className="w-2.5 h-2.5 text-stone-600" aria-hidden="true" />
                   </a>
                 </React.Fragment>
               ))}
@@ -165,7 +165,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-600">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1">
             <p className="inline-flex flex-wrap items-center gap-1">
               <span>© {new Date().getFullYear()}</span>
@@ -179,7 +179,7 @@ export const Footer: React.FC<FooterProps> = ({
             </p>
             {(contactSettings.email?.trim() || isEditMode) && (
               <span className="inline-flex items-center gap-1.5">
-                <Mail className="w-3 h-3 text-stone-400" aria-hidden="true" />
+                <Mail className="w-3 h-3 text-stone-600" aria-hidden="true" />
                 {isEditMode ? (
                   <EditableText
                     value={contactSettings.email || 'studio@abhishekmorkhade.com'}
@@ -191,7 +191,7 @@ export const Footer: React.FC<FooterProps> = ({
                 ) : (
                   <a
                     href={`mailto:${contactSettings.email.trim()}`}
-                    className="hover:text-stone-900 underline underline-offset-4 transition-colors"
+                    className="py-1.5 inline-block hover:text-stone-950 underline underline-offset-4 transition-colors"
                   >
                     {contactSettings.email.trim()}
                   </a>
@@ -211,7 +211,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <Edit3 className="w-3 h-3" />
                   <span>Edit Legal & Footer</span>
                 </button>
-                <span className="text-stone-300" aria-hidden="true">·</span>
+                <span className="text-stone-400" aria-hidden="true">·</span>
               </>
             )}
             {isEditMode && onUpdatePageCopy ? (
@@ -223,7 +223,7 @@ export const Footer: React.FC<FooterProps> = ({
                   as="span"
                   ariaLabel="Terms of Use link label"
                 />
-                <span className="text-stone-300" aria-hidden="true">·</span>
+                <span className="text-stone-400" aria-hidden="true">·</span>
                 <EditableText
                   value={pageCopy.footerPrivacyLabel || 'Privacy Policy'}
                   onSave={(next) => onUpdatePageCopy('footerPrivacyLabel', next)}
@@ -237,15 +237,15 @@ export const Footer: React.FC<FooterProps> = ({
                 <a
                   href={getPagePath('terms')}
                   onClick={(e) => handleNavLink(e, 'terms')}
-                  className="hover:text-stone-900 transition-colors cursor-pointer"
+                  className="py-1.5 px-1 inline-flex items-center hover:text-stone-950 transition-colors cursor-pointer"
                 >
                   {pageCopy.footerTermsLabel || 'Terms of Use'}
                 </a>
-                <span className="text-stone-300" aria-hidden="true">·</span>
+                <span className="text-stone-400" aria-hidden="true">·</span>
                 <a
                   href={getPagePath('privacy')}
                   onClick={(e) => handleNavLink(e, 'privacy')}
-                  className="hover:text-stone-900 transition-colors cursor-pointer"
+                  className="py-1.5 px-1 inline-flex items-center hover:text-stone-950 transition-colors cursor-pointer"
                 >
                   {pageCopy.footerPrivacyLabel || 'Privacy Policy'}
                 </a>

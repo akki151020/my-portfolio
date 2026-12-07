@@ -19,7 +19,7 @@ interface ReviewsSectionProps {
   onUpdatePageCopy?: (key: string, value: string) => void;
 }
 
-const REVIEWS_PAGE_SIZE = 12;
+const REVIEWS_PAGE_SIZE = 6;
 
 export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
   reviews,
@@ -92,7 +92,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               onSave={(next) => onUpdatePageCopy?.('reviewsKicker', next)}
               isEditMode={isEditing && Boolean(onUpdatePageCopy)}
               as="div"
-              className="text-xs uppercase tracking-widest font-mono text-zinc-500 mb-2"
+              className="text-xs uppercase tracking-widest font-mono text-zinc-600 mb-2"
               ariaLabel="Reviews kicker"
             />
             <EditableText
@@ -167,7 +167,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               <span className="font-serif text-5xl sm:text-6xl text-zinc-900 font-bold">
                 {stats.count > 0 ? stats.average.toFixed(1) : '5.0'}
               </span>
-              <span className="text-zinc-400 font-mono text-lg">/ 5.0</span>
+              <span className="text-zinc-600 font-mono text-lg">/ 5.0</span>
             </div>
 
             <div className="flex items-center gap-1 my-3">
@@ -185,7 +185,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               ))}
             </div>
 
-            <p className="text-xs font-mono text-zinc-500 uppercase tracking-wider">
+            <p className="text-xs font-mono text-zinc-600 uppercase tracking-wider">
               Based on {stats.count} reader rating{stats.count === 1 ? '' : 's'}
             </p>
             <EditableText
@@ -193,7 +193,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               onSave={(next) => onUpdatePageCopy?.('reviewsCountNote', next)}
               isEditMode={isEditing && Boolean(onUpdatePageCopy)}
               as="p"
-              className="text-xs text-zinc-400 mt-2"
+              className="text-xs text-zinc-600 mt-2"
               ariaLabel="Reviews notice"
             />
           </div>
@@ -227,7 +227,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
 
         {/* Book Filter Chips */}
         <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 text-xs font-mono">
-          <div className="inline-flex items-center gap-1.5 text-zinc-400 uppercase tracking-widest mr-2 shrink-0">
+          <div className="inline-flex items-center gap-1.5 text-zinc-600 uppercase tracking-widest mr-2 shrink-0">
             <Filter className="w-3.5 h-3.5" />
             <EditableText
               value={pageCopy.reviewsFilterLabel || 'Filter:'}
@@ -240,7 +240,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
 
           {isEditing && onUpdatePageCopy ? (
             <div
-              className={`px-3 py-1.5 transition-colors shrink-0 uppercase tracking-wider inline-flex items-center gap-1 ${
+              className={`px-3.5 py-2 min-h-[36px] transition-colors shrink-0 uppercase tracking-wider inline-flex items-center gap-1 ${
                 filterBookId === 'all'
                   ? 'bg-zinc-900 text-white'
                   : 'bg-white border border-zinc-200 text-zinc-600'
@@ -266,10 +266,10 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
             <button
               type="button"
               onClick={() => setFilterBookId('all')}
-              className={`px-3 py-1.5 transition-colors shrink-0 uppercase tracking-wider inline-flex items-center gap-1 ${
+              className={`px-3.5 py-2 min-h-[36px] transition-colors shrink-0 uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer ${
                 filterBookId === 'all'
                   ? 'bg-zinc-900 text-white'
-                  : 'bg-white border border-zinc-200 text-zinc-600 hover:text-zinc-900'
+                  : 'bg-white border border-zinc-200 text-zinc-600 hover:text-zinc-950'
               }`}
             >
               <span>{pageCopy.reviewsAllTabLabel || 'All Books'}</span>
@@ -282,11 +282,12 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
             return (
               <button
                 key={b.id}
+                type="button"
                 onClick={() => setFilterBookId(b.id)}
-                className={`px-3 py-1.5 transition-colors shrink-0 tracking-wider ${
+                className={`px-3.5 py-2 min-h-[36px] transition-colors shrink-0 tracking-wider cursor-pointer ${
                   filterBookId === b.id
                     ? 'bg-zinc-900 text-white'
-                    : 'bg-white border border-zinc-200 text-zinc-600 hover:text-zinc-900'
+                    : 'bg-white border border-zinc-200 text-zinc-600 hover:text-zinc-950'
                 }`}
               >
                 {b.title} ({count})
@@ -299,17 +300,17 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
         {filteredReviews.length > 6 && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
             <div className="relative w-full sm:max-w-sm">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-zinc-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search reviews by reader name, book, or keyword..."
                 aria-label="Search reader reviews"
-                className="w-full pl-9 pr-3 py-2 bg-white border border-zinc-200 text-xs font-mono text-zinc-900 placeholder:text-zinc-400 focus:outline-hidden focus:border-zinc-900"
+                className="w-full pl-9 pr-3 py-2.5 bg-white border border-zinc-200 text-xs font-mono text-zinc-900 placeholder:text-zinc-600 focus:outline-hidden focus:border-zinc-900"
               />
             </div>
-            <p className="text-xs font-mono text-zinc-500">
+            <p className="text-xs font-mono text-zinc-600">
               Showing {visibleReviews.length} of {searchedReviews.length} review
               {searchedReviews.length === 1 ? '' : 's'}
             </p>
@@ -445,12 +446,13 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                         {matchedBook && !(isEditing && onUpdateReview) ? (
                           <a
                             href={bookHref}
+                            aria-label={`${cleanBookTitle} — view book reviews`}
                             onClick={(e) => {
                               if (!onSelectBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                               e.preventDefault();
                               onSelectBook(matchedBook, 'reviews');
                             }}
-                            className="inline-block text-[11px] font-mono uppercase tracking-wider text-zinc-600 hover:text-zinc-950 underline underline-offset-4 mb-1"
+                            className="inline-flex items-center py-1 text-[11px] font-mono uppercase tracking-wider text-zinc-700 hover:text-zinc-950 underline underline-offset-4 mb-1"
                           >
                             {review.bookTitle}
                           </a>
@@ -461,7 +463,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                               onSave={(next) => onUpdateReview?.(review.id, { bookTitle: next })}
                               isEditMode={isEditing && Boolean(onUpdateReview)}
                               as="span"
-                              className="inline-block text-[11px] font-mono uppercase tracking-wider text-zinc-500"
+                              className="inline-block text-[11px] font-mono uppercase tracking-wider text-zinc-600"
                               ariaLabel="Reviewed book title"
                             />
                           </span>
@@ -475,7 +477,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                           <button
                             type="button"
                             onClick={() => onEditReview(review)}
-                            className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer"
+                            className="p-1.5 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer"
                             title="Edit Review"
                             aria-label={`Edit review by ${review.authorName}`}
                           >
@@ -486,7 +488,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                           <button
                             type="button"
                             onClick={() => onDeleteReview(review.id)}
-                            className="p-1.5 text-zinc-400 hover:text-rose-600 transition-colors cursor-pointer"
+                            className="p-1.5 text-zinc-600 hover:text-rose-600 transition-colors cursor-pointer"
                             title="Delete Review"
                             aria-label={`Delete review by ${review.authorName}`}
                           >
@@ -524,7 +526,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                   </span>
                 </div>
 
-                <div className="pt-5 mt-5 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500 font-mono">
+                <div className="pt-5 mt-5 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-600 font-mono">
                   <div
                     itemProp="author"
                     itemScope
@@ -545,7 +547,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                       </span>
                     </span>
                     {review.verifiedReader && (
-                      <span className="inline-flex items-center gap-0.5 text-emerald-600" title="Verified Reader Submission">
+                      <span className="inline-flex items-center gap-0.5 text-emerald-700" title="Verified Reader Submission">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <EditableText
                           value={pageCopy.reviewsVerifiedLabel || 'Verified Reader'}
@@ -563,7 +565,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                     onSave={(next) => onUpdateReview?.(review.id, { date: next })}
                     isEditMode={isEditing && Boolean(onUpdateReview)}
                     as="span"
-                    className="text-zinc-400"
+                    className="text-zinc-600"
                     ariaLabel="Review date"
                   />
                 </div>
@@ -578,7 +580,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + REVIEWS_PAGE_SIZE)}
-                    className="px-6 py-2.5 bg-zinc-900 text-white text-xs uppercase tracking-widest font-mono hover:bg-zinc-800 transition-colors cursor-pointer"
+                    className="px-6 py-3 bg-zinc-900 text-white text-xs uppercase tracking-widest font-mono hover:bg-zinc-800 transition-colors cursor-pointer"
                   >
                     Load More Reviews ({searchedReviews.length - visibleCount} remaining)
                   </button>
@@ -587,7 +589,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => setVisibleCount(REVIEWS_PAGE_SIZE)}
-                    className="px-5 py-2.5 bg-white border border-zinc-300 text-zinc-700 text-xs uppercase tracking-widest font-mono hover:border-zinc-900 hover:text-zinc-900 transition-colors cursor-pointer"
+                    className="px-5 py-3 bg-white border border-zinc-300 text-zinc-700 text-xs uppercase tracking-widest font-mono hover:border-zinc-900 hover:text-zinc-900 transition-colors cursor-pointer"
                   >
                     Show Fewer
                   </button>

@@ -127,7 +127,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
               onSave={(next) => onUpdateHero({ kicker: next })}
               isEditMode={isEditMode}
               as="span"
-              className="text-[11px] uppercase tracking-[0.22em] font-medium text-stone-500"
+              className="text-[11px] uppercase tracking-[0.22em] font-medium text-stone-600"
               ariaLabel="Hero kicker"
             />
           </div>
@@ -208,7 +208,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                         }
                         aria-label={`Remove stat ${stat.label}`}
                         title="Remove metric"
-                        className="absolute -top-1 right-0 p-0.5 text-stone-400 hover:text-red-600 cursor-pointer"
+                        className="absolute -top-1 right-0 p-0.5 text-stone-600 hover:text-red-600 cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -240,7 +240,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                       }
                       isEditMode={isEditMode}
                       as="div"
-                      className="text-[11px] uppercase tracking-wider text-stone-500"
+                      className="text-[11px] uppercase tracking-wider text-stone-600"
                       ariaLabel="Stat label"
                     />
                   </div>
@@ -305,7 +305,13 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 alt={heroAlt}
                 itemProp="thumbnailUrl"
                 loading="eager"
+                decoding="sync"
                 fetchPriority="high"
+                targetWidth={640}
+                responsiveWidths={[480, 640, 800]}
+                sizes="(max-width: 1023px) 92vw, 384px"
+                width={640}
+                height={800}
                 isEditMode={isEditMode}
                 onSave={(nextUrl) => onUpdateHero({ heroImage: nextUrl })}
                 onSaveMetadata={handleHeroImageMetadataSave}
@@ -320,7 +326,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                   isEditMode={isEditMode}
                   as="p"
                   placeholder="Add portrait caption"
-                  className="text-[11px] text-stone-400 tracking-wide"
+                  className="text-[11px] text-stone-600 tracking-wide"
                   ariaLabel="Hero portrait caption"
                 />
               </figcaption>

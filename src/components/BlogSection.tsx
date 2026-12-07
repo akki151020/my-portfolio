@@ -17,6 +17,7 @@ import {
 import { ConfirmModal } from './ConfirmModal';
 import { EditableText } from './EditableText';
 import { getBookRatingSummary, DEFAULT_BOOK_COVER_URL } from '../utils/authorData';
+import { optimizeImageDeliveryUrl, buildResponsiveImageSrcSet } from '../utils/imageUpload';
 import {
   getBookPath,
   getBlogPostPath,
@@ -177,7 +178,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
               onSave={(next) => onUpdatePageCopy?.('blogsKicker', next)}
               isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
               as="span"
-              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 inline-block"
+              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 inline-block"
               ariaLabel="Blogs kicker"
             />
             <EditableText
@@ -203,12 +204,12 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-6 text-xs uppercase tracking-wider font-medium text-stone-400">
+        <div className="flex flex-wrap items-center gap-6 text-xs uppercase tracking-wider font-medium text-stone-600">
           {categories.map((cat) =>
             cat === 'all' && isEditMode && onUpdatePageCopy ? (
               <div
                 key={cat}
-                className={`py-1 transition-colors border-b inline-flex items-center gap-1.5 ${
+                className={`py-2 px-1 transition-colors border-b inline-flex items-center gap-1.5 ${
                   selectedCategory === cat
                     ? 'border-stone-900 text-stone-900 font-semibold'
                     : 'border-transparent'
@@ -225,7 +226,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
                   aria-label="Filter all blog entries"
-                  className="text-[10px] text-stone-400 hover:text-stone-900 cursor-pointer"
+                  className="text-[10px] text-stone-600 hover:text-stone-900 cursor-pointer"
                 >
                   ({posts.length})
                 </button>
@@ -235,10 +236,10 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`py-1 transition-colors cursor-pointer border-b ${
+                className={`py-2 px-1 transition-colors cursor-pointer border-b ${
                   selectedCategory === cat
                     ? 'border-stone-900 text-stone-900 font-semibold'
-                    : 'border-transparent hover:text-stone-700'
+                    : 'border-transparent hover:text-stone-900'
                 }`}
               >
                 {cat === 'all' ? pageCopy.blogsAllTabLabel || 'All Entries' : cat}
@@ -260,7 +261,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
               >
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                   <div className="space-y-2 max-w-3xl">
-                    <div className="text-[11px] uppercase tracking-wider text-stone-400 font-medium flex flex-wrap items-center gap-1.5">
+                    <div className="text-[11px] uppercase tracking-wider text-stone-600 font-medium flex flex-wrap items-center gap-1.5">
                       <EditableText
                         value={post.date}
                         onSave={(next) => onSavePost?.({ ...post, date: next })}
@@ -366,7 +367,8 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                             e.preventDefault();
                             openPost(post);
                           }}
-                          className="text-stone-900 hover:text-stone-500 font-medium underline underline-offset-4 inline-flex items-center gap-1 cursor-pointer"
+                          aria-label={`${pageCopy.blogsReadMoreLabel || (connectedBooks.length === 1 ? 'Read entry & book details' : `Read entry & ${connectedBooks.length} connected books`)} — ${post.title.trim()}`}
+                          className="py-1.5 text-stone-900 hover:text-stone-600 font-medium underline underline-offset-4 inline-flex items-center gap-1 cursor-pointer"
                         >
                           <span>
                             {pageCopy.blogsReadMoreLabel ||
@@ -374,10 +376,10 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                                 ? 'Read entry & book details'
                                 : `Read entry & ${connectedBooks.length} connected books`)}
                           </span>
-                          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                         </a>
                       )}
-                      <span className="text-stone-400 text-[11px]">
+                      <span className="text-stone-600 text-[11px]">
                         {post.comments?.length || 0}{' '}
                         {(post.comments?.length || 0) === 1 ? 'comment' : 'comments'}
                       </span>
@@ -438,12 +440,17 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                               e.preventDefault();
                               onSelectBook(book, 'reviews');
                             }}
+                            aria-label={`${book.title.trim()} cover & reviews`}
                             className="w-10 h-14 bg-stone-100 border border-stone-200 shrink-0 overflow-hidden block"
                           >
                             <img
-                              src={book.coverImage || DEFAULT_BOOK_COVER_URL}
+                              src={optimizeImageDeliveryUrl(book.coverImage || DEFAULT_BOOK_COVER_URL, 160)}
                               alt={`${book.title.trim()} cover`}
-                              loading={postIndex === 0 ? 'eager' : 'lazy'}
+                              width={160}
+                              height={240}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
                               className="w-full h-full object-cover"
                             />
                           </a>
@@ -455,11 +462,11 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                                 e.preventDefault();
                                 onSelectBook(book, 'synopsis');
                               }}
-                              className="font-editorial text-sm text-stone-900 hover:underline block truncate"
+                              className="py-0.5 font-editorial text-sm text-stone-900 hover:underline block truncate"
                             >
                               {book.title.trim()}
                             </a>
-                            <div className="flex items-center gap-1.5 text-[11px] text-stone-500">
+                            <div className="flex items-center gap-1.5 text-[11px] text-stone-600">
                               {summary.count > 0 && (
                                 <a
                                   href={bookHref}
@@ -468,11 +475,12 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                                     e.preventDefault();
                                     onSelectBook(book, 'reviews');
                                   }}
-                                  className="inline-flex items-center gap-1 text-stone-700 hover:text-stone-950 font-medium"
+                                  aria-label={`${book.title.trim()} reviews (${summary.average.toFixed(1)} stars, ${summary.count})`}
+                                  className="py-1 inline-flex items-center gap-1 text-stone-700 hover:text-stone-950 font-medium"
                                 >
-                                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" aria-hidden="true" />
                                   <span>{summary.average.toFixed(1)}</span>
-                                  <span className="text-stone-400">({summary.count})</span>
+                                  <span className="text-stone-600">({summary.count})</span>
                                 </a>
                               )}
                               {primaryBuy && primaryUrl && (
@@ -482,7 +490,8 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                                     href={primaryUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-stone-600 hover:text-stone-950 underline underline-offset-2 truncate"
+                                    aria-label={`${primaryBuy.retailer.trim()} — ${book.title.trim()}`}
+                                    className="py-1 px-1 inline-flex items-center text-stone-600 hover:text-stone-950 underline underline-offset-2 truncate"
                                   >
                                     {primaryBuy.retailer.trim()}
                                   </a>
@@ -505,7 +514,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
           <div className="pt-10 border-t border-stone-200/80 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
-                <span className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 block">
+                <span className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 block">
                   Featured Trilogy & Reader Verification
                 </span>
                 <h2 className="font-editorial text-2xl sm:text-3xl text-stone-900 font-normal mt-1">
@@ -549,12 +558,19 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                             e.preventDefault();
                             onSelectBook(book, 'synopsis');
                           }}
+                          aria-label={`${book.title.trim()} cover details`}
                           className="w-16 h-24 bg-stone-100 border border-stone-200 shrink-0 overflow-hidden block"
                         >
                           <img
-                            src={book.coverImage || DEFAULT_BOOK_COVER_URL}
+                            src={optimizeImageDeliveryUrl(book.coverImage || DEFAULT_BOOK_COVER_URL, 240)}
+                            srcSet={buildResponsiveImageSrcSet(book.coverImage || DEFAULT_BOOK_COVER_URL, [160, 240, 320])}
+                            sizes="64px"
                             alt={`${book.title.trim()} book cover`}
+                            width={240}
+                            height={360}
                             loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
                             className="w-full h-full object-cover"
                           />
                         </a>
@@ -566,18 +582,18 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                               e.preventDefault();
                               onSelectBook(book, 'synopsis');
                             }}
-                            className="font-editorial text-lg text-stone-900 leading-snug hover:underline block"
+                            className="py-0.5 font-editorial text-lg text-stone-900 leading-snug hover:underline block"
                           >
                             {book.title.trim()}
                           </a>
-                          <p className="text-[11px] font-mono text-stone-500">
+                          <p className="text-[11px] font-mono text-stone-600">
                             {book.genre} · {book.releaseDate}
                           </p>
                           {summary.count > 0 && (
                             <div className="flex items-center gap-1 text-xs text-stone-800 font-medium pt-0.5">
-                              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
                               <span>{summary.average.toFixed(1)}</span>
-                              <span className="text-stone-400 font-normal">
+                              <span className="text-stone-600 font-normal">
                                 ({summary.count} reviews)
                               </span>
                             </div>
@@ -594,7 +610,8 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                                 href={pubUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-stone-900 underline underline-offset-2"
+                                aria-label={`${book.publisherInfo.name.trim()} — ${book.title.trim()}`}
+                                className="py-1 inline-flex items-center text-stone-900 underline underline-offset-2"
                               >
                                 {book.publisherInfo.name.trim()}
                               </a>
@@ -613,7 +630,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                               key={rev.id}
                               className="p-2.5 bg-stone-50 border border-stone-200/70 text-xs space-y-1"
                             >
-                              <div className="flex items-center justify-between text-[10px] font-mono text-stone-500">
+                              <div className="flex items-center justify-between text-[10px] font-mono text-stone-600">
                                 <span className="font-semibold text-stone-800">
                                   {rev.authorName}
                                 </span>
@@ -643,10 +660,11 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                               href={cleanUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-stone-100 hover:bg-stone-900 hover:text-white text-stone-800 text-[11px] font-mono transition-colors"
+                              aria-label={`${link.retailer.trim()} — ${book.title.trim()}`}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-stone-100 hover:bg-stone-900 hover:text-white text-stone-800 text-[11px] font-mono transition-colors"
                             >
                               <span>{link.retailer.trim()}</span>
-                              <ExternalLink className="w-2.5 h-2.5" />
+                              <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                             </a>
                           );
                         })}
@@ -658,10 +676,11 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                           e.preventDefault();
                           onSelectBook(book, 'reviews');
                         }}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-stone-900 underline underline-offset-4 hover:text-stone-600"
+                        aria-label={`Full Book Details & All ${summary.count} Reviews — ${book.title.trim()}`}
+                        className="py-1.5 inline-flex items-center gap-1 text-xs font-medium text-stone-900 underline underline-offset-4 hover:text-stone-600"
                       >
                         <span>Full Book Details &amp; All {summary.count} Reviews</span>
-                        <ArrowRight className="w-3 h-3" />
+                        <ArrowRight className="w-3 h-3" aria-hidden="true" />
                       </a>
                     </div>
                   </div>
@@ -705,13 +724,13 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                         e.preventDefault();
                         closePost();
                       }}
-                      className="text-xs font-mono uppercase tracking-wider text-stone-700 hover:text-stone-950 underline underline-offset-4"
+                      className="py-1.5 inline-flex items-center text-xs font-mono uppercase tracking-wider text-stone-700 hover:text-stone-950 underline underline-offset-4"
                     >
                       ← Back to All Blogs
                     </a>
                   </div>
                 )}
-                <div className="text-[11px] uppercase tracking-wider text-stone-400 font-medium flex flex-wrap items-center gap-1.5">
+                <div className="text-[11px] uppercase tracking-wider text-stone-600 font-medium flex flex-wrap items-center gap-1.5">
                   <EditableText
                     value={activeReadingPost.date}
                     onSave={(next) => onSavePost?.({ ...activeReadingPost, date: next })}
@@ -745,7 +764,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                   className="font-editorial text-2xl sm:text-3xl text-stone-900 leading-tight"
                   ariaLabel="Blog article title"
                 />
-                <div className="text-xs text-stone-500 flex flex-wrap items-center gap-2">
+                <div className="text-xs text-stone-600 flex flex-wrap items-center gap-2">
                   <span className="flex items-center gap-1">
                     <span>By</span>
                     <EditableText
@@ -759,7 +778,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                     />
                   </span>
                   <span className="text-stone-300" aria-hidden="true">·</span>
-                  <span className="font-mono text-[11px] text-stone-400">
+                  <span className="font-mono text-[11px] text-stone-600">
                     {getBlogPostPath(activeReadingPost)}
                   </span>
                 </div>
@@ -770,7 +789,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                   type="button"
                   onClick={closePost}
                   aria-label="Close blog article"
-                  className="p-1 text-stone-400 hover:text-stone-700 cursor-pointer shrink-0"
+                  className="p-2 text-stone-600 hover:text-stone-900 cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -835,15 +854,15 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
             {activeConnectedBooks.length > 0 && (
               <div className="pt-6 border-t border-stone-200 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs uppercase tracking-wider text-stone-500 font-semibold flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5" />
+                  <h3 className="text-xs uppercase tracking-wider text-stone-600 font-semibold flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Featured Books, Reader Reviews &amp; Official Links ({activeConnectedBooks.length})</span>
                   </h3>
                   {onOpenReviewModal && (
                     <button
                       type="button"
                       onClick={() => onOpenReviewModal(activeConnectedBooks[0]?.id)}
-                      className="text-[11px] font-mono text-stone-800 underline underline-offset-2 hover:text-stone-500 cursor-pointer"
+                      className="py-1.5 text-[11px] font-mono text-stone-800 underline underline-offset-2 hover:text-stone-600 cursor-pointer"
                     >
                       + Add Review
                     </button>
@@ -873,11 +892,17 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                               e.preventDefault();
                               onSelectBook(book, 'synopsis');
                             }}
+                            aria-label={`${book.title.trim()} cover & synopsis`}
                             className="w-14 h-20 bg-white border border-stone-200 shrink-0 overflow-hidden block"
                           >
                             <img
-                              src={book.coverImage || DEFAULT_BOOK_COVER_URL}
+                              src={optimizeImageDeliveryUrl(book.coverImage || DEFAULT_BOOK_COVER_URL, 160)}
                               alt={`${book.title.trim()} cover`}
+                              width={160}
+                              height={240}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
                               className="w-full h-full object-cover"
                             />
                           </a>
@@ -890,19 +915,19 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                                   e.preventDefault();
                                   onSelectBook(book, 'synopsis');
                                 }}
-                                className="font-editorial text-lg text-stone-900 hover:underline"
+                                className="py-0.5 inline-block font-editorial text-lg text-stone-900 hover:underline"
                               >
                                 {book.title.trim()}
                               </a>
                               {summary.count > 0 && (
                                 <span className="inline-flex items-center gap-1 text-xs font-mono text-stone-800 bg-white px-2 py-0.5 border border-stone-200">
-                                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" aria-hidden="true" />
                                   <span>{summary.average.toFixed(1)}</span>
-                                  <span className="text-stone-400">({summary.count})</span>
+                                  <span className="text-stone-600">({summary.count})</span>
                                 </span>
                               )}
                             </div>
-                            <p className="text-[11px] font-mono text-stone-500">
+                            <p className="text-[11px] font-mono text-stone-600">
                               {book.genre}
                               {book.publisherInfo?.name ? ` · ${book.publisherInfo.name.trim()}` : ''}
                               {isbn ? ` · ISBN ${isbn}` : ''}
@@ -915,7 +940,8 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                                   e.preventDefault();
                                   onSelectBook(book, 'reviews');
                                 }}
-                                className="text-[11px] font-medium text-stone-900 underline underline-offset-2 hover:text-stone-600"
+                                aria-label={`Read Full Book & ${summary.count} Reviews — ${book.title.trim()}`}
+                                className="py-1.5 inline-flex items-center text-[11px] font-medium text-stone-900 underline underline-offset-2 hover:text-stone-600"
                               >
                                 Read Full Book &amp; {summary.count} Reviews
                               </a>
@@ -927,10 +953,11 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                                     href={cleanUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-stone-200 hover:border-stone-900 text-[11px] font-mono text-stone-700"
+                                    aria-label={`${link.retailer.trim()} — ${book.title.trim()}`}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white border border-stone-200 hover:border-stone-900 text-[11px] font-mono text-stone-700"
                                   >
                                     <span>{link.retailer.trim()}</span>
-                                    <ExternalLink className="w-2.5 h-2.5" />
+                                    <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                                   </a>
                                 );
                               })}
@@ -945,7 +972,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                                 key={rev.id}
                                 className="p-2.5 bg-white border border-stone-200/80 text-xs space-y-1"
                               >
-                                <div className="flex items-center justify-between text-[10px] font-mono text-stone-500">
+                                <div className="flex items-center justify-between text-[10px] font-mono text-stone-600">
                                   <span className="font-semibold text-stone-800">{rev.authorName}</span>
                                   <span>{rev.rating}/5 ★</span>
                                 </div>
@@ -969,8 +996,8 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
             {/* Official Backlinks & Authority Citations */}
             {activeBacklinks.length > 0 && (
               <div className="pt-4 border-t border-stone-100 space-y-2.5">
-                <h3 className="text-xs uppercase tracking-wider text-stone-500 font-semibold flex items-center gap-1.5">
-                  <Link2 className="w-3.5 h-3.5" />
+                <h3 className="text-xs uppercase tracking-wider text-stone-600 font-semibold flex items-center gap-1.5">
+                  <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Official Backlinks &amp; Authority References</span>
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -989,10 +1016,10 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                           }
                         }
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-stone-50 border border-stone-200 hover:border-stone-900 text-[11px] font-mono text-stone-700"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-stone-50 border border-stone-200 hover:border-stone-900 text-[11px] font-mono text-stone-700"
                     >
                       <span>{bl.label}</span>
-                      {bl.kind !== 'internal' && <ExternalLink className="w-2.5 h-2.5 text-stone-400" />}
+                      {bl.kind !== 'internal' && <ExternalLink className="w-2.5 h-2.5 text-stone-600" aria-hidden="true" />}
                     </a>
                   ))}
                 </div>
@@ -1000,7 +1027,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
             )}
 
             <div className="pt-6 border-t border-stone-100 space-y-4">
-              <h3 className="text-xs uppercase tracking-wider text-stone-400 font-medium">
+              <h3 className="text-xs uppercase tracking-wider text-stone-600 font-medium">
                 Comments ({activeReadingPost.comments?.length || 0})
               </h3>
 
@@ -1011,7 +1038,8 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                     value={commentAuthor}
                     onChange={(e) => setCommentAuthor(e.target.value)}
                     placeholder="Your Name"
-                    className="w-full px-3 py-1.5 text-xs bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 focus:outline-hidden focus:border-stone-900"
+                    aria-label="Your Name"
+                    className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-600 focus:outline-hidden focus:border-stone-900"
                   />
                 </div>
                 <textarea
@@ -1019,7 +1047,8 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                   value={commentContent}
                   onChange={(e) => setCommentContent(e.target.value)}
                   placeholder="Leave a friendly note or question..."
-                  className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 focus:outline-hidden focus:border-stone-900"
+                  aria-label="Comment content"
+                  className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-600 focus:outline-hidden focus:border-stone-900"
                 />
                 <div className="flex items-center justify-between">
                   {commentSuccess && (
@@ -1030,7 +1059,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                   )}
                   <button
                     type="submit"
-                    className="ml-auto px-4 py-1.5 bg-stone-900 text-white text-xs font-medium hover:bg-stone-800 transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="ml-auto px-4 py-2 bg-stone-900 text-white text-xs font-medium hover:bg-stone-800 transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <Send className="w-3 h-3" />
                     <span>Post Comment</span>
@@ -1041,7 +1070,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
               <div className="space-y-3 pt-3">
                 {(activeReadingPost.comments || []).map((cmt) => (
                   <div key={cmt.id} className="p-3 bg-stone-50 text-xs space-y-1 relative">
-                    <div className="flex items-center justify-between text-stone-400 text-[10px]">
+                    <div className="flex items-center justify-between text-stone-600 text-[10px]">
                       <span className="font-medium text-stone-800">{cmt.author}</span>
                       <div className="flex items-center gap-2">
                         <span>{cmt.date}</span>
@@ -1060,7 +1089,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                               }
                             }}
                             aria-label={`Delete comment by ${cmt.author}`}
-                            className="p-0.5 text-stone-400 hover:text-red-600 cursor-pointer"
+                            className="p-0.5 text-stone-600 hover:text-red-600 cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -1074,7 +1103,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
             </div>
             {isStandaloneArticleView && otherArticles.length > 0 && (
               <div className="pt-6 border-t border-stone-200 space-y-3">
-                <h3 className="text-xs uppercase tracking-wider text-stone-500 font-semibold">
+                <h3 className="text-xs uppercase tracking-wider text-stone-600 font-semibold">
                   More Journal Articles
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

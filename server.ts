@@ -181,11 +181,23 @@ export async function createApp() {
     }
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    const isProdEnv = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+    const fwdProto = req.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+    if (isProdEnv || fwdProto === 'https') {
+      res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+    }
+    if (isProdEnv) {
+      res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self' https://aistudio.google.com https://*.google.com; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https:;"
+      );
+    }
     next();
   });
   app.use(express.json({ limit: '8mb' }));
-  app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d' }));
-  app.use('/src/assets', express.static(resolveProjectPath('src', 'assets'), { maxAge: '7d' }));
+  app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '30d' }));
+  app.use('/src/assets', express.static(resolveProjectPath('src', 'assets'), { maxAge: '30d' }));
 
   app.get('/favicon.ico', (_req, res) => {
     const publicIco = resolveProjectPath('public', 'favicon.ico');
@@ -499,6 +511,7 @@ export function removeStyle(id) {
       const hasSearchQueryParam =
         typeof req.query?.q === 'string' && req.query.q.trim().length > 0;
 
+      const hasRuntimeOverrides = activeSiteData.updatedAt !== INITIAL_SITE_DATA.updatedAt;
       const renderedHtml = injectRouteSeoIntoHtml(
         template,
         activeSiteData,
@@ -508,7 +521,7 @@ export function removeStyle(id) {
         {
           isNotFound: !isKnownRoute,
           noIndex: hasSearchQueryParam,
-          embedSiteData: true,
+          embedSiteData: !isProd || hasRuntimeOverrides,
           focusedPostId: focusedPost?.id,
         }
       );

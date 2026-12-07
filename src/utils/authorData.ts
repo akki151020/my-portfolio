@@ -244,7 +244,17 @@ export function loadSiteData(canEditHere = false): SiteData {
     return INITIAL_SITE_DATA;
   }
 
-  const embeddedServer = (window as { __SITE_DATA__?: unknown }).__SITE_DATA__;
+  let embeddedServer = (window as { __SITE_DATA__?: unknown }).__SITE_DATA__;
+  if (!embeddedServer && typeof document !== 'undefined') {
+    const jsonEl = document.getElementById('studio-site-data');
+    if (jsonEl?.textContent) {
+      try {
+        embeddedServer = JSON.parse(jsonEl.textContent);
+      } catch {
+        embeddedServer = undefined;
+      }
+    }
+  }
   const validEmbedded = validateSiteData(embeddedServer) ? embeddedServer : null;
 
   let validLocal: SiteData | null = null;

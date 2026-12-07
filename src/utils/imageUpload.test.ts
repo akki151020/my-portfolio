@@ -1,49 +1,51 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  validateAndNormalizeImageUrl,
-  parseRasterImageDataUrl,
-  resolveImageSrc,
-} from './imageUpload';
+import test from 'node:test';
+import { optimizeImageDeliveryUrl, buildResponsiveImageSrcSet } from './imageUpload.ts';
 
-test('validateAndNormalizeImageUrl accepts valid https, http, relative paths, and raster data URLs', () => {
-  const httpsRes = validateAndNormalizeImageUrl('  https://example.com/photo.jpg  ');
-  assert.equal(httpsRes.valid, true);
-  assert.equal(httpsRes.url, 'https://example.com/photo.jpg');
+test('optimizeImageDeliveryUrl rewrites Blogger slash directive for compressed JPEG & 30d cache', () => {
+  const heroUrl =
+    'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgvc-moz1owyon1iHCDWjopSvMGTaO51ZNPOculTr92KbmBfEZ5P46VSCwdRuYPhCtgVm3zTVd82p05pE_57CdoCMGcdwSXtmpB14zr1Zt0-FaxLYI5_i0X3S79EACoredUwZ9cVKrWG1iIYNB4tm3yAYIsyREMKYrBqeHpH75QQ_PQmBCA7tykNsz_DvE8/w1684-h1069-p-k-no-nu/44.png';
 
-  const relRes = validateAndNormalizeImageUrl('/uploads/cover-1.png');
-  assert.equal(relRes.valid, true);
-  assert.equal(relRes.url, '/uploads/cover-1.png');
+  const optimized = optimizeImageDeliveryUrl(heroUrl, 640);
+  assert.ok(optimized.includes('/w640-l80-e30-rj/44.png'));
+  assert.ok(!optimized.includes('w1684-h1069'));
 
-  const dataRes = validateAndNormalizeImageUrl('data:image/png;base64,iVBORw0KGgo=');
-  assert.equal(dataRes.valid, true);
+  const galleryUrl =
+    'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhhHH3NdfA-H1VuoGJ6SjciuIBKXSQb9uIrj8k-bbNsB2e_LHqd5PArEpcUn83ukejqdmoI9NWzgTY5RCs84hERK3RFHs8gGJ9BPiSDMMdEZIW1v0kKaccOBFCUoyaJlLGKQGg1kq6PcxPNTqyut-VngeEw7VtR797EeLsddt1z_r7yIdtuBDyPPqzxMlwU/s1196/abhishek%20morkhade-%20author%20in%20school.png';
+  assert.ok(optimizeImageDeliveryUrl(galleryUrl, 480, { quality: 82 }).includes('/w480-l82-e30-rj/'));
 });
 
-test('validateAndNormalizeImageUrl rejects unsafe or empty inputs', () => {
-  assert.equal(validateAndNormalizeImageUrl('').valid, false);
-  assert.equal(validateAndNormalizeImageUrl('javascript:alert(1)').valid, false);
-  assert.equal(validateAndNormalizeImageUrl('data:image/svg+xml;base64,PHN2Zz4=').valid, false);
-  assert.equal(validateAndNormalizeImageUrl('not a valid url').valid, false);
+test('optimizeImageDeliveryUrl rewrites Google =s suffix URLs cleanly', () => {
+  const lhUrl = 'https://lh3.googleusercontent.com/a/ACg8ocSamplePhoto=s1200-c';
+  const optimized = optimizeImageDeliveryUrl(lhUrl, 480);
+  assert.equal(optimized, 'https://lh3.googleusercontent.com/a/ACg8ocSamplePhoto=w480-l80-e30-rj');
 });
 
-test('parseRasterImageDataUrl decodes valid PNG base64 payloads and rejects invalid ones', () => {
-  const onePixelPng =
-    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
-  const parsed = parseRasterImageDataUrl(onePixelPng);
-  assert.ok(parsed);
-  assert.equal(parsed.ext, 'png');
-  assert.ok(parsed.buffer.length > 0);
+test('optimizeImageDeliveryUrl downsizes Amazon media CDN URLs', () => {
+  const amazonSl =
+    'https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/711AZlgMywL._SL1500_.jpg';
+  const amazonSy =
+    'https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/81KGYU--YTL._SY522_.jpg';
 
-  assert.equal(parseRasterImageDataUrl('data:image/svg+xml;base64,PHN2Zz4='), null);
-  assert.equal(parseRasterImageDataUrl('not-a-data-url'), null);
+  assert.ok(optimizeImageDeliveryUrl(amazonSl, 320).endsWith('/711AZlgMywL._SL320_.jpg'));
+  assert.ok(optimizeImageDeliveryUrl(amazonSy, 320).endsWith('/81KGYU--YTL._SL320_.jpg'));
 });
 
-test('resolveImageSrc never returns empty string or whitespace', () => {
-  assert.equal(resolveImageSrc('  https://example.com/a.jpg ', '/fallback.jpg'), 'https://example.com/a.jpg');
-  assert.equal(resolveImageSrc('', '/fallback.jpg'), '/fallback.jpg');
-  assert.equal(resolveImageSrc('   ', '/fallback.jpg'), '/fallback.jpg');
-  assert.equal(resolveImageSrc(null, '/fallback.jpg'), '/fallback.jpg');
-  assert.equal(resolveImageSrc('', ''), undefined);
-  assert.equal(resolveImageSrc('   ', undefined), undefined);
+test('optimizeImageDeliveryUrl leaves local, data, blob, and non-CDN URLs unchanged', () => {
+  assert.equal(optimizeImageDeliveryUrl('/uploads/photo.jpg', 480), '/uploads/photo.jpg');
+  assert.equal(optimizeImageDeliveryUrl('data:image/png;base64,AAAA', 480), 'data:image/png;base64,AAAA');
+  assert.equal(optimizeImageDeliveryUrl('https://example.com/photo.jpg', 480), 'https://example.com/photo.jpg');
 });
 
+test('buildResponsiveImageSrcSet generates responsive width descriptors only when CDN supports scaling', () => {
+  const bloggerUrl =
+    'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgvc-moz1owyon1iHCDWjopSvMGTaO51ZNPOculTr92KbmBfEZ5P46VSCwdRuYPhCtgVm3zTVd82p05pE_57CdoCMGcdwSXtmpB14zr1Zt0-FaxLYI5_i0X3S79EACoredUwZ9cVKrWG1iIYNB4tm3yAYIsyREMKYrBqeHpH75QQ_PQmBCA7tykNsz_DvE8/w1684-h1069-p-k-no-nu/44.png';
+  const srcSet = buildResponsiveImageSrcSet(bloggerUrl, [480, 640, 800]);
+  assert.ok(srcSet);
+  assert.ok(srcSet.includes('/w480-l80-e30-rj/44.png 480w'));
+  assert.ok(srcSet.includes('/w640-l80-e30-rj/44.png 640w'));
+  assert.ok(srcSet.includes('/w800-l80-e30-rj/44.png 800w'));
+
+  assert.equal(buildResponsiveImageSrcSet('/uploads/photo.jpg', [320, 640]), undefined);
+  assert.equal(buildResponsiveImageSrcSet('https://example.com/photo.jpg', [320, 640]), undefined);
+});

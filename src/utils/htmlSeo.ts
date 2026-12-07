@@ -6,6 +6,7 @@ import {
   buildAuthorProfileLinks,
 } from './seoData.ts';
 import { DEFAULT_AUTHOR_PORTRAIT_URL } from './authorData.ts';
+import { optimizeImageDeliveryUrl, buildResponsiveImageSrcSet } from './imageUpload.ts';
 
 function escapeAttr(str: string): string {
   return str
@@ -148,7 +149,19 @@ export function injectRouteSeoIntoHtml(
     Boolean(focusedBookId) ||
     Boolean(focusedPostId);
   if (shouldPreloadLcp) {
-    const lcpPreloadTag = `    <link rel="preload" id="lcp-image-preload" as="image" href="${escapeAttr(lcpImageUrl)}" fetchpriority="high" />`;
+    const isBookRoute = Boolean(focusedBookId);
+    const lcpWidths = isBookRoute ? [320, 450, 600] : [480, 640, 800];
+    const lcpDefaultWidth = isBookRoute ? 450 : 640;
+    const lcpSizes = isBookRoute
+      ? '(max-width: 767px) 260px, 260px'
+      : activePage === 'about'
+        ? '(max-width: 767px) 92vw, 39vw'
+        : '(max-width: 1023px) 92vw, 384px';
+    const optimizedLcpHref = optimizeImageDeliveryUrl(lcpImageUrl, lcpDefaultWidth);
+    const optimizedLcpSrcSet = buildResponsiveImageSrcSet(lcpImageUrl, lcpWidths);
+    const lcpPreloadTag = optimizedLcpSrcSet
+      ? `    <link rel="preload" id="lcp-image-preload" as="image" href="${escapeAttr(optimizedLcpHref)}" imagesrcset="${escapeAttr(optimizedLcpSrcSet)}" imagesizes="${escapeAttr(lcpSizes)}" fetchpriority="high" />`
+      : `    <link rel="preload" id="lcp-image-preload" as="image" href="${escapeAttr(optimizedLcpHref)}" fetchpriority="high" />`;
     if (/<link\s+[^>]*id="lcp-image-preload"[^>]*\/?>/i.test(out)) {
       out = out.replace(/<link\s+[^>]*id="lcp-image-preload"[^>]*\/?>/i, lcpPreloadTag.trim());
     } else {
@@ -230,9 +243,9 @@ export function injectRouteSeoIntoHtml(
   }
 
   // Strip any previously injected studio-site-data script before re-injecting cleanly
-  out = out.replace(/<script\s+id="studio-site-data">[\s\S]*?<\/script>\s*/gi, '');
+  out = out.replace(/<script\s+[^>]*id="studio-site-data"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
   const siteDataScript = embedSiteData
-    ? `\n    <script id="studio-site-data">window.__SITE_DATA__=${JSON.stringify(siteData).replace(/</g, '\\u003c')};</script>`
+    ? `\n    <script id="studio-site-data" type="application/json">${JSON.stringify(siteData).replace(/</g, '\\u003c')}</script>`
     : '';
   out = out.replace(
     /<script\s+type="application\/ld\+json"\s+id="schema-ld-json">[\s\S]*?<\/script>/i,

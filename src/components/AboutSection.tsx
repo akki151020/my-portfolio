@@ -235,7 +235,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               onSave={(next) => onUpdatePageCopy?.('aboutKicker', next)}
               isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
               as="span"
-              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 inline-block"
+              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 inline-block"
               ariaLabel="About section kicker"
             />
             <EditableText
@@ -281,7 +281,13 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     subtitle: author.subtitle,
                   })}
                   loading="eager"
+                  decoding="sync"
                   fetchPriority="high"
+                  targetWidth={640}
+                  responsiveWidths={[480, 640, 800]}
+                  sizes="(max-width: 767px) 92vw, 39vw"
+                  width={640}
+                  height={800}
                   isEditMode={isEditMode}
                   onSave={(nextUrl) => onUpdateAuthor({ photoUrl: nextUrl })}
                   label="Author Headshot"
@@ -295,7 +301,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                   isEditMode={isEditMode}
                   as="p"
                   placeholder="Add portrait caption"
-                  className="text-[11px] text-stone-400 leading-normal"
+                  className="text-[11px] text-stone-600 leading-normal"
                   ariaLabel="Author photo caption"
                 />
               )}
@@ -308,7 +314,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     onSave={(next) => onUpdatePageCopy?.('aboutFactsHeading', next)}
                     isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
                     as="div"
-                    className="text-[10px] uppercase tracking-[0.18em] text-stone-400 font-medium"
+                    className="text-[10px] uppercase tracking-[0.18em] text-stone-600 font-medium"
                     ariaLabel="Fast facts heading"
                   />
                   {isEditMode && (
@@ -337,7 +343,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                       onSave={(next) => onUpdatePageCopy?.('aboutFactNameLabel', next)}
                       isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
                       as="span"
-                      className="text-stone-400"
+                      className="text-stone-600"
                       ariaLabel="Fast fact name label"
                     />
                     <EditableText
@@ -363,7 +369,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                         }
                         isEditMode={isEditMode}
                         as="span"
-                        className="text-stone-400"
+                        className="text-stone-600"
                         ariaLabel="Fact label"
                       />
                       <div className="flex items-center gap-1.5 justify-end">
@@ -404,7 +410,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                       onSave={(next) => onUpdatePageCopy?.('aboutFactLangLabel', next)}
                       isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
                       as="span"
-                      className="text-stone-400"
+                      className="text-stone-600"
                       ariaLabel="Fast fact languages label"
                     />
                     <span itemProp="knowsLanguage" className="text-stone-800 text-right">
@@ -492,7 +498,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     onSave={(next) => onUpdatePageCopy?.('aboutAuthorityHeading', next)}
                     isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
                     as="span"
-                    className="uppercase tracking-wider text-[11px] text-stone-400 font-medium inline-block"
+                    className="uppercase tracking-wider text-[11px] text-stone-600 font-medium inline-block"
                     ariaLabel="Literary authority heading"
                   />
                   {onNavigate && (
@@ -504,9 +510,9 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                           e.preventDefault();
                           onNavigate('books');
                         }}
-                        className="text-[11px] font-medium text-stone-800 underline underline-offset-4 hover:text-stone-500 inline-flex items-center gap-1"
+                        className="py-1.5 text-[11px] font-medium text-stone-800 underline underline-offset-4 hover:text-stone-600 inline-flex items-center gap-1"
                       >
-                        <BookOpen className="w-3 h-3" />
+                        <BookOpen className="w-3 h-3" aria-hidden="true" />
                         <EditableText
                           value={pageCopy.aboutViewBibLabel || 'View Full Bibliography'}
                           onSave={(next) => onUpdatePageCopy?.('aboutViewBibLabel', next)}
@@ -523,7 +529,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                           e.preventDefault();
                           onNavigate('blogs');
                         }}
-                        className="text-[11px] font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950"
+                        className="py-1.5 inline-flex items-center text-[11px] font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950"
                       >
                         Blogs &amp; Guides
                       </a>
@@ -535,7 +541,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                           e.preventDefault();
                           onNavigate('gallery');
                         }}
-                        className="text-[11px] font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950"
+                        className="py-1.5 inline-flex items-center text-[11px] font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950"
                       >
                         Photo Gallery
                       </a>
@@ -588,12 +594,12 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                                 onNavigate('books');
                               }
                             }}
-                            className="font-editorial text-sm text-stone-900 hover:underline underline-offset-4 block truncate"
+                            className="py-1 font-editorial text-sm text-stone-900 hover:underline underline-offset-4 block truncate"
                           >
                             <span>{cleanTitle}</span>
                           </a>
                         )}
-                        <div className="text-[11px] text-stone-500 flex flex-wrap items-center gap-1">
+                        <div className="text-[11px] text-stone-600 flex flex-wrap items-center gap-1">
                           <span itemProp="genre">
                             <EditableText
                               value={book.genre}
@@ -623,7 +629,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                           )}
                         </div>
                         {(book.isbn || book.publisherInfo?.isbn13 || (isEditMode && onSaveBook)) && (
-                          <div className="text-[10px] font-mono text-stone-400 flex items-center gap-1">
+                          <div className="text-[10px] font-mono text-stone-600 flex items-center gap-1">
                             <span>ISBN:</span>
                             <span itemProp="isbn">
                               <EditableText
@@ -652,7 +658,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                       onSave={(next) => onUpdatePageCopy?.('aboutGenresLabel', next)}
                       isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
                       as="span"
-                      className="text-stone-400"
+                      className="text-stone-600"
                       ariaLabel="Genres label"
                     />
                     <span itemProp="knowsAbout" className="text-stone-800 font-medium">
@@ -672,7 +678,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                         onSave={(next) => onUpdatePageCopy?.('aboutPublishersLabel', next)}
                         isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
                         as="span"
-                        className="text-stone-400"
+                        className="text-stone-600"
                         ariaLabel="Publishers label"
                       />
                       <span className="text-stone-800">
@@ -697,7 +703,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                         onSave={(next) => onUpdatePageCopy?.('aboutMilestonesLabel', next)}
                         isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
                         as="span"
-                        className="text-stone-400"
+                        className="text-stone-600"
                         ariaLabel="Milestones label"
                       />
                       <span itemProp="award" className="text-stone-800">
@@ -722,7 +728,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                   onSave={(next) => onUpdatePageCopy?.('aboutProfilesLabel', next)}
                   isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
                   as="span"
-                  className="text-[11px] uppercase tracking-wider text-stone-400"
+                  className="text-[11px] uppercase tracking-wider text-stone-600"
                   ariaLabel="Profiles and links label"
                 />
                 {buildAuthorProfileLinks(author).map((link, idx) => (
@@ -737,7 +743,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                       target="_blank"
                       rel="me noopener noreferrer"
                       itemProp="sameAs"
-                      className="text-stone-700 hover:text-stone-950 transition-colors underline underline-offset-4"
+                      className="py-1.5 inline-flex items-center text-stone-700 hover:text-stone-950 transition-colors underline underline-offset-4"
                     >
                       {link.label}
                     </a>
@@ -768,7 +774,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                 onSave={(next) => onUpdatePageCopy?.('aboutEduKicker', next)}
                 isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
                 as="span"
-                className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 inline-block"
+                className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 inline-block"
                 ariaLabel="Education and parents kicker"
               />
               <EditableText
@@ -864,7 +870,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                             isEditMode={isEditMode}
                             as="span"
                             placeholder="Year"
-                            className="text-xs font-mono text-stone-500"
+                            className="text-xs font-mono text-stone-600"
                             ariaLabel="Graduation year"
                           />
                         )}
@@ -903,7 +909,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                                 isEditMode={isEditMode}
                                 as="span"
                                 placeholder="City, Country"
-                                className="text-stone-500"
+                                className="text-stone-600"
                                 ariaLabel="Institution location"
                               />
                             </span>
@@ -938,7 +944,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     itemScope
                     itemType="https://schema.org/Person"
                   >
-                    <dt className="text-stone-400 shrink-0">
+                    <dt className="text-stone-600 shrink-0">
                       <EditableText
                         value={pageCopy.aboutLabelFather || 'Father'}
                         onSave={(next) => onUpdatePageCopy?.('aboutLabelFather', next)}
@@ -970,7 +976,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     itemScope
                     itemType="https://schema.org/Person"
                   >
-                    <dt className="text-stone-400 shrink-0">
+                    <dt className="text-stone-600 shrink-0">
                       <EditableText
                         value={pageCopy.aboutLabelMother || 'Mother'}
                         onSave={(next) => onUpdatePageCopy?.('aboutLabelMother', next)}
@@ -1002,7 +1008,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     itemScope
                     itemType="https://schema.org/Place"
                   >
-                    <dt className="text-stone-400 shrink-0">
+                    <dt className="text-stone-600 shrink-0">
                       <EditableText
                         value={pageCopy.aboutLabelBirthplace || 'Birthplace / Hometown'}
                         onSave={(next) => onUpdatePageCopy?.('aboutLabelBirthplace', next)}
@@ -1029,7 +1035,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
 
                 {(author.nationality || isEditMode) && (
                   <div className="py-2.5 flex justify-between gap-4">
-                    <dt className="text-stone-400 shrink-0">
+                    <dt className="text-stone-600 shrink-0">
                       <EditableText
                         value={pageCopy.aboutLabelNationality || 'Nationality'}
                         onSave={(next) => onUpdatePageCopy?.('aboutLabelNationality', next)}
@@ -1053,7 +1059,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
 
                 {(parentsInfo.familyLocation || isEditMode) && (
                   <div className="py-2.5 flex justify-between gap-4">
-                    <dt className="text-stone-400 shrink-0">
+                    <dt className="text-stone-600 shrink-0">
                       <EditableText
                         value={pageCopy.aboutLabelFamilyRoots || 'Family Roots'}
                         onSave={(next) => onUpdatePageCopy?.('aboutLabelFamilyRoots', next)}
@@ -1096,7 +1102,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                 !parentsInfo.motherName &&
                 !author.birthPlace &&
                 !author.nationality && (
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-stone-600">
                     Family details have not been added yet. Enable Edit Mode to populate parent
                     names and birthplace for search engines.
                   </p>
@@ -1116,7 +1122,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                   onSave={(next) => onUpdatePageCopy?.('aboutInspKicker', next)}
                   isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
                   as="span"
-                  className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 inline-block"
+                  className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 inline-block"
                   ariaLabel="Inspirations kicker"
                 />
                 <EditableText
@@ -1183,7 +1189,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     onSave={(next) => onSaveInspiration?.({ ...insp, role: next })}
                     isEditMode={isEditMode && Boolean(onSaveInspiration)}
                     as="p"
-                    className="text-[11px] uppercase tracking-wider text-stone-400"
+                    className="text-[11px] uppercase tracking-wider text-stone-600"
                     ariaLabel="Inspiration role"
                   />
                   <EditableText
@@ -1211,7 +1217,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
           >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div id="about-faq-heading">
-                <span className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 inline-flex items-center gap-1.5">
+                <span className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 inline-flex items-center gap-1.5">
                   <HelpCircle className="w-3.5 h-3.5" />
                   <EditableText
                     value={pageCopy.aboutFaqKicker || 'Quick Reference'}

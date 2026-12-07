@@ -42,7 +42,7 @@ export const NewsletterBanner: React.FC<NewsletterBannerProps> = ({
           onSave={(next) => onUpdatePageCopy?.('newsletterKicker', next)}
           isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
           as="span"
-          className="text-[10px] uppercase tracking-[0.25em] font-medium text-stone-400 inline-block"
+          className="text-[10px] uppercase tracking-[0.25em] font-medium text-stone-600 inline-block"
           ariaLabel="Newsletter kicker"
         />
 
@@ -91,11 +91,11 @@ export const NewsletterBanner: React.FC<NewsletterBannerProps> = ({
                   if (error) setError('');
                 }}
                 placeholder="Your email address"
-                className="flex-1 px-3 py-2 text-xs bg-white border border-stone-200 rounded text-stone-900 placeholder:text-stone-400 focus:outline-hidden focus:border-stone-900 transition-colors"
+                className="flex-1 px-3 py-2.5 text-xs bg-white border border-stone-200 rounded text-stone-900 placeholder:text-stone-600 focus:outline-hidden focus:border-stone-900 transition-colors"
                 aria-label="Email address"
               />
               {isEditMode && onUpdatePageCopy ? (
-                <div className="px-4 py-2 bg-stone-900 text-white text-xs font-medium rounded flex items-center gap-1.5 shrink-0">
+                <div className="px-4 py-2.5 bg-stone-900 text-white text-xs font-medium rounded flex items-center gap-1.5 shrink-0">
                   <EditableText
                     value={pageCopy.newsletterButtonLabel || 'Join'}
                     onSave={(next) => onUpdatePageCopy('newsletterButtonLabel', next)}
@@ -114,7 +114,7 @@ export const NewsletterBanner: React.FC<NewsletterBannerProps> = ({
               ) : (
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium rounded transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                  className="px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium rounded transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <span>{pageCopy.newsletterButtonLabel || 'Join'}</span>
                   <ArrowRight className="w-3 h-3" />
@@ -127,7 +127,7 @@ export const NewsletterBanner: React.FC<NewsletterBannerProps> = ({
               onSave={(next) => onUpdatePageCopy?.('newsletterDisclaimer', next)}
               isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
               as="p"
-              className="text-[10px] text-stone-400 pt-1 inline-block"
+              className="text-[10px] text-stone-600 pt-1 inline-block"
               ariaLabel="Newsletter disclaimer"
             />
           </form>

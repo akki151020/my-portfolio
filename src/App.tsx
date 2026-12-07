@@ -43,8 +43,6 @@ import { EditableText } from './components/EditableText';
 import { Header } from './components/Header';
 import { HeroShowcase } from './components/HeroShowcase';
 import { BookCatalog } from './components/BookCatalog';
-import { ReviewsSection } from './components/ReviewsSection';
-import { BlogSection } from './components/BlogSection';
 import { NewsletterBanner } from './components/NewsletterBanner';
 import { Footer } from './components/Footer';
 import { SEOHead } from './components/SEOHead';
@@ -56,10 +54,20 @@ import {
   parseBookSlugFromPath,
   parseBlogPostSlugFromPath,
 } from './utils/seoData';
-import { resolveImageSrc } from './utils/imageUpload';
+import {
+  resolveImageSrc,
+  optimizeImageDeliveryUrl,
+  buildResponsiveImageSrcSet,
+} from './utils/imageUpload';
 import { buildGalleryImageAlt } from './utils/imageAlt';
 import { ArrowRight } from 'lucide-react';
 
+const ReviewsSection = lazy(() =>
+  import('./components/ReviewsSection').then((m) => ({ default: m.ReviewsSection }))
+);
+const BlogSection = lazy(() =>
+  import('./components/BlogSection').then((m) => ({ default: m.BlogSection }))
+);
 const BookDetailModal = lazy(() =>
   import('./components/BookDetailModal').then((m) => ({ default: m.BookDetailModal }))
 );
@@ -599,7 +607,7 @@ export default function App() {
                     onSave={(next) => handleUpdatePageCopy('exploreKicker', next)}
                     isEditMode={effectiveEditMode}
                     as="span"
-                    className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 inline-block"
+                    className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 inline-block"
                     ariaLabel="Explore pages kicker"
                   />
                   <EditableText
@@ -618,7 +626,7 @@ export default function App() {
                     e.preventDefault();
                     handleNavigate('gallery');
                   }}
-                  className="self-start sm:self-auto text-xs font-medium text-stone-800 underline underline-offset-4 hover:text-stone-500 inline-flex items-center gap-1 cursor-pointer"
+                  className="self-start sm:self-auto py-2 text-xs font-medium text-stone-800 underline underline-offset-4 hover:text-stone-600 inline-flex items-center gap-1 cursor-pointer"
                 >
                   <EditableText
                     value={pageCopy.exploreGalleryTopLink || 'Explore Photo Gallery'}
@@ -644,7 +652,7 @@ export default function App() {
                     className="group text-left p-6 bg-white border border-stone-200/80 hover:border-stone-900 transition-colors flex flex-col justify-between space-y-4 cursor-pointer"
                   >
                     <div className="space-y-2">
-                      <span className="text-[11px] uppercase tracking-wider text-stone-400 font-medium block">
+                      <span className="text-[11px] uppercase tracking-wider text-stone-600 font-medium block">
                         {card.count}
                       </span>
                       <EditableText
@@ -693,7 +701,7 @@ export default function App() {
                       onSave={(next) => handleUpdatePageCopy('galleryKicker', next)}
                       isEditMode={effectiveEditMode}
                       as="span"
-                      className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 inline-block"
+                      className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 inline-block"
                       ariaLabel="Homepage gallery kicker"
                     />
                     <EditableText
@@ -712,7 +720,7 @@ export default function App() {
                       e.preventDefault();
                       handleNavigate('gallery');
                     }}
-                    className="self-start sm:self-auto text-xs font-medium text-stone-800 underline underline-offset-4 hover:text-stone-500 inline-flex items-center gap-1 cursor-pointer"
+                    className="self-start sm:self-auto py-2 text-xs font-medium text-stone-800 underline underline-offset-4 hover:text-stone-600 inline-flex items-center gap-1 cursor-pointer"
                   >
                     <span>View All {siteData.gallery.length} Photos</span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -720,12 +728,14 @@ export default function App() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {siteData.gallery.slice(0, 6).map((item, idx) => {
-                    const imgSrc =
+                  {siteData.gallery.slice(0, 6).map((item) => {
+                    const rawImgSrc =
                       resolveImageSrc(
                         item.imageUrl,
                         '/src/assets/images/gallery_bookstore_signing_1795781238514.jpg'
                       ) || '/src/assets/images/gallery_bookstore_signing_1795781238514.jpg';
+                    const imgSrc = optimizeImageDeliveryUrl(rawImgSrc, 480);
+                    const imgSrcSet = buildResponsiveImageSrcSet(rawImgSrc, [360, 480, 640]);
                     const imgAlt = buildGalleryImageAlt({
                       title: item.title,
                       caption: item.caption,
@@ -749,13 +759,19 @@ export default function App() {
                         <div className="aspect-[4/3] w-full overflow-hidden bg-stone-100">
                           <img
                             src={imgSrc}
+                            srcSet={imgSrcSet}
+                            sizes={imgSrcSet ? '(max-width: 639px) 92vw, (max-width: 1023px) 45vw, 352px' : undefined}
+                            width={480}
+                            height={360}
                             alt={imgAlt}
-                            loading={idx < 3 ? 'eager' : 'lazy'}
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
                             className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-300"
                           />
                         </div>
                         <div className="p-4 space-y-1">
-                          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-stone-400 uppercase tracking-wider">
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-stone-600 uppercase tracking-wider">
                             <span>{item.category}</span>
                             <span>{item.date}</span>
                           </div>
@@ -804,41 +820,43 @@ export default function App() {
               onUpdatePageCopy={handleUpdatePageCopy}
             />
 
-            <ReviewsSection
-              reviews={siteData.reviews || []}
-              books={siteData.books}
-              authorName={siteData.author.name}
-              onSelectBook={handleSelectBook}
-              onOpenReviewModal={handleOpenReviewModal}
-              onDeleteReview={effectiveEditMode ? handleDeleteReview : undefined}
-              onUpdateReview={effectiveEditMode ? handleUpdateReview : undefined}
-              onEditReview={effectiveEditMode ? handleEditReview : undefined}
-              onAddStudioReview={effectiveEditMode ? handleAddStudioReview : undefined}
-              isEditing={effectiveEditMode}
-              pageCopy={pageCopy}
-              onUpdatePageCopy={handleUpdatePageCopy}
-            />
+            <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
+              <ReviewsSection
+                reviews={siteData.reviews || []}
+                books={siteData.books}
+                authorName={siteData.author.name}
+                onSelectBook={handleSelectBook}
+                onOpenReviewModal={handleOpenReviewModal}
+                onDeleteReview={effectiveEditMode ? handleDeleteReview : undefined}
+                onUpdateReview={effectiveEditMode ? handleUpdateReview : undefined}
+                onEditReview={effectiveEditMode ? handleEditReview : undefined}
+                onAddStudioReview={effectiveEditMode ? handleAddStudioReview : undefined}
+                isEditing={effectiveEditMode}
+                pageCopy={pageCopy}
+                onUpdatePageCopy={handleUpdatePageCopy}
+              />
 
-            <BlogSection
-              posts={siteData.blogPosts || []}
-              books={siteData.books}
-              reviews={siteData.reviews || []}
-              author={siteData.author}
-              selectedPost={liveSelectedBlogPost}
-              onSelectPost={handleSelectBlogPost}
-              onClosePost={handleCloseBlogPostModal}
-              onSelectBook={handleSelectBook}
-              onOpenReviewModal={handleOpenReviewModal}
-              isEditMode={effectiveEditMode}
-              onAddPost={handleAddBlogPost}
-              onEditPost={handleEditBlogPost}
-              onSavePost={handleSaveBlogPost}
-              onDeletePost={handleDeleteBlogPost}
-              onAddComment={handleAddComment}
-              onDeleteComment={handleDeleteComment}
-              pageCopy={pageCopy}
-              onUpdatePageCopy={handleUpdatePageCopy}
-            />
+              <BlogSection
+                posts={siteData.blogPosts || []}
+                books={siteData.books}
+                reviews={siteData.reviews || []}
+                author={siteData.author}
+                selectedPost={liveSelectedBlogPost}
+                onSelectPost={handleSelectBlogPost}
+                onClosePost={handleCloseBlogPostModal}
+                onSelectBook={handleSelectBook}
+                onOpenReviewModal={handleOpenReviewModal}
+                isEditMode={effectiveEditMode}
+                onAddPost={handleAddBlogPost}
+                onEditPost={handleEditBlogPost}
+                onSavePost={handleSaveBlogPost}
+                onDeletePost={handleDeleteBlogPost}
+                onAddComment={handleAddComment}
+                onDeleteComment={handleDeleteComment}
+                pageCopy={pageCopy}
+                onUpdatePageCopy={handleUpdatePageCopy}
+              />
+            </Suspense>
           </>
         )}
 
@@ -899,20 +917,22 @@ export default function App() {
                 onUpdatePageCopy={handleUpdatePageCopy}
                 isStandalonePage
               />
-              <ReviewsSection
-                reviews={siteData.reviews || []}
-                books={siteData.books}
-                authorName={siteData.author.name}
-                onSelectBook={handleSelectBook}
-                onOpenReviewModal={handleOpenReviewModal}
-                onDeleteReview={effectiveEditMode ? handleDeleteReview : undefined}
-                onUpdateReview={effectiveEditMode ? handleUpdateReview : undefined}
-                onEditReview={effectiveEditMode ? handleEditReview : undefined}
-                onAddStudioReview={effectiveEditMode ? handleAddStudioReview : undefined}
-                isEditing={effectiveEditMode}
-                pageCopy={pageCopy}
-                onUpdatePageCopy={handleUpdatePageCopy}
-              />
+              <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
+                <ReviewsSection
+                  reviews={siteData.reviews || []}
+                  books={siteData.books}
+                  authorName={siteData.author.name}
+                  onSelectBook={handleSelectBook}
+                  onOpenReviewModal={handleOpenReviewModal}
+                  onDeleteReview={effectiveEditMode ? handleDeleteReview : undefined}
+                  onUpdateReview={effectiveEditMode ? handleUpdateReview : undefined}
+                  onEditReview={effectiveEditMode ? handleEditReview : undefined}
+                  onAddStudioReview={effectiveEditMode ? handleAddStudioReview : undefined}
+                  isEditing={effectiveEditMode}
+                  pageCopy={pageCopy}
+                  onUpdatePageCopy={handleUpdatePageCopy}
+                />
+              </Suspense>
               <NewsletterBanner
                 author={siteData.author}
                 isEditMode={effectiveEditMode}
@@ -945,27 +965,29 @@ export default function App() {
         )}
 
         {activePage === 'blogs' && (
-          <BlogSection
-            posts={siteData.blogPosts || []}
-            books={siteData.books}
-            reviews={siteData.reviews || []}
-            author={siteData.author}
-            selectedPost={liveSelectedBlogPost}
-            onSelectPost={handleSelectBlogPost}
-            onClosePost={handleCloseBlogPostModal}
-            onSelectBook={handleSelectBook}
-            onOpenReviewModal={handleOpenReviewModal}
-            isEditMode={effectiveEditMode}
-            onAddPost={handleAddBlogPost}
-            onEditPost={handleEditBlogPost}
-            onSavePost={handleSaveBlogPost}
-            onDeletePost={handleDeleteBlogPost}
-            onAddComment={handleAddComment}
-            onDeleteComment={handleDeleteComment}
-            pageCopy={pageCopy}
-            onUpdatePageCopy={handleUpdatePageCopy}
-            isStandalonePage
-          />
+          <Suspense fallback={<div className="min-h-[55vh]" aria-hidden="true" />}>
+            <BlogSection
+              posts={siteData.blogPosts || []}
+              books={siteData.books}
+              reviews={siteData.reviews || []}
+              author={siteData.author}
+              selectedPost={liveSelectedBlogPost}
+              onSelectPost={handleSelectBlogPost}
+              onClosePost={handleCloseBlogPostModal}
+              onSelectBook={handleSelectBook}
+              onOpenReviewModal={handleOpenReviewModal}
+              isEditMode={effectiveEditMode}
+              onAddPost={handleAddBlogPost}
+              onEditPost={handleEditBlogPost}
+              onSavePost={handleSaveBlogPost}
+              onDeletePost={handleDeleteBlogPost}
+              onAddComment={handleAddComment}
+              onDeleteComment={handleDeleteComment}
+              pageCopy={pageCopy}
+              onUpdatePageCopy={handleUpdatePageCopy}
+              isStandalonePage
+            />
+          </Suspense>
         )}
 
         {activePage === 'gallery' && (

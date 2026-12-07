@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Book, ReaderReview, BlogPost } from '../types';
 import { syncBookEditionFields, getBookRatingSummary, DEFAULT_BOOK_COVER_URL } from '../utils/authorData';
-import { getBlogPostPath, resolveBookConnectedPosts, normalizeProfileUrl } from '../utils/seoData';
+import { getBookPath, getBlogPostPath, resolveBookConnectedPosts, normalizeProfileUrl } from '../utils/seoData';
 import {
   X,
   ShoppingBag,
@@ -38,8 +38,10 @@ interface BookDetailModalProps {
   blogPosts?: BlogPost[];
   allBooks?: Book[];
   onSelectBlogPost?: (post: BlogPost) => void;
+  onSelectOtherBook?: (book: Book) => void;
   pageCopy?: Record<string, string>;
   onUpdatePageCopy?: (key: string, value: string) => void;
+  variant?: 'modal' | 'page';
 }
 
 export const BookDetailModal: React.FC<BookDetailModalProps> = ({
@@ -59,9 +61,12 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   blogPosts = [],
   allBooks = [],
   onSelectBlogPost,
+  onSelectOtherBook,
   pageCopy = {},
   onUpdatePageCopy,
+  variant = 'modal',
 }) => {
+  const isPageMode = variant === 'page';
   const [showContentWarnings, setShowContentWarnings] = useState(false);
   const [activeTab, setActiveTab] = useState<'synopsis' | 'excerpt' | 'reviews'>(initialTab);
   const [reviewSearch, setReviewSearch] = useState('');
@@ -75,6 +80,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   }, [book?.id, initialTab]);
 
   useEffect(() => {
+    if (isPageMode) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -82,7 +88,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, isPageMode]);
 
   if (!book) return null;
 
@@ -91,6 +97,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   const ratingSummary = getBookRatingSummary(book, reviews);
   const reviewCount = ratingSummary.count;
   const avgRating = ratingSummary.average;
+  const otherBooks = (allBooks || []).filter((b) => b.id !== book.id);
 
   const publisher = book.publisherInfo || {
     name: 'Berkley',
@@ -103,54 +110,65 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
   const canInlineEdit = Boolean(isEditMode && onSaveBook);
 
-  return (
+  const contentCard = (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-book-title"
+      className={
+        isPageMode
+          ? 'relative bg-white w-full border border-zinc-200 shadow-xs overflow-hidden'
+          : 'relative bg-white w-full max-w-4xl shadow-2xl overflow-hidden my-6 border border-zinc-200'
+      }
+      onClick={isPageMode ? undefined : (e) => e.stopPropagation()}
     >
-      <div
-        className="relative bg-white w-full max-w-4xl shadow-2xl overflow-hidden my-6 border border-zinc-200"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Top bar with quick actions */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 bg-zinc-50">
-          <div className="flex items-center gap-2">
-            {canInlineEdit ? (
-              <select
-                value={book.format}
-                onChange={(e) =>
-                  onSaveBook?.({ ...book, format: e.target.value as Book['format'] })
-                }
-                aria-label="Book format"
-                className="text-xs font-mono uppercase tracking-widest text-zinc-700 bg-white border border-zinc-300 px-2 py-1"
-              >
-                <option value="novel">Novel Details</option>
-                <option value="novella">Novella Details</option>
-                <option value="audio">Audio Details</option>
-              </select>
-            ) : (
-              <span className="text-xs font-mono uppercase tracking-widest text-zinc-500">
-                {book.format === 'novella'
-                  ? 'Novella Details'
-                  : book.format === 'audio'
-                  ? 'Audio Details'
-                  : 'Novel Details'}
-              </span>
-            )}
-            {isEditMode && onEditBook && (
-              <button
-                type="button"
-                onClick={() => onEditBook(book)}
-                className="flex items-center gap-1 ml-2 px-2.5 py-1 bg-zinc-200 hover:bg-zinc-300 text-zinc-900 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer"
-              >
-                <Edit className="w-3 h-3" />
-                <span>Edit Book</span>
-              </button>
-            )}
-          </div>
+      {/* Top bar with quick actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-zinc-200 bg-zinc-50">
+        <div className="flex flex-wrap items-center gap-3">
+          {isPageMode && (
+            <a
+              href="/books"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onClose();
+              }}
+              className="text-xs font-mono uppercase tracking-wider text-zinc-700 hover:text-zinc-950 underline underline-offset-4 mr-1"
+            >
+              ← All Books
+            </a>
+          )}
+          {canInlineEdit ? (
+            <select
+              value={book.format}
+              onChange={(e) =>
+                onSaveBook?.({ ...book, format: e.target.value as Book['format'] })
+              }
+              aria-label="Book format"
+              className="text-xs font-mono uppercase tracking-widest text-zinc-700 bg-white border border-zinc-300 px-2 py-1"
+            >
+              <option value="novel">Novel Details</option>
+              <option value="novella">Novella Details</option>
+              <option value="audio">Audio Details</option>
+            </select>
+          ) : (
+            <span className="text-xs font-mono uppercase tracking-widest text-zinc-500">
+              {book.format === 'novella'
+                ? 'Novella Details'
+                : book.format === 'audio'
+                ? 'Audio Details'
+                : 'Novel Details'}
+            </span>
+          )}
+          {isEditMode && onEditBook && (
+            <button
+              type="button"
+              onClick={() => onEditBook(book)}
+              className="flex items-center gap-1 ml-2 px-2.5 py-1 bg-zinc-200 hover:bg-zinc-300 text-zinc-900 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              <Edit className="w-3 h-3" />
+              <span>Edit Book</span>
+            </button>
+          )}
+        </div>
+        {!isPageMode && (
           <button
             type="button"
             onClick={onClose}
@@ -159,10 +177,11 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           >
             <X className="w-5 h-5" />
           </button>
-        </div>
+        )}
+      </div>
 
-        {/* Modal Body */}
-        <div className="p-6 sm:p-8 max-h-[82vh] overflow-y-auto">
+      {/* Body */}
+      <div className={isPageMode ? 'p-6 sm:p-10' : 'p-6 sm:p-8 max-h-[82vh] overflow-y-auto'}>
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
             {/* Left Column: Book Cover & Buy Actions & Publisher Data */}
             <div className="md:col-span-5 flex flex-col items-center">
@@ -412,7 +431,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   value={book.title}
                   onSave={(next) => onSaveBook?.({ ...book, title: next })}
                   isEditMode={canInlineEdit}
-                  as="h2"
+                  as={isPageMode ? 'h1' : 'h2'}
                   className="text-2xl sm:text-3xl font-serif text-zinc-900 font-normal leading-tight"
                   ariaLabel="Modal book title"
                 />
@@ -440,48 +459,55 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 </div>
               </div>
 
-              {/* View Switcher: Synopsis vs Excerpt vs Reviews */}
-              <div className="flex border-b border-zinc-200 text-xs font-mono uppercase tracking-wider">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('synopsis')}
-                  className={`pb-2.5 transition-colors mr-6 border-b-2 cursor-pointer ${
-                    activeTab === 'synopsis'
-                      ? 'border-zinc-900 text-zinc-900 font-semibold'
-                      : 'border-transparent text-zinc-500 hover:text-zinc-800'
-                  }`}
-                >
-                  Synopsis
-                </button>
-                {(book.excerpt || canInlineEdit) && (
+              {/* View Switcher (modal only — dedicated page shows Synopsis & Reviews directly) */}
+              {!isPageMode && (
+                <div className="flex border-b border-zinc-200 text-xs font-mono uppercase tracking-wider">
                   <button
                     type="button"
-                    onClick={() => setActiveTab('excerpt')}
+                    onClick={() => setActiveTab('synopsis')}
                     className={`pb-2.5 transition-colors mr-6 border-b-2 cursor-pointer ${
-                      activeTab === 'excerpt'
+                      activeTab === 'synopsis'
                         ? 'border-zinc-900 text-zinc-900 font-semibold'
                         : 'border-transparent text-zinc-500 hover:text-zinc-800'
                     }`}
                   >
-                    Read Excerpt
+                    Synopsis
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('reviews')}
-                  className={`pb-2.5 transition-colors border-b-2 cursor-pointer ${
-                    activeTab === 'reviews'
-                      ? 'border-zinc-900 text-zinc-900 font-semibold'
-                      : 'border-transparent text-zinc-500 hover:text-zinc-800'
-                  }`}
-                >
-                  Reviews ({reviewCount})
-                </button>
-              </div>
+                  {(book.excerpt || canInlineEdit) && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('excerpt')}
+                      className={`pb-2.5 transition-colors mr-6 border-b-2 cursor-pointer ${
+                        activeTab === 'excerpt'
+                          ? 'border-zinc-900 text-zinc-900 font-semibold'
+                          : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                      }`}
+                    >
+                      Read Excerpt
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('reviews')}
+                    className={`pb-2.5 transition-colors border-b-2 cursor-pointer ${
+                      activeTab === 'reviews'
+                        ? 'border-zinc-900 text-zinc-900 font-semibold'
+                        : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                    }`}
+                  >
+                    Reviews ({reviewCount})
+                  </button>
+                </div>
+              )}
 
-              {/* Tab 1: Synopsis */}
-              {activeTab === 'synopsis' && (
+              {/* Tab 1 / Page Section: Synopsis */}
+              {(isPageMode || activeTab === 'synopsis') && (
                 <div className="space-y-4 text-xs sm:text-sm text-zinc-700 leading-relaxed font-sans">
+                  {isPageMode && (
+                    <h2 className="text-xs font-mono uppercase tracking-wider text-zinc-500 border-b border-zinc-200 pb-2">
+                      Book Synopsis
+                    </h2>
+                  )}
                   {book.synopsis.map((paragraph, index) => (
                     <div key={index} className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
@@ -536,8 +562,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 </div>
               )}
 
-              {/* Tab 2: Excerpt */}
-              {activeTab === 'excerpt' && (
+              {/* Tab 2 / Page Section: Excerpt */}
+              {((isPageMode && Boolean(book.excerpt?.content?.trim() || canInlineEdit)) ||
+                (!isPageMode && activeTab === 'excerpt')) && (
                 book.excerpt ? (
                   <div className="space-y-3 bg-zinc-50 p-5 border border-zinc-200 font-serif text-xs sm:text-sm text-zinc-800 leading-relaxed">
                     <EditableText
@@ -592,9 +619,14 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 )
               )}
 
-              {/* Tab 3: Reader Reviews */}
-              {activeTab === 'reviews' && (
+              {/* Tab 3 / Page Section: Reader Reviews */}
+              {(isPageMode || activeTab === 'reviews') && (
                 <div className="space-y-4">
+                  {isPageMode && (
+                    <h2 className="text-xs font-mono uppercase tracking-wider text-zinc-500 pt-2">
+                      Verified Reader Reviews ({reviewCount})
+                    </h2>
+                  )}
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-200">
                     <div className="text-xs font-mono text-zinc-600">
                       {reviewCount > 0 ? (
@@ -1097,7 +1129,59 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             </div>
           </div>
         </div>
-      </div>
+
+      {isPageMode && otherBooks.length > 0 && (
+        <div className="px-6 sm:px-10 py-6 border-t border-zinc-200 bg-zinc-50 space-y-3">
+          <h2 className="text-xs font-mono uppercase tracking-wider text-zinc-500">
+            More Books by {authorName || 'Abhishek Morkhade'}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            {otherBooks.map((ob) => (
+              <a
+                key={ob.id}
+                href={getBookPath(ob)}
+                onClick={(e) => {
+                  if (!onSelectOtherBook || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  onSelectOtherBook(ob);
+                }}
+                className="p-3 bg-white border border-zinc-200 hover:border-zinc-900 transition-colors block"
+              >
+                <p className="font-serif text-sm text-zinc-900 font-medium line-clamp-1">
+                  {ob.title.trim()}
+                </p>
+                <p className="text-[11px] font-mono text-zinc-500 mt-0.5 line-clamp-1">
+                  {ob.genre}
+                  {ob.publisherInfo?.name ? ` · ${ob.publisherInfo.name.trim()}` : ''}
+                </p>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  if (isPageMode) {
+    return (
+      <article
+        className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto"
+        aria-labelledby="modal-book-title"
+      >
+        {contentCard}
+      </article>
+    );
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-book-title"
+    >
+      {contentCard}
     </div>
   );
 };

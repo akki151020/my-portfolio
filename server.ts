@@ -169,7 +169,16 @@ export async function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', true);
-  app.use((_req, res, next) => {
+  app.use((req, res, next) => {
+    const reqHost = (req.get('x-forwarded-host') || req.get('host') || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase()
+      .replace(/:\d+$/, '');
+    if (reqHost === 'abhishekmorkhade.in') {
+      res.redirect(301, `${DEFAULT_SITE_URL}${req.originalUrl || '/'}`);
+      return;
+    }
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
@@ -487,6 +496,9 @@ export function removeStyle(id) {
         Boolean(focusedBook) ||
         Boolean(focusedPost);
 
+      const hasSearchQueryParam =
+        typeof req.query?.q === 'string' && req.query.q.trim().length > 0;
+
       const renderedHtml = injectRouteSeoIntoHtml(
         template,
         activeSiteData,
@@ -495,10 +507,17 @@ export function removeStyle(id) {
         focusedBook?.id,
         {
           isNotFound: !isKnownRoute,
+          noIndex: hasSearchQueryParam,
           embedSiteData: true,
           focusedPostId: focusedPost?.id,
         }
       );
+
+      if (!isKnownRoute) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      } else if (hasSearchQueryParam) {
+        res.setHeader('X-Robots-Tag', 'noindex, follow');
+      }
 
       sendCompressed(
         req,

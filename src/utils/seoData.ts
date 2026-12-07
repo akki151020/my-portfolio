@@ -80,7 +80,14 @@ export function parseBookSlugFromPath(pathname: string, books: Book[]): Book | u
   return books.find((b) => getBookSlug(b) === slug || b.id.toLowerCase() === slug);
 }
 
-export function getBlogPostSlug(post: Pick<BlogPost, 'id' | 'title'>): string {
+export function getBlogPostSlug(post: Pick<BlogPost, 'id' | 'title' | 'slug'>): string {
+  if (post.slug && post.slug.trim()) {
+    const cleanExplicit = post.slug
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (cleanExplicit) return cleanExplicit;
+  }
   const slug = (post.title || '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -1524,18 +1531,22 @@ export function generateRobotsTxt(baseUrl: string): string {
     'Content-Signal: search=yes, ai-input=yes, ai-train=no',
     'Allow: /',
     'Disallow: /api/',
+    'Disallow: /*?q=',
     '',
     'User-agent: Googlebot',
     'Allow: /',
+    'Disallow: /*?q=',
     '',
     'User-agent: Googlebot-Image',
     'Allow: /',
     '',
     'User-agent: Bingbot',
     'Allow: /',
+    'Disallow: /*?q=',
     '',
     'User-agent: Applebot',
     'Allow: /',
+    'Disallow: /*?q=',
     '',
     'User-agent: OAI-SearchBot',
     'Allow: /',
@@ -1853,9 +1864,15 @@ function buildSemanticRouteInnerHtml(
 
   const renderBookCrawlerItem = (b: Book, headingTag: 'h1' | 'h2' | 'h3' = 'h2') => {
     const cleanTitle = b.title.trim();
+    const isFocusedBookPage = headingTag === 'h1';
+    const isBlogConnectedSummary = headingTag === 'h3';
     const ratingSummary = getBookRatingSummary(b, allReviews);
     const bookReviews = allReviews.filter((r) => r.bookId === b.id);
-    const reviewSlice = selectRepresentativeReviews(bookReviews, headingTag === 'h1' ? 25 : 5);
+    const reviewSlice = isFocusedBookPage
+      ? selectRepresentativeReviews(bookReviews, 25)
+      : isBlogConnectedSummary
+      ? selectRepresentativeReviews(bookReviews, 3)
+      : [];
     const ratingHtml =
       ratingSummary.count > 0 && ratingSummary.average > 0
         ? `<div itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating"><meta itemprop="worstRating" content="1" /><span itemprop="ratingValue">${ratingSummary.average}</span> / <span itemprop="bestRating">5</span> (<span itemprop="ratingCount">${ratingSummary.count}</span> <span itemprop="reviewCount">${ratingSummary.count}</span> reviews)</div>`
@@ -1883,10 +1900,13 @@ function buildSemanticRouteInnerHtml(
 
     const coverAlt = `${formatBookHeadingWithAuthor(cleanTitle, author.name)} (${b.genre}) book cover`;
     const cleanBookSyn = getCleanBookDescription(b, author.name);
+    const shortLead = truncateSeoText(cleanBookSyn, 185);
     const cleanTagline = getCleanBookTagline(b);
     const cleanIsbn = (b.isbn || b.publisherInfo?.isbn13 || '').trim();
     const cleanPubName = (b.publisherInfo?.name || '').trim();
     const cleanParentCo = (b.publisherInfo?.parentCompany || '').trim();
+    const cleanImprint = (b.publisherInfo?.imprint || '').trim();
+    const cleanCity = (b.publisherInfo?.publicationCity || '').trim();
     const buyLinksHtml = (b.buyLinks || [])
       .map((l) => {
         const cleanUrl = normalizeProfileUrl(l.url) || l.url.trim();
@@ -1899,6 +1919,46 @@ function buildSemanticRouteInnerHtml(
     const pubUrl = normalizeProfileUrl(b.publisherInfo?.url);
     const bookUrl = `${cleanBase}${getBookPath(b)}`;
     const bookIsoDate = toIsoDateString(b.releaseDate);
+    const synopsisParagraphs = isFocusedBookPage
+      ? (b.synopsis || [])
+          .map((p) => (p || '').trim())
+          .filter((p) => p.length > 0 && !/^no\s+synopsis\s+provided\.?$/i.test(p))
+      : [];
+    const editionDetailsHtml = isFocusedBookPage
+      ? `<h2>Edition &amp; Publication Details</h2><ul><li>Title: ${escapeHtml(cleanTitle)}</li>${
+          b.series?.trim() ? `<li>Series: ${escapeHtml(b.series.trim())}</li>` : ''
+        }<li>Author: <a href="/about">${escapeHtml(author.name)}</a></li><li>Genre: ${escapeHtml(
+          b.genre.trim()
+        )}</li><li>Release Date: ${escapeHtml(b.releaseDate.trim())}</li>${
+          cleanIsbn ? `<li>ISBN-13: ${escapeHtml(cleanIsbn)}</li>` : ''
+        }${
+          cleanPubName
+            ? `<li>Publisher: ${escapeHtml(cleanPubName)}${
+                cleanParentCo ? ` (${escapeHtml(cleanParentCo)})` : ''
+              }</li>`
+            : ''
+        }${cleanImprint ? `<li>Imprint: ${escapeHtml(cleanImprint)}</li>` : ''}${
+          cleanCity ? `<li>Publication City: ${escapeHtml(cleanCity)}</li>` : ''
+        }</ul>`
+      : '';
+    const praiseHtml =
+      isFocusedBookPage && b.praise && b.praise.length > 0
+        ? `<h2>Praise &amp; Editorial Endorsements</h2><ul>${b.praise
+            .map(
+              (p) =>
+                `<li>&ldquo;${escapeHtml(p.quote.trim())}&rdquo; — ${escapeHtml(
+                  p.source.trim()
+                )}</li>`
+            )
+            .join('\n')}</ul>`
+        : '';
+    const excerptHtml =
+      isFocusedBookPage && b.excerpt?.content?.trim()
+        ? `<h2>${escapeHtml(b.excerpt.title?.trim() || 'Sample Chapter')}</h2><p>${escapeHtml(
+            b.excerpt.content.trim()
+          )}</p>`
+        : '';
+
     return `<article itemscope itemtype="https://schema.org/Book">
       <meta itemprop="url" content="${escapeHtml(bookUrl)}" />
       <${headingTag}><a href="${escapeHtml(getBookPath(b))}"><span itemprop="name">${escapeHtml(cleanTitle)}</span></a></${headingTag}>
@@ -1907,9 +1967,23 @@ function buildSemanticRouteInnerHtml(
       <span itemprop="publisher" itemscope itemtype="https://schema.org/Organization"><meta itemprop="name" content="${escapeHtml(cleanPubName || 'Independent Press')}" />${pubUrl ? `<meta itemprop="url" content="${escapeHtml(pubUrl)}" />` : ''}</span>
       <img itemprop="image" src="${escapeHtml(normalizeUrl(b.coverImage, cleanBase, DEFAULT_BOOK_COVER_URL))}" alt="${escapeHtml(coverAlt)}" />
       <p itemprop="description">${cleanTagline ? `${escapeHtml(cleanTagline)} — ` : ''}Genre: <span itemprop="genre">${escapeHtml(b.genre)}</span> | Release: ${escapeHtml(b.releaseDate.trim())}${cleanIsbn ? ` | ISBN: <span itemprop="isbn">${escapeHtml(cleanIsbn)}</span>` : ''}${cleanPubName ? ` | Publisher: ${pubUrl ? `<a href="${escapeHtml(pubUrl)}" rel="noopener noreferrer">${escapeHtml(cleanPubName)}</a>` : escapeHtml(cleanPubName)}${cleanParentCo ? ` (${escapeHtml(cleanParentCo)})` : ''}` : ''}</p>
-      <p>${escapeHtml(cleanBookSyn)}</p>
+      ${
+        isFocusedBookPage
+          ? `<h2>Book Synopsis</h2>${
+              synopsisParagraphs.length > 0
+                ? synopsisParagraphs.map((para) => `<p>${escapeHtml(para)}</p>`).join('\n')
+                : `<p>${escapeHtml(cleanBookSyn)}</p>`
+            }`
+          : `<p>${escapeHtml(shortLead)} <a href="${escapeHtml(
+              getBookPath(b)
+            )}">Read full synopsis &amp; ${ratingSummary.count || ''} reader reviews</a></p>`
+      }
+      ${editionDetailsHtml}
+      ${praiseHtml}
+      ${excerptHtml}
       ${buyLinksHtml ? `<p>Official Buy Links: ${buyLinksHtml}</p>` : ''}
       ${ratingHtml}
+      ${isFocusedBookPage && reviewsHtml ? `<h2>Verified Reader Reviews (${ratingSummary.count})</h2>` : ''}
       ${reviewsHtml}
     </article>`;
   };

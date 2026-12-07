@@ -84,10 +84,13 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     updateMetaTag('meta[name="description"]', 'content', meta.description);
     updateMetaTag('meta[name="keywords"]', 'content', meta.keywords);
     updateMetaTag('meta[name="author"]', 'content', meta.author);
+    const hasSearchQuery = Boolean(new URLSearchParams(window.location.search).get('q')?.trim());
     updateMetaTag(
       'meta[name="robots"]',
       'content',
-      'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+      hasSearchQuery
+        ? 'noindex, follow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
     );
     updateMetaTag('meta[property="og:site_name"]', 'content', `${siteData.author.name} Official Website`);
     updateMetaTag('meta[property="og:type"]', 'content', meta.ogType || 'website');

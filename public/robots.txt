@@ -2,18 +2,22 @@ User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /api/
+Disallow: /*?q=
 
 User-agent: Googlebot
 Allow: /
+Disallow: /*?q=
 
 User-agent: Googlebot-Image
 Allow: /
 
 User-agent: Bingbot
 Allow: /
+Disallow: /*?q=
 
 User-agent: Applebot
 Allow: /
+Disallow: /*?q=
 
 User-agent: OAI-SearchBot
 Allow: /

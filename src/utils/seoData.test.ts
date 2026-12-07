@@ -1361,3 +1361,42 @@ test('Full Search Console forensic audit: valid 10/13-digit ISBNs, trimmed data,
   }
 });
 
+test('Search Console indexing fixes: ?q= noindex/robots block, deep unique book pages, and rich /blogs/muder-muse article', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
+
+  // 1. robots.txt blocks search query template URLs like /books?q={search_term_string}
+  const robots = generateRobotsTxt(baseUrl);
+  assert.ok(robots.includes('Disallow: /*?q='));
+
+  // 2. Query-parameter search requests emit noindex, follow while keeping canonical /books
+  const baseTemplate = `<!doctype html><html><head><title>x</title><meta name="description" content="x" /><meta name="keywords" content="x" /><meta name="author" content="x" /><meta name="robots" content="index, follow" /><meta property="og:site_name" content="x" /><meta property="og:type" content="website" /><meta property="og:title" content="x" /><meta property="og:description" content="x" /><meta property="og:image" content="x" /><meta name="twitter:title" content="x" /><meta name="twitter:description" content="x" /><meta name="twitter:image" content="x" /><script type="application/ld+json" id="schema-ld-json">{}</script></head><body><div id="root"></div></body></html>`;
+  const searchQueryHtml = injectRouteSeoIntoHtml(baseTemplate, INITIAL_SITE_DATA, 'books', baseUrl, undefined, {
+    noIndex: true,
+    embedSiteData: false,
+  });
+  assert.ok(searchQueryHtml.includes('<meta name="robots" content="noindex, follow" />'));
+  assert.ok(searchQueryHtml.includes(`<link rel="canonical" href="${baseUrl}/books" />`));
+
+  // 3. Individual unindexed book pages emit deep, unique sections distinct from the /books directory
+  const catalogHtml = generateStaticFallbackHtml(INITIAL_SITE_DATA, 'books', baseUrl);
+  assert.equal(catalogHtml.includes('<h2>Edition &amp; Publication Details</h2>'), false);
+
+  for (const bookId of ['the-love-hypothesis', 'love-on-the-brain', 'bride']) {
+    const book = INITIAL_SITE_DATA.books.find((b) => b.id === bookId);
+    assert.ok(book, `Missing book ${bookId}`);
+    const bookPageHtml = generateStaticFallbackHtml(INITIAL_SITE_DATA, 'books', baseUrl, book.id);
+    assert.ok(bookPageHtml.includes('<h2>Book Synopsis</h2>'), `${book.title} missing Book Synopsis heading`);
+    assert.ok(bookPageHtml.includes('<h2>Edition &amp; Publication Details</h2>'), `${book.title} missing Edition details`);
+    assert.ok(bookPageHtml.includes('<h2>Verified Reader Reviews'), `${book.title} missing Verified Reader Reviews heading`);
+  }
+
+  // 4. /blogs/muder-muse keeps exact indexed slug while providing typo-free, rich original editorial content
+  const murderBlog = INITIAL_SITE_DATA.blogPosts.find((p) => p.id === 'post-1796203621839');
+  assert.ok(murderBlog);
+  assert.equal(getBlogPostPath(murderBlog), '/blogs/muder-muse');
+  assert.ok(murderBlog.title.includes('Murder Muse'));
+  assert.ok(murderBlog.excerpt.length >= 100);
+  assert.ok(murderBlog.content.length >= 4);
+});
+
+

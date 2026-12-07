@@ -114,7 +114,7 @@ function run(): void {
     const outPath =
       route.path === '/'
         ? distIndexPath
-        : path.join(DIST_DIR, route.path.replace(/^\/+/, ''), 'index.html');
+        : path.join(DIST_DIR, `${route.path.replace(/^\/+|\/+$/g, '')}.html`);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, rendered, 'utf-8');
     renderedCount += 1;
@@ -125,7 +125,7 @@ function run(): void {
     const rendered = injectRouteSeoIntoHtml(baseHtmlTemplate, siteData, 'books', baseUrl, book.id, {
       embedSiteData: false,
     });
-    const outPath = path.join(DIST_DIR, 'books', slug, 'index.html');
+    const outPath = path.join(DIST_DIR, 'books', `${slug}.html`);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, rendered, 'utf-8');
     renderedCount += 1;
@@ -137,7 +137,7 @@ function run(): void {
       embedSiteData: false,
       focusedPostId: post.id,
     });
-    const outPath = path.join(DIST_DIR, 'blogs', slug, 'index.html');
+    const outPath = path.join(DIST_DIR, 'blogs', `${slug}.html`);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, rendered, 'utf-8');
     renderedCount += 1;

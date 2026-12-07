@@ -17,6 +17,7 @@ function escapeAttr(str: string): string {
 
 export interface InjectSeoHtmlOptions {
   isNotFound?: boolean;
+  noIndex?: boolean;
   embedSiteData?: boolean;
   focusedPostId?: string;
 }
@@ -29,7 +30,7 @@ export function injectRouteSeoIntoHtml(
   focusedBookId?: string,
   options: InjectSeoHtmlOptions = {}
 ): string {
-  const { isNotFound = false, embedSiteData = true, focusedPostId } = options;
+  const { isNotFound = false, noIndex = false, embedSiteData = true, focusedPostId } = options;
   const meta = getSeoMetadata(siteData, activePage, baseUrl, focusedBookId, focusedPostId);
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const authorImage =
@@ -87,6 +88,11 @@ export function injectRouteSeoIntoHtml(
     out = out.replace(
       /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
       `<meta name="robots" content="noindex, nofollow" />`
+    );
+  } else if (noIndex) {
+    out = out.replace(
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="robots" content="noindex, follow" />`
     );
   }
 

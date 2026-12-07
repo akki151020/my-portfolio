@@ -249,6 +249,7 @@ export default function App() {
       if (window.location.pathname !== bookPath) {
         window.history.pushState({}, '', bookPath);
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -270,6 +271,7 @@ export default function App() {
         if (window.location.pathname !== postPath) {
           window.history.pushState({}, '', postPath);
         }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
   };
@@ -840,41 +842,32 @@ export default function App() {
           </>
         )}
 
-        {activePage === 'books' && (
+        {activePage === 'books' && liveSelectedBook ? (
           <>
-            <BookCatalog
-              categories={siteData.categories}
-              books={siteData.books}
-              authorName={siteData.author.name}
-              onSelectBook={handleSelectBook}
-              onNavigate={handleNavigate}
-              isEditMode={effectiveEditMode}
-              onAddBook={handleAddBook}
-              onEditBook={handleEditBook}
-              onDeleteBook={handleDeleteBook}
-              onSaveBook={handleSaveBook}
-              onWriteReview={handleOpenReviewModal}
-              onRenameCategory={handleRenameCategory}
-              activeFilter="all"
-              reviews={siteData.reviews || []}
-              pageCopy={pageCopy}
-              onUpdatePageCopy={handleUpdatePageCopy}
-              isStandalonePage
-            />
-            <ReviewsSection
-              reviews={siteData.reviews || []}
-              books={siteData.books}
-              authorName={siteData.author.name}
-              onSelectBook={handleSelectBook}
-              onOpenReviewModal={handleOpenReviewModal}
-              onDeleteReview={effectiveEditMode ? handleDeleteReview : undefined}
-              onUpdateReview={effectiveEditMode ? handleUpdateReview : undefined}
-              onEditReview={effectiveEditMode ? handleEditReview : undefined}
-              onAddStudioReview={effectiveEditMode ? handleAddStudioReview : undefined}
-              isEditing={effectiveEditMode}
-              pageCopy={pageCopy}
-              onUpdatePageCopy={handleUpdatePageCopy}
-            />
+            <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
+              <BookDetailModal
+                variant="page"
+                book={liveSelectedBook}
+                authorName={siteData.author.name}
+                initialTab={bookModalInitialTab}
+                onClose={handleCloseBookModal}
+                onEditBook={handleEditBook}
+                onSaveBook={canEditHere ? handleSaveBook : undefined}
+                isEditMode={effectiveEditMode}
+                reviews={siteData.reviews || []}
+                onWriteReview={(bookId) => handleOpenReviewModal(bookId)}
+                onAddStudioReview={effectiveEditMode ? handleAddStudioReview : undefined}
+                onUpdateReview={effectiveEditMode ? handleUpdateReview : undefined}
+                onEditReview={effectiveEditMode ? handleEditReview : undefined}
+                onDeleteReview={effectiveEditMode ? handleDeleteReview : undefined}
+                blogPosts={siteData.blogPosts || []}
+                allBooks={siteData.books}
+                onSelectBlogPost={handleSelectBlogPost}
+                onSelectOtherBook={(b) => handleSelectBook(b, 'synopsis')}
+                pageCopy={pageCopy}
+                onUpdatePageCopy={handleUpdatePageCopy}
+              />
+            </Suspense>
             <NewsletterBanner
               author={siteData.author}
               isEditMode={effectiveEditMode}
@@ -884,6 +877,52 @@ export default function App() {
               onUpdatePageCopy={handleUpdatePageCopy}
             />
           </>
+        ) : (
+          activePage === 'books' && (
+            <>
+              <BookCatalog
+                categories={siteData.categories}
+                books={siteData.books}
+                authorName={siteData.author.name}
+                onSelectBook={handleSelectBook}
+                onNavigate={handleNavigate}
+                isEditMode={effectiveEditMode}
+                onAddBook={handleAddBook}
+                onEditBook={handleEditBook}
+                onDeleteBook={handleDeleteBook}
+                onSaveBook={handleSaveBook}
+                onWriteReview={handleOpenReviewModal}
+                onRenameCategory={handleRenameCategory}
+                activeFilter="all"
+                reviews={siteData.reviews || []}
+                pageCopy={pageCopy}
+                onUpdatePageCopy={handleUpdatePageCopy}
+                isStandalonePage
+              />
+              <ReviewsSection
+                reviews={siteData.reviews || []}
+                books={siteData.books}
+                authorName={siteData.author.name}
+                onSelectBook={handleSelectBook}
+                onOpenReviewModal={handleOpenReviewModal}
+                onDeleteReview={effectiveEditMode ? handleDeleteReview : undefined}
+                onUpdateReview={effectiveEditMode ? handleUpdateReview : undefined}
+                onEditReview={effectiveEditMode ? handleEditReview : undefined}
+                onAddStudioReview={effectiveEditMode ? handleAddStudioReview : undefined}
+                isEditing={effectiveEditMode}
+                pageCopy={pageCopy}
+                onUpdatePageCopy={handleUpdatePageCopy}
+              />
+              <NewsletterBanner
+                author={siteData.author}
+                isEditMode={effectiveEditMode}
+                onEditAuthor={() => setIsCustomizerOpen(true)}
+                onUpdateAuthor={handleUpdateAuthor}
+                pageCopy={pageCopy}
+                onUpdatePageCopy={handleUpdatePageCopy}
+              />
+            </>
+          )
         )}
 
         {activePage === 'about' && (
@@ -975,7 +1014,7 @@ export default function App() {
         }}
       />
 
-      {liveSelectedBook && (
+      {liveSelectedBook && activePage !== 'books' && (
         <Suspense fallback={null}>
           <BookDetailModal
             book={liveSelectedBook}

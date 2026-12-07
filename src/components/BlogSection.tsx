@@ -158,11 +158,17 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
       ? resolveBlogConnectedBooks(posts[0], books, 3)
       : books.slice(0, 3);
 
+  const isStandaloneArticleView = isStandalonePage && Boolean(activeReadingPost);
+  const otherArticles = activeReadingPost
+    ? posts.filter((p) => p.id !== activeReadingPost.id)
+    : [];
+
   return (
     <section
       id="news"
       className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto"
     >
+      {!isStandaloneArticleView && (
       <div className="space-y-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-200/80 pb-6">
           <div>
@@ -665,22 +671,46 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
           </div>
         )}
       </div>
+      )}
 
-      {/* Rich Reader Modal for Dedicated Blog Article (/blogs/<slug>) */}
+      {/* Rich Dedicated Article View (inline when on /blogs/<slug>, modal overlay when opened from Home) */}
       {activeReadingPost && (
         <div
-          className="fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={closePost}
-          role="dialog"
-          aria-modal="true"
+          className={
+            isStandaloneArticleView
+              ? 'w-full'
+              : 'fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4'
+          }
+          onClick={isStandaloneArticleView ? undefined : closePost}
+          role={isStandaloneArticleView ? undefined : 'dialog'}
+          aria-modal={isStandaloneArticleView ? undefined : true}
           aria-labelledby="blog-modal-title"
         >
-          <div
-            className="bg-white w-full max-w-3xl shadow-2xl p-6 sm:p-8 border border-stone-200 max-h-[90vh] overflow-y-auto space-y-6"
-            onClick={(e) => e.stopPropagation()}
+          <article
+            className={
+              isStandaloneArticleView
+                ? 'bg-white w-full max-w-4xl mx-auto p-6 sm:p-10 border border-stone-200 space-y-6'
+                : 'bg-white w-full max-w-3xl shadow-2xl p-6 sm:p-8 border border-stone-200 max-h-[90vh] overflow-y-auto space-y-6'
+            }
+            onClick={isStandaloneArticleView ? undefined : (e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between border-b border-stone-100 pb-4">
-              <div className="space-y-1 flex-1 pr-4">
+              <div className="space-y-1.5 flex-1 pr-4">
+                {isStandaloneArticleView && (
+                  <div className="pb-1">
+                    <a
+                      href="/blogs"
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                        e.preventDefault();
+                        closePost();
+                      }}
+                      className="text-xs font-mono uppercase tracking-wider text-stone-700 hover:text-stone-950 underline underline-offset-4"
+                    >
+                      ← Back to All Blogs
+                    </a>
+                  </div>
+                )}
                 <div className="text-[11px] uppercase tracking-wider text-stone-400 font-medium flex flex-wrap items-center gap-1.5">
                   <EditableText
                     value={activeReadingPost.date}
@@ -711,7 +741,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                   value={activeReadingPost.title}
                   onSave={(next) => onSavePost?.({ ...activeReadingPost, title: next })}
                   isEditMode={isEditMode && Boolean(onSavePost)}
-                  as="h2"
+                  as={isStandaloneArticleView ? 'h1' : 'h2'}
                   className="font-editorial text-2xl sm:text-3xl text-stone-900 leading-tight"
                   ariaLabel="Blog article title"
                 />
@@ -735,14 +765,16 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={closePost}
-                aria-label="Close blog article"
-                className="p-1 text-stone-400 hover:text-stone-700 cursor-pointer shrink-0"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              {!isStandaloneArticleView && (
+                <button
+                  type="button"
+                  onClick={closePost}
+                  aria-label="Close blog article"
+                  className="p-1 text-stone-400 hover:text-stone-700 cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              )}
             </div>
 
             <div className="text-sm text-stone-700 leading-relaxed space-y-4 font-normal">
@@ -1040,7 +1072,35 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
                 ))}
               </div>
             </div>
-          </div>
+            {isStandaloneArticleView && otherArticles.length > 0 && (
+              <div className="pt-6 border-t border-stone-200 space-y-3">
+                <h3 className="text-xs uppercase tracking-wider text-stone-500 font-semibold">
+                  More Journal Articles
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {otherArticles.map((op) => (
+                    <a
+                      key={op.id}
+                      href={getBlogPostPath(op)}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                        e.preventDefault();
+                        openPost(op);
+                      }}
+                      className="p-3 bg-stone-50 border border-stone-200 hover:border-stone-900 transition-colors block"
+                    >
+                      <p className="font-editorial text-base text-stone-900 line-clamp-1">
+                        {op.title.trim()}
+                      </p>
+                      <p className="text-[11px] text-stone-600 line-clamp-2 mt-1">
+                        {op.excerpt}
+                      </p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </article>
         </div>
       )}
 

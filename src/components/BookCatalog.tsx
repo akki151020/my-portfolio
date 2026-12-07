@@ -79,7 +79,10 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
   onUpdatePageCopy,
   isStandalonePage = false,
 }) => {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('q') || '';
+  });
   const [selectedFormat, setSelectedFormat] = useState<string>(activeFilter);
   const [viewStyle, setViewStyle] = useState<'cards' | 'covers'>('cards');
   const [deletingBook, setDeletingBook] = useState<Book | null>(null);

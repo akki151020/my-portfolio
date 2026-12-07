@@ -424,7 +424,7 @@
       "series": "The Tideblade Saga",
       "genre": "Fantasy",
       "coverImage": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/81-fUA6vpkL._SL1500_.jpg",
-      "tagline": "Book One Of TideWroth Saga",
+      "tagline": "Book One of The Tideblade Saga — High Fantasy of Light, Rebellion & Lost Crowns",
       "synopsis": [
         "In the ancient kingdom of Eldoria, the Sun Throne rules through light, ritual, and sacrifice. Its golden mirrors shine across the land, its armies march in the name of purity, and its immortal heirs are worshipped as children of the Flame Father. But beneath that light, old things are stirring. Aren, a boy raised in the quiet village of Brackenford, carries a moon-mark on his palm and a river-stone tied to a forgotten bloodline. When he is drawn into the world of Princess Selene, Prince Vaelor, and the radiant court of Aurelion, he discovers that kindness in the palace often comes disguised as duty- and that the Sun Throne’s purity is built on hidden cruelty. After freeing Riven, a sharp-tongued Rootborn boy, and Caelum, a lost immortal prince chained beneath Sunspire Palace, Aren is pulled into a war older than any crown. The Rootborn armies rise against Aurelion, seeking to break the golden mirrors and free the earth gods imprisoned beneath them."
       ],
@@ -16483,15 +16483,17 @@
     },
     {
       "id": "post-1796203621839",
-      "title": "Muder Muse",
+      "title": "Murder Muse — The Canal Case: Investigation Guide, Themes & Reader Reviews",
       "category": "Novel",
       "date": "December 2, 2026",
       "authorByline": "Abhishek Morkhade",
-      "readTime": "2 min read",
-      "excerpt": "A Detail Synopsis Of Murder Muse",
+      "readTime": "4 min read",
+      "excerpt": "Inside Murder Muse (The Canal Case) by Abhishek Morkhade: an editorial breakdown of the dual-inspector investigation, corporate espionage stakes, reader reviews, and official Penguin links.",
       "content": [
-        "Murder Muse - The Canal Case is a gripping crime thriller novel by Abhishek Morkhade, published by Penguin Random House India. When a senior scientist at a high-security power plant is found dead in a sleazy highway lodge - naked, bound to a bed, and with no obvious signs of violence - the case lands on the desks of two determined Inspectors.",
-        "To the world, the scientist was a quiet family man with an immaculate security clearance. But as the detectives dig beneath the surface, they uncover a dangerous double life involving high-class escort networks, corporate espionage, and institutional corruption running deep into the country's energy sector. In a world where everyone is hiding something, the duo must rely on psychological wit, careful investigation, and patient grit to solve a puzzle in which one wrong move could trigger a national security crisis. An ebook edition is also available."
+        "Murder Muse — The Canal Case marks Abhishek Morkhade’s step into gritty procedural crime fiction with Penguin Random House India (ISBN 978-9334550375). Rather than relying on easy coincidence, the narrative opens on a jarring crime scene in a remote highway lodge where a high-security power-plant scientist is found dead without obvious physical trauma.",
+        "At the heart of the novel is the investigative discipline of two contrasting police inspectors tasked with separating reputation from evidence. On paper, the victim lived an exemplary family life backed by top-tier security clearance; on the ground, every witness statement opens a deeper trail into encrypted ledgers, high-class escort networks, and covert corporate rivalry.",
+        "Unlike fast-burn action thrillers that trade plausibility for spectacle, Murder Muse leans on patient interrogation, psychological deduction, and rising institutional pressure. As the inquiry reaches into the upper tiers of the national energy sector, every clue carries political and security consequences for the detectives.",
+        "Readers who enjoy atmospheric Indian crime mysteries, layered police procedurals, and morally ambiguous suspects will find The Canal Case a taut single-weekend read. Below you can explore verified reader reviews, direct Amazon India and Google Play Books links, and the full edition overview."
       ],
       "relatedBookIds": [
         "book-1796020888455"
@@ -16513,20 +16515,21 @@
           "kind": "publisher"
         }
       ],
-      "comments": []
+      "comments": [],
+      "slug": "muder-muse"
     },
     {
       "id": "post-cover-reveal-2027",
-      "title": "No More Lies",
+      "title": "No More Lies: Classic Edition Story Guide, Characters & Reader Reviews",
       "category": "Synopsis",
       "date": "November 4, 2026",
       "authorByline": "Abhishek Morkhade",
-      "readTime": "3 min read",
-      "excerpt": "Official synopsis, character inspiration, verified reader reviews, and Amazon & Google Play Books links for No More Lies by Abhishek Morkhade.",
+      "readTime": "4 min read",
+      "excerpt": "Why readers fell in love with Lav and firefighter Zenobia in Abhishek Morkhade’s bestselling Classic Edition novel No More Lies from HarperCollins India.",
       "content": [
-        "No More Lies is a charming contemporary romantic comedy from Abhishek Morkhade, the bestselling author. This Classic Edition of the beloved novel brings together all the warmth, wit, and heartfelt emotion that made it a favourite among romance readers.",
-        "The story begins on New Year's Eve 2014, when Lav finds himself stuck in a stalled Mumbai lift with Zenobia, a firefighter who is already taken. Bound by his one unbreakable rule, he keeps his distance - until circumstances change and a deep friendship begins to blur into something more.",
-        "With jealousy, longing, and unspoken feelings woven throughout, the novel builds to a tender and unforgettable conclusion. Published under Harper Fiction, an imprint of HarperCollins Publishers India, this novel is available as an audio ebook as well. A perfect read for fans of slow-burn romance and heartfelt love stories set in contemporary India."
+        "Few contemporary Indian romantic comedies balance crisp elevator banter with genuine emotional restraint as effectively as No More Lies (Harper Fiction / HarperCollins India, ISBN 978-9334576795). Beginning inside a stalled Mumbai lift on New Year’s Eve 2014, the story immediately establishes its central tension through Lav’s personal code and Zenobia’s fierce, grounded presence as a firefighter.",
+        "What sets the Classic Edition apart for fans of slow-burn romance is how naturally friendship evolves before either protagonist admits what has changed. Rather than rushing past the quiet moments, Abhishek Morkhade lets jealousy, loyalty, and unspoken timing build real stakes between two characters who genuinely respect one another.",
+        "Available in paperback and audio ebook editions, No More Lies remains one of the most widely reviewed titles in Abhishek Morkhade’s catalog—earning a 4.8-star average across 895 reader ratings. Explore featured reader impressions and official bookstore links below."
       ],
       "relatedBookIds": [
         "the-love-hypothesis"
@@ -16555,7 +16558,8 @@
           "date": "Nov 30, 2026",
           "content": "I am love with Lav but at the end i feel little bad for Ira i want to support her in her had times"
         }
-      ]
+      ],
+      "slug": "no-more-lies"
     },
     {
       "id": "post-writing-routine",
@@ -16586,16 +16590,16 @@
     },
     {
       "id": "post-tour-announcement",
-      "title": "What Are We Now- A Novel",
+      "title": "What Are We Now: Flight to Kerala, Rivals-to-Lovers Pact & Reader Reviews",
       "category": "Tour & Events",
       "date": "September 28, 2026",
       "authorByline": "Abhishek Morkhade",
-      "readTime": "2 min read",
-      "excerpt": "The Story Synopsis Of What Are We Now- A Novel By Abhishek Morkhade",
+      "readTime": "4 min read",
+      "excerpt": "Discover the enemies-to-lovers holiday premise, character dynamic between Sidharth Menon and Riya Kurian, and verified reader reviews for What Are We Now.",
       "content": [
-        "What Are We Now is a delightful enemy-to-lovers romantic comedy novel by Abhishek Morkhade, published by HarperCollins Publishers. The story follows Sidharth Menon, a young man with three firm rules: study hard, keep his heart on the ground, and never let anyone discover the steamy romance novels hidden in his bag.",
-        "Everything changes when his brother books him on the same flight home to Kerala as Riya Kurian - tall, sharp-tongued, impossibly confident, and the girl who spent his childhood leaving him out of every game. Before the plane even takes off, she finds his favourite book, and what should have been three and a half hours of polite misery turns into a Christmas Sid never saw coming.",
-        "Riya proposes a dangerous idea: why just read the scenes he loves when they could act them out? A pirate ship at midnight, a locked room, a prince with a secret - and only one rule: it's just a game. Praised for delivering every beat you could want from an enemy-to-lovers romcom, this novel is a must-read for fans of witty, heartwarming romance fiction."
+        "Set against a festive flight home to Kerala, What Are We Now (HarperCollins India, ISBN 978-0091427436) pairs sharp-witted comedy with genuine vulnerability. Protagonist Sidharth Menon enters the journey armed with three strict rules—especially keeping his secret stash of romance novels hidden—only to end up seated beside childhood rival Riya Kurian.",
+        "When Riya discovers his favorite book before takeoff, polite avoidance turns into an audacious holiday pact: instead of merely reading the dramatic scenes Sidharth loves, why not play them out under one rule—that everything stays a game? From playful dares to late-night honesty, each rule Sidharth tries to protect breaks down with comic and heartfelt momentum.",
+        "Connecting directly to Abhishek Morkhade’s wider contemporary romance universe alongside No More Lies, the novel resonates with readers who enjoy witty dialogue, family-holiday warmth, and high-chemistry banter. Check live reader ratings and official Amazon and Google Play Books editions below."
       ],
       "relatedBookIds": [
         "love-on-the-brain"
@@ -16624,7 +16628,8 @@
           "date": "Nov 30, 2026",
           "content": "When the bonus chapter came and where?"
         }
-      ]
+      ],
+      "slug": "what-are-we-now-a-novel"
     }
   ],
   "extras": [
@@ -16733,5 +16738,5 @@
     "blogsReadMoreLabel": "Read entry",
     "aboutLabelFamilyRoots": "Sibling"
   },
-  "updatedAt": 1796292165707
+  "updatedAt": 1796608754710
 }

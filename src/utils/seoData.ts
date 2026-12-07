@@ -718,6 +718,13 @@ export function generateSchemaGraph(
   const heroUrl = hasUsableHeroImg ? normalizeUrl(rawHeroImg, baseUrl) : portraitUrl;
 
   const copyrightNotice = `© ${new Date().getFullYear()} ${author.name}`;
+  const imageLicenseUrl = `${baseUrl}/terms`;
+  const acquireLicensePageUrl = `${baseUrl}/terms`;
+  const creatorPersonRef = {
+    '@type': 'Person',
+    '@id': `${baseUrl}/#author`,
+    name: author.name,
+  };
 
   const heroAltDesc = buildHeroImageAlt({
     authorName: author.name,
@@ -738,10 +745,11 @@ export function generateSchemaGraph(
     description: heroAltDesc,
     creditText: author.name,
     copyrightNotice,
+    license: imageLicenseUrl,
+    acquireLicensePage: acquireLicensePageUrl,
     representativeOfPage: true,
-    creator: {
-      '@id': `${baseUrl}/#author`,
-    },
+    creator: creatorPersonRef,
+    author: creatorPersonRef,
   };
 
   const heroImageObject =
@@ -756,9 +764,10 @@ export function generateSchemaGraph(
           description: heroAltDesc,
           creditText: author.name,
           copyrightNotice,
-          creator: {
-            '@id': `${baseUrl}/#author`,
-          },
+          license: imageLicenseUrl,
+          acquireLicensePage: acquireLicensePageUrl,
+          creator: creatorPersonRef,
+          author: creatorPersonRef,
         }
       : null;
 
@@ -786,13 +795,11 @@ export function generateSchemaGraph(
         description: galDesc,
         creditText: author.name,
         copyrightNotice,
+        license: imageLicenseUrl,
+        acquireLicensePage: acquireLicensePageUrl,
         ...(isoDate ? { datePublished: isoDate } : {}),
-        creator: {
-          '@id': `${baseUrl}/#author`,
-        },
-        author: {
-          '@id': `${baseUrl}/#author`,
-        },
+        creator: creatorPersonRef,
+        author: creatorPersonRef,
       };
     });
 
@@ -1014,6 +1021,13 @@ export function generateSchemaGraph(
           url: focusedBookCoverUrl,
           contentUrl: focusedBookCoverUrl,
           name: `${focusedBook.title.trim()} Book Cover`,
+          creditText:
+            [focusedBook.publisherInfo?.name?.trim(), author.name].filter(Boolean).join(' / ') ||
+            author.name,
+          copyrightNotice,
+          license: imageLicenseUrl,
+          acquireLicensePage: acquireLicensePageUrl,
+          creator: creatorPersonRef,
         }
       : focusedPost
       ? {
@@ -1021,6 +1035,11 @@ export function generateSchemaGraph(
           url: focusedPostImageUrl,
           contentUrl: focusedPostImageUrl,
           name: focusedPost.title.trim(),
+          creditText: author.name,
+          copyrightNotice,
+          license: imageLicenseUrl,
+          acquireLicensePage: acquireLicensePageUrl,
+          creator: creatorPersonRef,
         }
       : activePage === 'gallery' && galleryImageObjects.length > 0
       ? { '@id': galleryImageObjects[0]['@id'] }
@@ -2132,10 +2151,14 @@ function buildSemanticRouteInnerHtml(
       <p>Related Pages: <a href="/terms">Terms of Use</a> | <a href="/about">About ${escapeHtml(author.name)}</a> | <a href="/books">Books &amp; Catalog</a> | <a href="/blogs">Blogs &amp; Journal</a> | <a href="/gallery">Photo Gallery</a></p>
     `;
   } else if (activePage === 'terms') {
+    const rightsEmail = siteData.contactSettings?.email?.trim();
+    const publicityEmail = siteData.contactSettings?.publicityEmail?.trim();
     bodyHtml = `
-      <h1>Terms of Use — ${escapeHtml(author.name)}</h1>
+      <h1>Terms of Use &amp; Image Licensing — ${escapeHtml(author.name)}</h1>
       <p>${escapeHtml(siteData.contactSettings?.termsText || 'Copyright and terms of use notice.')}</p>
-      ${siteData.contactSettings?.email?.trim() ? `<p>Rights &amp; Editorial Inquiries: <a href="mailto:${escapeHtml(siteData.contactSettings.email.trim())}">${escapeHtml(siteData.contactSettings.email.trim())}</a></p>` : ''}
+      <h2>Official Photograph, Cover Art &amp; Press Image License</h2>
+      <p>All official portraits, event photographs, book cover artwork, and editorial imagery published on this website remain the intellectual property of ${escapeHtml(author.name)} and the respective book publishers. Media outlets, literary reviewers, bookstores, and educational publications may request high-resolution press permissions or acquire editorial usage licenses directly via ${rightsEmail ? `<a href="mailto:${escapeHtml(rightsEmail)}">${escapeHtml(rightsEmail)}</a>` : 'editorial contact'}${publicityEmail ? ` or <a href="mailto:${escapeHtml(publicityEmail)}">${escapeHtml(publicityEmail)}</a>` : ''}.</p>
+      ${rightsEmail ? `<p>Rights &amp; Editorial Inquiries: <a href="mailto:${escapeHtml(rightsEmail)}">${escapeHtml(rightsEmail)}</a></p>` : ''}
       <p>Related Pages: <a href="/privacy">Privacy Policy</a> | <a href="/about">About ${escapeHtml(author.name)}</a> | <a href="/books">Books &amp; Catalog</a> | <a href="/blogs">Blogs &amp; Journal</a> | <a href="/gallery">Photo Gallery</a></p>
     `;
   } else {

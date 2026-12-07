@@ -68,6 +68,47 @@ export const LegalPage: React.FC<LegalPageProps> = ({
           as="div"
           ariaLabel={`${title} content`}
         />
+        {!isPrivacy && (
+          <section
+            id="image-license"
+            className="p-5 bg-stone-50 border border-stone-200/80 space-y-2 text-xs sm:text-sm text-stone-700"
+          >
+            <h2 className="font-editorial text-lg text-stone-900">
+              Official Photograph, Cover Art &amp; Press Image License
+            </h2>
+            <p>
+              All official author portraits, event photography, book covers, and editorial images
+              displayed on this site are copyrighted works belonging to {authorName} and respective
+              publishing houses.
+            </p>
+            <p>
+              Media outlets, literary reviewers, bookstores, and educational institutions may
+              request editorial usage permissions or acquire licensing clearance by contacting{' '}
+              {contactSettings.email?.trim() ? (
+                <a
+                  href={`mailto:${contactSettings.email.trim()}`}
+                  className="text-stone-900 underline underline-offset-4 hover:text-stone-600"
+                >
+                  {contactSettings.email.trim()}
+                </a>
+              ) : (
+                'our editorial office'
+              )}
+              {contactSettings.publicityEmail?.trim() ? (
+                <>
+                  {' '}or{' '}
+                  <a
+                    href={`mailto:${contactSettings.publicityEmail.trim()}`}
+                    className="text-stone-900 underline underline-offset-4 hover:text-stone-600"
+                  >
+                    {contactSettings.publicityEmail.trim()}
+                  </a>
+                </>
+              ) : null}
+              .
+            </p>
+          </section>
+        )}
       </article>
 
       <div className="mt-6 pt-8 border-t border-stone-200/80 grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs text-stone-600">

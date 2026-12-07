@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import type { PageId } from '../types/index.ts';
 import {
   ALL_SITE_ROUTES,
   LEGAL_ROUTES,
@@ -1399,4 +1400,54 @@ test('Search Console indexing fixes: ?q= noindex/robots block, deep unique book 
   assert.ok(murderBlog.content.length >= 4);
 });
 
+test('Google Image Metadata compliance: every ImageObject includes license, acquireLicensePage, creditText, copyrightNotice, contentUrl, and creator name', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
+  const routes: Array<{ page: PageId; bookId?: string; postId?: string }> = [
+    { page: 'home' },
+    { page: 'about' },
+    { page: 'gallery' },
+    { page: 'books', bookId: 'the-love-hypothesis' },
+    { page: 'blogs', postId: 'post-1796203621839' },
+  ];
 
+  const collectImageObjects = (node: unknown, out: Array<Record<string, any>>) => {
+    if (Array.isArray(node)) {
+      node.forEach((item) => collectImageObjects(item, out));
+      return;
+    }
+    if (!node || typeof node !== 'object') return;
+    const obj = node as Record<string, any>;
+    if (obj['@type'] === 'ImageObject') {
+      out.push(obj);
+    }
+    for (const val of Object.values(obj)) {
+      if (val && typeof val === 'object') collectImageObjects(val, out);
+    }
+  };
+
+  for (const r of routes) {
+    const schema = generateSchemaGraph(
+      INITIAL_SITE_DATA,
+      baseUrl,
+      r.page,
+      r.bookId,
+      r.postId
+    ) as { '@graph': unknown[] };
+    const imageObjects: Array<Record<string, any>> = [];
+    collectImageObjects(schema['@graph'], imageObjects);
+    assert.ok(imageObjects.length >= 8, `Expected at least 8 ImageObjects on ${r.page}`);
+    for (const img of imageObjects) {
+      assert.ok(typeof img.contentUrl === 'string' && img.contentUrl.startsWith('https://'), 'Missing contentUrl');
+      assert.equal(img.license, `${baseUrl}/terms`, 'Missing or incorrect license URL');
+      assert.equal(img.acquireLicensePage, `${baseUrl}/terms`, 'Missing or incorrect acquireLicensePage URL');
+      assert.ok(typeof img.creditText === 'string' && img.creditText.trim().length > 0, 'Missing creditText');
+      assert.ok(typeof img.copyrightNotice === 'string' && img.copyrightNotice.trim().length > 0, 'Missing copyrightNotice');
+      assert.equal(img.creator?.['@type'], 'Person', 'creator missing @type Person');
+      assert.equal(img.creator?.name, INITIAL_SITE_DATA.author.name, 'creator missing author name');
+    }
+  }
+
+  const termsHtml = generateStaticFallbackHtml(INITIAL_SITE_DATA, 'terms', baseUrl);
+  assert.ok(termsHtml.includes('Official Photograph, Cover Art &amp; Press Image License'));
+  assert.ok(termsHtml.includes(INITIAL_SITE_DATA.contactSettings.email));
+});

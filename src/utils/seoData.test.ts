@@ -1432,10 +1432,10 @@ test('Google Image Metadata compliance: every ImageObject includes license, acqu
       r.page,
       r.bookId,
       r.postId
-    ) as { '@graph': unknown[] };
+    ) as { '@graph': Array<Record<string, any>> };
     const imageObjects: Array<Record<string, any>> = [];
     collectImageObjects(schema['@graph'], imageObjects);
-    assert.ok(imageObjects.length >= 8, `Expected at least 8 ImageObjects on ${r.page}`);
+    assert.ok(imageObjects.length >= 7, `Expected at least 7 ImageObjects on ${r.page}`);
     for (const img of imageObjects) {
       assert.ok(typeof img.contentUrl === 'string' && img.contentUrl.startsWith('https://'), 'Missing contentUrl');
       assert.equal(img.license, `${baseUrl}/terms`, 'Missing or incorrect license URL');
@@ -1444,6 +1444,17 @@ test('Google Image Metadata compliance: every ImageObject includes license, acqu
       assert.ok(typeof img.copyrightNotice === 'string' && img.copyrightNotice.trim().length > 0, 'Missing copyrightNotice');
       assert.equal(img.creator?.['@type'], 'Person', 'creator missing @type Person');
       assert.equal(img.creator?.name, INITIAL_SITE_DATA.author.name, 'creator missing author name');
+      assert.equal(img.author?.['@type'], 'Person', 'author missing @type Person');
+      assert.equal(img.author?.name, INITIAL_SITE_DATA.author.name, 'author missing author name');
+    }
+
+    const galleryNode = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/gallery#gallery`);
+    assert.ok(galleryNode, `ImageGallery node missing on ${r.page}`);
+    const imageObjectIds = new Set(imageObjects.map((img) => img['@id']).filter(Boolean));
+    for (const ref of [...galleryNode.image, ...galleryNode.associatedMedia]) {
+      assert.equal(typeof ref['@id'], 'string', 'ImageGallery entry should reference ImageObject @id');
+      assert.equal('@type' in ref, false, 'ImageGallery should not duplicate full inline ImageObject blocks');
+      assert.ok(imageObjectIds.has(ref['@id']), `Dangling ImageObject @id reference ${ref['@id']}`);
     }
   }
 
@@ -1481,4 +1492,19 @@ test('Knowledge Panel audit: deduplicated portrait/hero Blogger crop, clean auth
   assert.equal(person.parents, undefined);
   assert.equal(person.parent?.length, 2);
 });
+
+test('ReviewsSection emits zero itemReviewed or competing Microdata Review markup', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const reviewsSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ReviewsSection.tsx'),
+    'utf8'
+  );
+  const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+
+  assert.equal(/itemReviewed/i.test(reviewsSrc), false, 'ReviewsSection must not emit itemReviewed');
+  assert.equal(/schema\.org\/Review/i.test(reviewsSrc), false, 'ReviewsSection must not emit standalone Review Microdata');
+  assert.equal(/itemReviewed/i.test(indexHtml), false, 'index.html must not emit itemReviewed');
+});
+
 

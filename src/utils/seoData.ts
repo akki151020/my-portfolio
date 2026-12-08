@@ -1033,6 +1033,7 @@ export function generateSchemaGraph(
           license: imageLicenseUrl,
           acquireLicensePage: acquireLicensePageUrl,
           creator: creatorPersonRef,
+          author: creatorPersonRef,
         }
       : focusedPost
       ? {
@@ -1045,6 +1046,7 @@ export function generateSchemaGraph(
           license: imageLicenseUrl,
           acquireLicensePage: acquireLicensePageUrl,
           creator: creatorPersonRef,
+          author: creatorPersonRef,
         }
       : activePage === 'gallery' && galleryImageObjects.length > 0
       ? { '@id': galleryImageObjects[0]['@id'] }
@@ -1286,8 +1288,8 @@ export function generateSchemaGraph(
           mainEntityOfPage: {
             '@id': `${baseUrl}/gallery#webpage`,
           },
-          image: galleryImageObjects,
-          associatedMedia: galleryImageObjects,
+          image: galleryImageObjects.map((g) => ({ '@id': g['@id'] })),
+          associatedMedia: galleryImageObjects.map((g) => ({ '@id': g['@id'] })),
         }
       : null;
 

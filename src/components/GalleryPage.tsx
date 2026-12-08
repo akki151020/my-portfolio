@@ -176,6 +176,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
       className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto"
     >
       <meta itemProp="name" content={`${authorName} Photo Gallery`} />
+      <link itemProp="url" href={`${DEFAULT_SITE_URL}/gallery`} />
       <div className="space-y-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-200/80 pb-6">
           <div className="max-w-2xl space-y-2">
@@ -275,7 +276,12 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                 <meta itemProp="description" content={seoAlt} />
                 <meta itemProp="creditText" content={authorName} />
                 <meta itemProp="copyrightNotice" content={`© ${new Date().getFullYear()} ${authorName}`} />
+                <link itemProp="license" href={`${DEFAULT_SITE_URL}/terms`} />
+                <link itemProp="acquireLicensePage" href={`${DEFAULT_SITE_URL}/terms`} />
                 <span itemProp="creator" itemScope itemType="https://schema.org/Person">
+                  <meta itemProp="name" content={authorName} />
+                </span>
+                <span itemProp="author" itemScope itemType="https://schema.org/Person">
                   <meta itemProp="name" content={authorName} />
                 </span>
                 {isoImgDate && <meta itemProp="datePublished" content={isoImgDate} />}

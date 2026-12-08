@@ -295,7 +295,12 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
             <meta itemProp="description" content={heroAlt} />
             <meta itemProp="creditText" content={author.name} />
             <meta itemProp="copyrightNotice" content={`© ${new Date().getFullYear()} ${author.name}`} />
+            <link itemProp="license" href={`${DEFAULT_SITE_URL}/terms`} />
+            <link itemProp="acquireLicensePage" href={`${DEFAULT_SITE_URL}/terms`} />
             <span itemProp="creator" itemScope itemType="https://schema.org/Person">
+              <meta itemProp="name" content={author.name} />
+            </span>
+            <span itemProp="author" itemScope itemType="https://schema.org/Person">
               <meta itemProp="name" content={author.name} />
             </span>
             <div className="aspect-4/5 overflow-hidden bg-stone-100 border border-stone-200/80">

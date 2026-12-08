@@ -17,6 +17,9 @@ import {
   Plus,
   Trash2,
   Search,
+  Share2,
+  Check,
+  Sparkles,
 } from 'lucide-react';
 import { EditableText } from './EditableText';
 import { EditableImage } from './EditableImage';
@@ -42,6 +45,7 @@ interface BookDetailModalProps {
   pageCopy?: Record<string, string>;
   onUpdatePageCopy?: (key: string, value: string) => void;
   variant?: 'modal' | 'page';
+  onOpenExtras?: () => void;
 }
 
 export const BookDetailModal: React.FC<BookDetailModalProps> = ({
@@ -65,18 +69,21 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   pageCopy = {},
   onUpdatePageCopy,
   variant = 'modal',
+  onOpenExtras,
 }) => {
   const isPageMode = variant === 'page';
   const [showContentWarnings, setShowContentWarnings] = useState(false);
   const [activeTab, setActiveTab] = useState<'synopsis' | 'excerpt' | 'reviews'>(initialTab);
   const [reviewSearch, setReviewSearch] = useState('');
   const [visibleReviewsCount, setVisibleReviewsCount] = useState(12);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   useEffect(() => {
     setActiveTab(initialTab || 'synopsis');
     setShowContentWarnings(false);
     setReviewSearch('');
     setVisibleReviewsCount(12);
+    setCopiedShare(false);
   }, [book?.id, initialTab]);
 
   useEffect(() => {
@@ -100,12 +107,45 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   const otherBooks = (allBooks || []).filter((b) => b.id !== book.id);
 
   const publisher = book.publisherInfo || {
-    name: 'Berkley',
-    parentCompany: 'Penguin Random House LLC',
-    url: 'https://www.penguinrandomhouse.com',
-    imprint: 'Berkley Romance',
-    isbn13: book.isbn || '978-0593336823',
-    publicationCity: 'New York',
+    name: 'HarperCollins India',
+    parentCompany: 'HarperCollins Publishers',
+    url: 'https://harpercollins.co.in',
+    imprint: 'HarperCollins India',
+    isbn13: book.isbn || '',
+    publicationCity: 'New Delhi',
+  };
+
+  const handleCopyShareLink = async () => {
+    if (typeof window === 'undefined') return;
+    const url = `${window.location.origin}${getBookPath(book)}`;
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied && typeof document !== 'undefined') {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.className = 'sr-only';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+    if (copied) {
+      setCopiedShare(true);
+      window.setTimeout(() => setCopiedShare(false), 2500);
+    }
   };
 
   const canInlineEdit = Boolean(isEditMode && onSaveBook);
@@ -130,7 +170,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 e.preventDefault();
                 onClose();
               }}
-              className="text-xs font-mono uppercase tracking-wider text-zinc-700 hover:text-zinc-950 underline underline-offset-4 mr-1"
+              className="py-2 px-1 min-h-[36px] inline-flex items-center text-xs font-mono uppercase tracking-wider text-zinc-700 hover:text-zinc-950 underline underline-offset-4 mr-1"
             >
               ← All Books
             </a>
@@ -168,16 +208,36 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             </button>
           )}
         </div>
-        {!isPageMode && (
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={onClose}
-            className="p-2 text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
-            aria-label="Close modal"
+            onClick={handleCopyShareLink}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-white border border-zinc-300 hover:border-zinc-900 text-zinc-800 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer"
+            aria-label={`Share or copy link to ${book.title.trim()}`}
           >
-            <X className="w-5 h-5" />
+            {copiedShare ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                <span>Link Copied</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Share Book</span>
+              </>
+            )}
           </button>
-        )}
+          {!isPageMode && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
+              aria-label="Close modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Body */}
@@ -185,7 +245,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
             {/* Left Column: Book Cover & Buy Actions & Publisher Data */}
             <div className="md:col-span-5 flex flex-col items-center">
-              <div className="w-full max-w-[260px] aspect-3/4 shadow-md overflow-hidden bg-zinc-100 border border-zinc-200 relative">
+              <div className="w-full max-w-[260px] aspect-2/3 shadow-md overflow-hidden bg-zinc-100 border border-zinc-200 relative">
                 <EditableImage
                   src={book.coverImage}
                   fallbackSrc={DEFAULT_BOOK_COVER_URL}
@@ -199,7 +259,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   responsiveWidths={[320, 450, 600]}
                   sizes="260px"
                   width={450}
-                  height={600}
+                  height={675}
                   isEditMode={canInlineEdit}
                   onSave={(nextUrl) => onSaveBook?.({ ...book, coverImage: nextUrl })}
                   label={`${book.title.trim()} Cover`}
@@ -281,7 +341,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 </div>
                 {(publisher.imprint || canInlineEdit) && (
                   <div className="flex flex-wrap items-baseline gap-1">
-                    <span className="text-zinc-500">Imprint:</span>
+                    <span className="text-zinc-600">Imprint:</span>
                     <EditableText
                       value={publisher.imprint || ''}
                       onSave={(next) =>
@@ -297,7 +357,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 )}
                 {(publisher.parentCompany || canInlineEdit) && (
                   <div className="flex flex-wrap items-baseline gap-1">
-                    <span className="text-zinc-500">Parent:</span>
+                    <span className="text-zinc-600">Parent:</span>
                     <EditableText
                       value={publisher.parentCompany || ''}
                       onSave={(next) =>
@@ -312,7 +372,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   </div>
                 )}
                 <div className="flex flex-wrap items-baseline gap-1">
-                  <span className="text-zinc-500">ISBN-13:</span>
+                  <span className="text-zinc-600">ISBN-13:</span>
                   <EditableText
                     value={book.isbn || publisher.isbn13 || ''}
                     onSave={(next) => onSaveBook?.(syncBookEditionFields(book, { isbn: next }))}
@@ -324,7 +384,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   />
                 </div>
                 <div className="flex flex-wrap items-baseline gap-1">
-                  <span className="text-zinc-500">Release:</span>
+                  <span className="text-zinc-600">Release:</span>
                   <EditableText
                     value={book.releaseDate}
                     onSave={(next) =>
@@ -339,7 +399,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 </div>
                 {(publisher.publicationCity || canInlineEdit) && (
                   <div className="flex flex-wrap items-baseline gap-1">
-                    <span className="text-zinc-500">City:</span>
+                    <span className="text-zinc-600">City:</span>
                     <EditableText
                       value={publisher.publicationCity || ''}
                       onSave={(next) =>
@@ -355,7 +415,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 )}
                 {canInlineEdit && (
                   <div className="flex flex-wrap items-baseline gap-1">
-                    <span className="text-zinc-500">URL:</span>
+                    <span className="text-zinc-600">URL:</span>
                     <EditableText
                       value={publisher.url || ''}
                       onSave={(next) =>
@@ -420,11 +480,26 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => onWriteReview(book.id)}
-                    className="w-full flex items-center justify-center gap-1.5 mt-3 px-4 py-2 bg-white border border-zinc-300 text-zinc-800 text-xs font-mono uppercase tracking-wider hover:border-zinc-900 hover:text-zinc-900 transition-colors cursor-pointer"
+                    className="w-full min-h-[38px] flex items-center justify-center gap-1.5 mt-3 px-4 py-2 bg-white border border-zinc-300 text-zinc-800 text-xs font-mono uppercase tracking-wider hover:border-zinc-900 hover:text-zinc-900 transition-colors cursor-pointer"
                   >
-                    <MessageSquarePlus className="w-3.5 h-3.5 text-zinc-500" />
+                    <MessageSquarePlus className="w-3.5 h-3.5 text-zinc-600" aria-hidden="true" />
                     <span>Write a Review (No Login)</span>
                   </button>
+                )}
+
+                {onOpenExtras && (
+                  <a
+                    href="/books#extras"
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      onOpenExtras();
+                    }}
+                    className="w-full min-h-[36px] flex items-center justify-center gap-1.5 mt-2 px-3 py-2 text-xs font-mono uppercase tracking-wider text-zinc-700 hover:text-zinc-950 underline underline-offset-4 transition-colors"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Bonus Chapters &amp; Book Club Kit</span>
+                  </a>
                 )}
               </div>
             </div>
@@ -448,7 +523,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                     isEditMode={canInlineEdit}
                     as="p"
                     placeholder="Add series label"
-                    className="text-xs font-mono text-zinc-500 uppercase tracking-widest mt-1"
+                    className="text-xs font-mono text-zinc-600 uppercase tracking-widest mt-1"
                     ariaLabel="Modal book series"
                   />
                 )}
@@ -471,10 +546,10 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveTab('synopsis')}
-                    className={`pb-2.5 transition-colors mr-6 border-b-2 cursor-pointer ${
+                    className={`pb-2.5 min-h-[36px] transition-colors mr-6 border-b-2 cursor-pointer ${
                       activeTab === 'synopsis'
                         ? 'border-zinc-900 text-zinc-900 font-semibold'
-                        : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                        : 'border-transparent text-zinc-600 hover:text-zinc-900'
                     }`}
                   >
                     Synopsis
@@ -483,10 +558,10 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveTab('excerpt')}
-                      className={`pb-2.5 transition-colors mr-6 border-b-2 cursor-pointer ${
+                      className={`pb-2.5 min-h-[36px] transition-colors mr-6 border-b-2 cursor-pointer ${
                         activeTab === 'excerpt'
                           ? 'border-zinc-900 text-zinc-900 font-semibold'
-                          : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                          : 'border-transparent text-zinc-600 hover:text-zinc-900'
                       }`}
                     >
                       Read Excerpt
@@ -495,10 +570,10 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveTab('reviews')}
-                    className={`pb-2.5 transition-colors border-b-2 cursor-pointer ${
+                    className={`pb-2.5 min-h-[36px] transition-colors border-b-2 cursor-pointer ${
                       activeTab === 'reviews'
                         ? 'border-zinc-900 text-zinc-900 font-semibold'
-                        : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                        : 'border-transparent text-zinc-600 hover:text-zinc-900'
                     }`}
                   >
                     Reviews ({reviewCount})
@@ -510,7 +585,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               {(isPageMode || activeTab === 'synopsis') && (
                 <div className="space-y-4 text-xs sm:text-sm text-zinc-700 leading-relaxed font-sans">
                   {isPageMode && (
-                    <h2 className="text-xs font-mono uppercase tracking-wider text-zinc-500 border-b border-zinc-200 pb-2">
+                    <h2 className="text-xs font-mono uppercase tracking-wider text-zinc-600 border-b border-zinc-200 pb-2">
                       Book Synopsis
                     </h2>
                   )}
@@ -603,7 +678,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   </div>
                 ) : (
                   <div className="p-6 text-center bg-zinc-50 border border-dashed border-zinc-200">
-                    <p className="text-xs font-mono text-zinc-500 mb-3">No excerpt added yet.</p>
+                    <p className="text-xs font-mono text-zinc-600 mb-3">No excerpt added yet.</p>
                     {canInlineEdit && (
                       <button
                         type="button"
@@ -747,7 +822,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
                   {bookReviews.length === 0 ? (
                     <div className="p-6 text-center bg-zinc-50 border border-dashed border-zinc-200">
-                      <p className="text-xs font-mono text-zinc-500">
+                      <p className="text-xs font-mono text-zinc-600">
                         {reviewCount > 0
                           ? `Showing ${reviewCount} aggregate reviews. Add a written reader review below for Google Search snippets.`
                           : 'No written reviews yet for this title. Be the first reader to rate it!'}
@@ -898,7 +973,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                             />
                           </span>
 
-                          <div className="text-[11px] font-mono text-zinc-500 flex items-center gap-1">
+                          <div className="text-[11px] font-mono text-zinc-600 flex items-center gap-1">
                             <span>By</span>
                             <span>
                               <span>
@@ -935,9 +1010,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               {/* Praise Quotes */}
               {((book.praise && book.praise.length > 0) || canInlineEdit) && (
                 <div className="pt-4 border-t border-zinc-200 space-y-3">
-                  <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-zinc-500">
+                  <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-zinc-600">
                     <span className="flex items-center gap-1.5">
-                      <Quote className="w-3.5 h-3.5" />
+                      <Quote className="w-3.5 h-3.5" aria-hidden="true" />
                       <EditableText
                         value={pageCopy.bookModalPraiseHeading || 'Praise & Endorsements'}
                         onSave={(next) => onUpdatePageCopy?.('bookModalPraiseHeading', next)}
@@ -996,7 +1071,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                         className="text-xs text-zinc-700 italic pr-6"
                         ariaLabel={`Praise quote ${idx + 1}`}
                       />
-                      <div className="text-[11px] font-mono text-zinc-500 mt-1 text-right flex items-center justify-end gap-1">
+                      <div className="text-[11px] font-mono text-zinc-600 mt-1 text-right flex items-center justify-end gap-1">
                         <span>—</span>
                         <EditableText
                           value={item.source}

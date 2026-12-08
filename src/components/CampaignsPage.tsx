@@ -50,7 +50,7 @@ export const CampaignsPage: React.FC<CampaignsPageProps> = ({
     setEditingItem({
       id: 'camp-' + Date.now(),
       title: 'New Literary Initiative',
-      category: 'STEM Advocacy',
+      category: 'Youth Literacy',
       year: new Date().getFullYear().toString(),
       status: 'Active',
       summary: 'Concise overview of this campaign and who it serves.',
@@ -84,7 +84,7 @@ export const CampaignsPage: React.FC<CampaignsPageProps> = ({
               onSave={(next) => onUpdatePageCopy?.('campaignsKicker', next)}
               isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
               as="span"
-              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 inline-block"
+              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 inline-block"
               ariaLabel="Campaigns kicker"
             />
             <EditableText

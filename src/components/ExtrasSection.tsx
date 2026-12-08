@@ -49,7 +49,7 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = ({
   return (
     <section
       id="extras"
-      className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto"
+      className="scroll-mt-24 py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto"
     >
       <div className="space-y-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-200/80 pb-6">
@@ -59,7 +59,7 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = ({
               onSave={(next) => onUpdatePageCopy?.('extrasKicker', next)}
               isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
               as="h2"
-              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400"
+              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600"
               ariaLabel="Extras kicker"
             />
             <EditableText
@@ -113,7 +113,7 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = ({
               )}
 
               <div className="space-y-2">
-                <div className="text-[11px] uppercase tracking-wider text-stone-400 font-medium flex flex-wrap items-center gap-1.5">
+                <div className="text-[11px] uppercase tracking-wider text-stone-600 font-medium flex flex-wrap items-center gap-1.5">
                   <span>{extra.category}</span>
                   {(extra.readTime || isEditMode) && (
                     <>
@@ -154,7 +154,7 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedExtra(extra)}
-                  className="text-xs text-stone-900 hover:text-stone-500 underline underline-offset-4 font-medium inline-flex items-center gap-1 cursor-pointer"
+                  className="py-2 min-h-[36px] text-xs text-stone-900 hover:text-stone-600 underline underline-offset-4 font-medium inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>Open content</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -179,7 +179,7 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = ({
           >
             <div className="flex items-start justify-between border-b border-stone-100 pb-3">
               <div>
-                <span className="text-[10px] uppercase tracking-wider text-stone-400 font-medium">
+                <span className="text-[10px] uppercase tracking-wider text-stone-600 font-medium">
                   {selectedExtra.category}
                 </span>
                 <EditableText
@@ -198,7 +198,8 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedExtra(null)}
-                className="p-1 text-stone-400 hover:text-stone-700 cursor-pointer"
+                aria-label="Close reader extra modal"
+                className="p-2 text-stone-600 hover:text-stone-900 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

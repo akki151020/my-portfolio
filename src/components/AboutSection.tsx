@@ -288,6 +288,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                   sizes="(max-width: 767px) 92vw, 39vw"
                   width={640}
                   height={800}
+                  className="w-full h-full object-cover object-top"
                   isEditMode={isEditMode}
                   onSave={(nextUrl) => onUpdateAuthor({ photoUrl: nextUrl })}
                   label="Author Headshot"
@@ -510,7 +511,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                           e.preventDefault();
                           onNavigate('books');
                         }}
-                        className="py-1.5 text-[11px] font-medium text-stone-800 underline underline-offset-4 hover:text-stone-600 inline-flex items-center gap-1"
+                        className="py-2 px-1 min-h-[36px] text-[11px] font-medium text-stone-800 underline underline-offset-4 hover:text-stone-600 inline-flex items-center gap-1"
                       >
                         <BookOpen className="w-3 h-3" aria-hidden="true" />
                         <EditableText
@@ -529,7 +530,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                           e.preventDefault();
                           onNavigate('blogs');
                         }}
-                        className="py-1.5 inline-flex items-center text-[11px] font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950"
+                        className="py-2 px-1 min-h-[36px] inline-flex items-center text-[11px] font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950"
                       >
                         Blogs &amp; Guides
                       </a>
@@ -541,7 +542,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                           e.preventDefault();
                           onNavigate('gallery');
                         }}
-                        className="py-1.5 inline-flex items-center text-[11px] font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950"
+                        className="py-2 px-1 min-h-[36px] inline-flex items-center text-[11px] font-medium text-stone-700 underline underline-offset-4 hover:text-stone-950"
                       >
                         Photo Gallery
                       </a>
@@ -594,9 +595,9 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                                 onNavigate('books');
                               }
                             }}
-                            className="py-1 font-editorial text-sm text-stone-900 hover:underline underline-offset-4 block truncate"
+                            className="py-1.5 min-h-[36px] flex items-center font-editorial text-sm text-stone-900 hover:underline underline-offset-4 leading-snug"
                           >
-                            <span>{cleanTitle}</span>
+                            <span className="line-clamp-2">{cleanTitle}</span>
                           </a>
                         )}
                         <div className="text-[11px] text-stone-600 flex flex-wrap items-center gap-1">
@@ -743,7 +744,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                       target="_blank"
                       rel="me noopener noreferrer"
                       itemProp="sameAs"
-                      className="py-1.5 inline-flex items-center text-stone-700 hover:text-stone-950 transition-colors underline underline-offset-4"
+                      className="py-2 px-1 min-h-[36px] inline-flex items-center text-stone-700 hover:text-stone-950 transition-colors underline underline-offset-4"
                     >
                       {link.label}
                     </a>

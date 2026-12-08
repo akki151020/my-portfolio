@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState, useEffect, useMemo, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import type {
   SiteData,
   Book,
@@ -9,6 +9,7 @@ import type {
   HeroConfig,
   GalleryItem,
   InspirationItem,
+  BonusExtra,
   ContactSettings,
   ReaderReview,
 } from './types';
@@ -95,6 +96,12 @@ const ReviewEditorModal = lazy(() =>
 const LegalPage = lazy(() =>
   import('./components/LegalPage').then((m) => ({ default: m.LegalPage }))
 );
+const ContactSection = lazy(() =>
+  import('./components/ContactSection').then((m) => ({ default: m.ContactSection }))
+);
+const ExtrasSection = lazy(() =>
+  import('./components/ExtrasSection').then((m) => ({ default: m.ExtrasSection }))
+);
 
 function parseCurrentRoute(): PageId {
   if (typeof window === 'undefined') return 'home';
@@ -168,6 +175,131 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hash = window.location.hash;
+    if (!hash || hash.startsWith('#/')) return;
+    const targetId = hash.slice(1);
+    const shouldTryScroll =
+      (activePage === 'about' && targetId === 'contact') ||
+      (activePage === 'books' && targetId === 'extras') ||
+      targetId === 'reviews';
+    if (!shouldTryScroll) return;
+
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.clearInterval(timer);
+      } else if (attempts >= 16) {
+        window.clearInterval(timer);
+      }
+    }, 120);
+    return () => window.clearInterval(timer);
+  }, [activePage, selectedBook?.id]);
+
+  const [reviewsReady, setReviewsReady] = useState<boolean>(
+    () => (siteData.reviews?.length || 0) > 0
+  );
+  const reviewsLoadStartedRef = useRef<boolean>((siteData.reviews?.length || 0) > 0);
+  const reviewsAnchorRef = useRef<HTMLDivElement | null>(null);
+
+  const ensureReviewsLoaded = useCallback(() => {
+    if (reviewsLoadStartedRef.current) return;
+    reviewsLoadStartedRef.current = true;
+    import('./data/reviewsChunk')
+      .then(({ BUNDLED_REVIEWS }) => {
+        setSiteData((prev) => {
+          if (!Array.isArray(BUNDLED_REVIEWS) || BUNDLED_REVIEWS.length === 0) {
+            return prev;
+          }
+          if (prev.reviews && prev.reviews.length > 0) {
+            // Preserve visitor-submitted reviews created prior to chunk resolution without restoring deleted studio reviews
+            const hasOnlyFreshVisitorReviews = prev.reviews.every((r) => r.id.startsWith('rev-'));
+            if (!hasOnlyFreshVisitorReviews) {
+              return prev;
+            }
+            const existingIds = new Set(prev.reviews.map((r) => r.id));
+            return {
+              ...prev,
+              reviews: [
+                ...prev.reviews,
+                ...BUNDLED_REVIEWS.filter((r) => !existingIds.has(r.id)),
+              ],
+            };
+          }
+          return { ...prev, reviews: BUNDLED_REVIEWS };
+        });
+        setReviewsReady(true);
+      })
+      .catch(() => {
+        reviewsLoadStartedRef.current = false;
+      });
+  }, []);
+
+  useEffect(() => {
+    if ((siteData.reviews?.length || 0) > 0) {
+      reviewsLoadStartedRef.current = true;
+      setReviewsReady(true);
+    }
+  }, [siteData.reviews?.length]);
+
+  useEffect(() => {
+    if (reviewsReady) return;
+    if (
+      canEditHere ||
+      activePage === 'books' ||
+      activePage === 'blogs' ||
+      Boolean(selectedBook) ||
+      Boolean(selectedBlogPost) ||
+      isReviewModalOpen ||
+      isCustomizerOpen ||
+      (typeof window !== 'undefined' && window.location.hash === '#reviews')
+    ) {
+      ensureReviewsLoaded();
+      return;
+    }
+
+    const onFirstIntent = () => ensureReviewsLoaded();
+    window.addEventListener('scroll', onFirstIntent, { passive: true, once: true });
+    window.addEventListener('pointerdown', onFirstIntent, { passive: true, once: true });
+    window.addEventListener('keydown', onFirstIntent, { passive: true, once: true });
+    window.addEventListener('touchstart', onFirstIntent, { passive: true, once: true });
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined' && reviewsAnchorRef.current) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            ensureReviewsLoaded();
+            observer?.disconnect();
+          }
+        },
+        { rootMargin: '500px 0px' }
+      );
+      observer.observe(reviewsAnchorRef.current);
+    }
+
+    return () => {
+      window.removeEventListener('scroll', onFirstIntent);
+      window.removeEventListener('pointerdown', onFirstIntent);
+      window.removeEventListener('keydown', onFirstIntent);
+      window.removeEventListener('touchstart', onFirstIntent);
+      observer?.disconnect();
+    };
+  }, [
+    reviewsReady,
+    canEditHere,
+    activePage,
+    selectedBook,
+    selectedBlogPost,
+    isReviewModalOpen,
+    isCustomizerOpen,
+    ensureReviewsLoaded,
+  ]);
+
+  useEffect(() => {
     if (!canEditHere || typeof fetch === 'undefined') return;
     let cancelled = false;
     fetch('/api/site-data')
@@ -228,17 +360,36 @@ export default function App() {
     handlePersist(updatePageCopy(siteData, key, value));
   };
 
-  const handleNavigate = (page: PageId) => {
+  const handleNavigate = (page: PageId, hash?: string) => {
+    if (page === 'books' || page === 'blogs') {
+      ensureReviewsLoaded();
+    }
     setActivePage(page);
     setSelectedBook(null);
     setSelectedBlogPost(null);
     setBookModalInitialTab('synopsis');
     if (typeof window !== 'undefined') {
       const targetPath = getPagePath(page);
-      if (window.location.pathname !== targetPath || window.location.hash) {
-        window.history.pushState({}, '', targetPath);
+      const nextUrl = hash ? `${targetPath}#${hash.replace(/^#/, '')}` : targetPath;
+      if (`${window.location.pathname}${window.location.hash}` !== nextUrl) {
+        window.history.pushState({}, '', nextUrl);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!hash) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const targetId = hash.replace(/^#/, '');
+        let attempts = 0;
+        const poll = window.setInterval(() => {
+          attempts += 1;
+          const el = document.getElementById(targetId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            window.clearInterval(poll);
+          } else if (attempts >= 16) {
+            window.clearInterval(poll);
+          }
+        }, 100);
+      }
     }
   };
 
@@ -246,6 +397,7 @@ export default function App() {
     book: Book,
     initialTab: 'synopsis' | 'excerpt' | 'reviews' = 'synopsis'
   ) => {
+    ensureReviewsLoaded();
     setSelectedBlogPost(null);
     setBookModalInitialTab(initialTab);
     setSelectedBook(book);
@@ -293,6 +445,7 @@ export default function App() {
 
   // Reviews
   const handleOpenReviewModal = (bookId?: string) => {
+    ensureReviewsLoaded();
     setReviewTargetBookId(bookId);
     setIsReviewModalOpen(true);
   };
@@ -478,11 +631,28 @@ export default function App() {
     handlePersist({ ...siteData, inspirations: deleteItemFromList(siteData.inspirations, id) });
   };
 
+  const handleSaveExtra = (item: BonusExtra) => {
+    handlePersist({ ...siteData, extras: upsertItemInList(siteData.extras || [], item) });
+  };
+  const handleDeleteExtra = (id: string) => {
+    handlePersist({ ...siteData, extras: deleteItemFromList(siteData.extras || [], id) });
+  };
+
   // Reset & Import
   const handleResetData = () => {
     const defaults = resetSiteData();
-    setSiteData(defaults);
-    syncServerSiteData(defaults);
+    import('./data/reviewsChunk')
+      .then(({ BUNDLED_REVIEWS }) => {
+        const hydrated = { ...defaults, reviews: BUNDLED_REVIEWS };
+        setSiteData(hydrated);
+        saveSiteData(hydrated);
+        syncServerSiteData(hydrated);
+        setReviewsReady(true);
+      })
+      .catch(() => {
+        setSiteData(defaults);
+        syncServerSiteData(defaults);
+      });
   };
 
   const handleImportData = (incoming: SiteData) => {
@@ -566,6 +736,7 @@ export default function App() {
         activeSection={activePage}
         selectedBookId={selectedBook?.id}
         selectedPostId={liveSelectedBlogPost?.id}
+        reviewsReady={reviewsReady}
       />
 
       <Header
@@ -816,47 +987,50 @@ export default function App() {
               isEditMode={effectiveEditMode}
               onEditAuthor={() => setIsCustomizerOpen(true)}
               onUpdateAuthor={handleUpdateAuthor}
+              onNavigate={handleNavigate}
               pageCopy={pageCopy}
               onUpdatePageCopy={handleUpdatePageCopy}
             />
 
-            <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
-              <ReviewsSection
-                reviews={siteData.reviews || []}
-                books={siteData.books}
-                authorName={siteData.author.name}
-                onSelectBook={handleSelectBook}
-                onOpenReviewModal={handleOpenReviewModal}
-                onDeleteReview={effectiveEditMode ? handleDeleteReview : undefined}
-                onUpdateReview={effectiveEditMode ? handleUpdateReview : undefined}
-                onEditReview={effectiveEditMode ? handleEditReview : undefined}
-                onAddStudioReview={effectiveEditMode ? handleAddStudioReview : undefined}
-                isEditing={effectiveEditMode}
-                pageCopy={pageCopy}
-                onUpdatePageCopy={handleUpdatePageCopy}
-              />
+            <div ref={reviewsAnchorRef}>
+              <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
+                <ReviewsSection
+                  reviews={siteData.reviews || []}
+                  books={siteData.books}
+                  authorName={siteData.author.name}
+                  onSelectBook={handleSelectBook}
+                  onOpenReviewModal={handleOpenReviewModal}
+                  onDeleteReview={effectiveEditMode ? handleDeleteReview : undefined}
+                  onUpdateReview={effectiveEditMode ? handleUpdateReview : undefined}
+                  onEditReview={effectiveEditMode ? handleEditReview : undefined}
+                  onAddStudioReview={effectiveEditMode ? handleAddStudioReview : undefined}
+                  isEditing={effectiveEditMode}
+                  pageCopy={pageCopy}
+                  onUpdatePageCopy={handleUpdatePageCopy}
+                />
 
-              <BlogSection
-                posts={siteData.blogPosts || []}
-                books={siteData.books}
-                reviews={siteData.reviews || []}
-                author={siteData.author}
-                selectedPost={liveSelectedBlogPost}
-                onSelectPost={handleSelectBlogPost}
-                onClosePost={handleCloseBlogPostModal}
-                onSelectBook={handleSelectBook}
-                onOpenReviewModal={handleOpenReviewModal}
-                isEditMode={effectiveEditMode}
-                onAddPost={handleAddBlogPost}
-                onEditPost={handleEditBlogPost}
-                onSavePost={handleSaveBlogPost}
-                onDeletePost={handleDeleteBlogPost}
-                onAddComment={handleAddComment}
-                onDeleteComment={handleDeleteComment}
-                pageCopy={pageCopy}
-                onUpdatePageCopy={handleUpdatePageCopy}
-              />
-            </Suspense>
+                <BlogSection
+                  posts={siteData.blogPosts || []}
+                  books={siteData.books}
+                  reviews={siteData.reviews || []}
+                  author={siteData.author}
+                  selectedPost={liveSelectedBlogPost}
+                  onSelectPost={handleSelectBlogPost}
+                  onClosePost={handleCloseBlogPostModal}
+                  onSelectBook={handleSelectBook}
+                  onOpenReviewModal={handleOpenReviewModal}
+                  isEditMode={effectiveEditMode}
+                  onAddPost={handleAddBlogPost}
+                  onEditPost={handleEditBlogPost}
+                  onSavePost={handleSaveBlogPost}
+                  onDeletePost={handleDeleteBlogPost}
+                  onAddComment={handleAddComment}
+                  onDeleteComment={handleDeleteComment}
+                  pageCopy={pageCopy}
+                  onUpdatePageCopy={handleUpdatePageCopy}
+                />
+              </Suspense>
+            </div>
           </>
         )}
 
@@ -884,6 +1058,7 @@ export default function App() {
                 onSelectOtherBook={(b) => handleSelectBook(b, 'synopsis')}
                 pageCopy={pageCopy}
                 onUpdatePageCopy={handleUpdatePageCopy}
+                onOpenExtras={() => handleNavigate('books', 'extras')}
               />
             </Suspense>
             <NewsletterBanner
@@ -891,6 +1066,7 @@ export default function App() {
               isEditMode={effectiveEditMode}
               onEditAuthor={() => setIsCustomizerOpen(true)}
               onUpdateAuthor={handleUpdateAuthor}
+              onNavigate={handleNavigate}
               pageCopy={pageCopy}
               onUpdatePageCopy={handleUpdatePageCopy}
             />
@@ -932,12 +1108,21 @@ export default function App() {
                   pageCopy={pageCopy}
                   onUpdatePageCopy={handleUpdatePageCopy}
                 />
+                <ExtrasSection
+                  extras={siteData.extras || []}
+                  isEditMode={effectiveEditMode}
+                  onSaveExtra={handleSaveExtra}
+                  onDeleteExtra={handleDeleteExtra}
+                  pageCopy={pageCopy}
+                  onUpdatePageCopy={handleUpdatePageCopy}
+                />
               </Suspense>
               <NewsletterBanner
                 author={siteData.author}
                 isEditMode={effectiveEditMode}
                 onEditAuthor={() => setIsCustomizerOpen(true)}
                 onUpdateAuthor={handleUpdateAuthor}
+                onNavigate={handleNavigate}
                 pageCopy={pageCopy}
                 onUpdatePageCopy={handleUpdatePageCopy}
               />
@@ -958,6 +1143,15 @@ export default function App() {
               onSaveBook={canEditHere ? handleSaveBook : undefined}
               onSaveInspiration={handleSaveInspiration}
               onDeleteInspiration={handleDeleteInspiration}
+              pageCopy={pageCopy}
+              onUpdatePageCopy={handleUpdatePageCopy}
+            />
+            <ContactSection
+              author={siteData.author}
+              contactSettings={siteData.contactSettings}
+              isEditMode={effectiveEditMode}
+              onUpdateSettings={handleUpdateContactSettings}
+              onUpdateAuthor={handleUpdateAuthor}
               pageCopy={pageCopy}
               onUpdatePageCopy={handleUpdatePageCopy}
             />
@@ -1057,6 +1251,7 @@ export default function App() {
             onSelectBlogPost={handleSelectBlogPost}
             pageCopy={pageCopy}
             onUpdatePageCopy={handleUpdatePageCopy}
+            onOpenExtras={() => handleNavigate('books', 'extras')}
           />
         </Suspense>
       )}

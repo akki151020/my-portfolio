@@ -1,11 +1,53 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import path from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+function splitReviewsDataPlugin(): Plugin {
+  const rootDir = import.meta.dirname;
+  const siteContentPath = path.resolve(rootDir, 'src/data/siteContent.json');
+
+  return {
+    name: 'split-reviews-data',
+    enforce: 'pre',
+    transform(_code, id, options) {
+      if (options?.ssr) return null;
+      const cleanId = id.split('?')[0].replace(/\\/g, '/');
+
+      if (cleanId.endsWith('/src/data/initialData.ts')) {
+        this.addWatchFile(siteContentPath);
+        const parsed = JSON.parse(fs.readFileSync(siteContentPath, 'utf-8')) as Record<
+          string,
+          unknown
+        >;
+        const stripped = { ...parsed, reviews: [] };
+        return {
+          code: `export const INITIAL_SITE_DATA = ${JSON.stringify(stripped)};\n`,
+          map: null,
+        };
+      }
+
+      if (cleanId.endsWith('/src/data/reviewsChunk.ts')) {
+        this.addWatchFile(siteContentPath);
+        const parsed = JSON.parse(fs.readFileSync(siteContentPath, 'utf-8')) as {
+          reviews?: unknown[];
+        };
+        const reviews = Array.isArray(parsed.reviews) ? parsed.reviews : [];
+        return {
+          code: `export const BUNDLED_REVIEWS = ${JSON.stringify(reviews)};\n`,
+          map: null,
+        };
+      }
+
+      return null;
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [splitReviewsDataPlugin(), react(), tailwindcss()],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),

@@ -1451,3 +1451,34 @@ test('Google Image Metadata compliance: every ImageObject includes license, acqu
   assert.ok(termsHtml.includes('Official Photograph, Cover Art &amp; Press Image License'));
   assert.ok(termsHtml.includes(INITIAL_SITE_DATA.contactSettings.email));
 });
+
+test('Knowledge Panel audit: deduplicated portrait/hero Blogger crop, clean author bio & education, and authentic extras/contact data', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
+
+  // Author bio & education should have zero leftover placeholder template text
+  const bioCombined = [
+    INITIAL_SITE_DATA.author.shortBio,
+    ...(INITIAL_SITE_DATA.author.bioParagraphs || []),
+    ...(INITIAL_SITE_DATA.author.education || []).map((e) => `${e.degree} ${e.field} ${e.institution}`),
+    ...(INITIAL_SITE_DATA.author.knowledgeFaqs || []).map((f) => `${f.question} ${f.answer}`),
+  ].join(' ');
+
+  assert.equal(/Ali Hazelwood|University of Texas|San Antonio|Berkley|Women in STEM/i.test(bioCombined), false);
+  assert.equal(INITIAL_SITE_DATA.author.languages, 'English, Hindi, Marathi');
+
+  // Default INITIAL_SITE_DATA uses same 44.png under s1152 and s1600 crops -> #author-hero must not duplicate portrait
+  const homeSchema = generateSchemaGraph(INITIAL_SITE_DATA, baseUrl, 'home') as {
+    '@graph': Array<any>;
+  };
+  const person = homeSchema['@graph'].find((n) => n['@id'] === `${baseUrl}/#author`);
+  assert.ok(person);
+  assert.equal(
+    person.image.some((img: any) => img['@id'] === `${baseUrl}/#author-hero`),
+    false,
+    'Same Blogger image in different size crops must not emit duplicate #author-hero ImageObject'
+  );
+  assert.deepEqual(person.knowsLanguage, ['English', 'Hindi', 'Marathi']);
+  assert.equal(person.parents, undefined);
+  assert.equal(person.parent?.length, 2);
+});
+

@@ -90,7 +90,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
       >
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 text-zinc-400 hover:text-zinc-900 transition-colors focus:outline-hidden"
+          className="absolute top-5 right-5 p-2 text-zinc-600 hover:text-zinc-900 transition-colors focus:outline-hidden cursor-pointer"
           aria-label="Close review modal"
         >
           <X className="w-5 h-5" />
@@ -98,7 +98,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
 
         {submitted ? (
           <div className="py-12 text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-12 h-12 mx-auto rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
               <CheckCircle2 className="w-7 h-7" />
             </div>
             <h3 className="font-serif text-2xl tracking-tight text-zinc-900">
@@ -111,14 +111,14 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs uppercase tracking-widest font-mono text-zinc-500 bg-zinc-100 mb-2">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs uppercase tracking-widest font-mono text-zinc-700 bg-zinc-100 mb-2">
                 Open to all readers &bull; No sign-in needed
               </div>
               <h2 id="review-modal-title" className="font-serif text-2xl sm:text-3xl text-zinc-900 tracking-tight">
                 Leave a Reader Review
               </h2>
-              <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-                Share your honest reading experience, favorite tropes, and thoughts on the story.
+              <p className="text-xs sm:text-sm text-zinc-600 mt-1">
+                Share your honest reading experience, favorite scenes, and thoughts on the story.
               </p>
             </div>
 
@@ -130,14 +130,14 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
 
             {/* Book Selector */}
             <div className="space-y-1.5">
-              <label htmlFor="review-book" className="block text-xs uppercase tracking-widest font-mono text-zinc-500">
+              <label htmlFor="review-book" className="block text-xs uppercase tracking-widest font-mono text-zinc-700">
                 Book Title *
               </label>
               <select
                 id="review-book"
                 value={selectedBookId}
                 onChange={(e) => setSelectedBookId(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 text-zinc-900 focus:outline-hidden focus:border-zinc-900"
+                className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-zinc-300 text-zinc-900 focus:outline-hidden focus:border-zinc-900"
               >
                 {books.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -149,7 +149,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
 
             {/* Interactive Star Rating */}
             <div className="space-y-1.5">
-              <label className="block text-xs uppercase tracking-widest font-mono text-zinc-500">
+              <label className="block text-xs uppercase tracking-widest font-mono text-zinc-700">
                 Your Rating *
               </label>
               <div className="flex items-center gap-2">
@@ -163,21 +163,21 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                         onClick={() => setRating(star)}
                         onMouseEnter={() => setHoverRating(star)}
                         onMouseLeave={() => setHoverRating(null)}
-                        className="p-1 text-zinc-300 hover:text-amber-500 transition-colors focus:outline-hidden"
+                        className="p-1.5 text-zinc-400 hover:text-amber-500 transition-colors focus:outline-hidden cursor-pointer"
                         aria-label={`${star} star${star > 1 ? 's' : ''}`}
                       >
                         <Star
                           className={`w-7 h-7 ${
                             active
                               ? 'text-amber-500 fill-amber-500'
-                              : 'text-zinc-200'
+                              : 'text-zinc-300'
                           }`}
                         />
                       </button>
                     );
                   })}
                 </div>
-                <span className="text-xs font-mono text-zinc-600 pl-2">
+                <span className="text-xs font-mono text-zinc-700 pl-2">
                   {rating} of 5 stars
                 </span>
               </div>
@@ -185,66 +185,66 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
 
             {/* Reviewer Name */}
             <div className="space-y-1.5">
-              <label htmlFor="reviewer-name" className="block text-xs uppercase tracking-widest font-mono text-zinc-500">
+              <label htmlFor="reviewer-name" className="block text-xs uppercase tracking-widest font-mono text-zinc-700">
                 Your Name / Reader Handle *
               </label>
               <input
                 id="reviewer-name"
                 type="text"
-                placeholder="e.g. Maya Lin or Bookworm24 (No signup needed)"
+                placeholder="e.g. Aarav K. or Bookworm24 (No signup needed)"
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 text-zinc-900 focus:outline-hidden focus:border-zinc-900"
+                className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-zinc-300 text-zinc-900 placeholder:text-zinc-600 focus:outline-hidden focus:border-zinc-900"
                 required
               />
             </div>
 
             {/* Review Title */}
             <div className="space-y-1.5">
-              <label htmlFor="review-title" className="block text-xs uppercase tracking-widest font-mono text-zinc-500">
+              <label htmlFor="review-title" className="block text-xs uppercase tracking-widest font-mono text-zinc-700">
                 Review Headline (Optional)
               </label>
               <input
                 id="review-title"
                 type="text"
-                placeholder="e.g. The academic rivals-to-lovers gold standard!"
+                placeholder="e.g. Heartfelt banter and gripping suspense!"
                 value={reviewTitle}
                 onChange={(e) => setReviewTitle(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 text-zinc-900 focus:outline-hidden focus:border-zinc-900"
+                className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-zinc-300 text-zinc-900 placeholder:text-zinc-600 focus:outline-hidden focus:border-zinc-900"
               />
             </div>
 
             {/* Review Content */}
             <div className="space-y-1.5">
-              <label htmlFor="review-content" className="block text-xs uppercase tracking-widest font-mono text-zinc-500">
+              <label htmlFor="review-content" className="block text-xs uppercase tracking-widest font-mono text-zinc-700">
                 Review Text *
               </label>
               <textarea
                 id="review-content"
                 rows={4}
-                placeholder="What did you love about the characters, banter, science, or tropes? Share what other readers should know."
+                placeholder="What did you enjoy about the characters, pacing, dialogue, or twists?"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 text-zinc-900 focus:outline-hidden focus:border-zinc-900 resize-y"
+                className="w-full px-3 py-2 text-sm bg-white border border-zinc-300 text-zinc-900 placeholder:text-zinc-600 focus:outline-hidden focus:border-zinc-900 resize-y"
                 required
               />
             </div>
 
             <div className="pt-2 flex items-center justify-between border-t border-zinc-100">
-              <p className="text-[11px] text-zinc-400 font-mono">
+              <p className="text-[11px] text-zinc-600 font-mono">
                 Public reader community
               </p>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-xs uppercase tracking-widest font-mono text-zinc-600 hover:text-zinc-900"
+                  className="px-4 py-2 min-h-[36px] text-xs uppercase tracking-widest font-mono text-zinc-700 hover:text-zinc-950 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs uppercase tracking-widest font-mono bg-zinc-900 text-white hover:bg-zinc-800 transition-colors shadow-xs"
+                  className="px-5 py-2 min-h-[36px] text-xs uppercase tracking-widest font-mono bg-zinc-900 text-white hover:bg-zinc-800 transition-colors shadow-xs cursor-pointer"
                 >
                   Submit Review
                 </button>

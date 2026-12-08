@@ -8,6 +8,7 @@ interface NewsletterBannerProps {
   isEditMode: boolean;
   onEditAuthor?: () => void;
   onUpdateAuthor?: (updates: Partial<AuthorProfile>) => void;
+  onNavigate?: (page: 'home' | 'about' | 'books' | 'blogs' | 'gallery', hash?: string) => void;
   pageCopy?: Record<string, string>;
   onUpdatePageCopy?: (key: string, value: string) => void;
 }
@@ -17,21 +18,36 @@ export const NewsletterBanner: React.FC<NewsletterBannerProps> = ({
   isEditMode,
   onEditAuthor,
   onUpdateAuthor,
+  onNavigate,
   pageCopy = {},
   onUpdatePageCopy,
 }) => {
   const [email, setEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !email.includes('@')) {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setError('Please provide a valid email address.');
       return;
     }
     setError('');
-    setIsSubscribed(true);
+    setIsSubmitting(true);
+    try {
+      if (typeof fetch !== 'undefined') {
+        await fetch('/api/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: cleanEmail }),
+        }).catch(() => {});
+      }
+      setIsSubscribed(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -67,18 +83,34 @@ export const NewsletterBanner: React.FC<NewsletterBannerProps> = ({
         />
 
         {isSubscribed ? (
-          <div className="pt-4 flex items-center justify-center gap-2 text-xs text-stone-800">
-            <CheckCircle2 className="w-4 h-4 text-stone-900" />
-            <EditableText
-              value={
-                pageCopy.newsletterSuccessText ||
-                'Thank you for subscribing! Check your inbox for updates.'
-              }
-              onSave={(next) => onUpdatePageCopy?.('newsletterSuccessText', next)}
-              isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
-              as="span"
-              ariaLabel="Newsletter confirmation text"
-            />
+          <div className="pt-4 space-y-3">
+            <div className="flex items-center justify-center gap-2 text-xs text-stone-800">
+              <CheckCircle2 className="w-4 h-4 text-stone-900 shrink-0" />
+              <EditableText
+                value={
+                  pageCopy.newsletterSuccessText ||
+                  'Thank you for subscribing! Check your inbox for updates.'
+                }
+                onSave={(next) => onUpdatePageCopy?.('newsletterSuccessText', next)}
+                isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
+                as="span"
+                ariaLabel="Newsletter confirmation text"
+              />
+            </div>
+            <div>
+              <a
+                href="/books#extras"
+                onClick={(e) => {
+                  if (!onNavigate || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  onNavigate('books', 'extras');
+                }}
+                className="py-2 px-3 inline-flex items-center gap-1.5 text-xs font-medium text-stone-900 underline underline-offset-4 hover:text-stone-600 cursor-pointer"
+              >
+                <span>Open Bonus Chapters &amp; Book Club Kit</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="pt-4 max-w-md mx-auto space-y-2">
@@ -91,11 +123,11 @@ export const NewsletterBanner: React.FC<NewsletterBannerProps> = ({
                   if (error) setError('');
                 }}
                 placeholder="Your email address"
-                className="flex-1 px-3 py-2.5 text-xs bg-white border border-stone-200 rounded text-stone-900 placeholder:text-stone-600 focus:outline-hidden focus:border-stone-900 transition-colors"
+                className="flex-1 min-h-[40px] px-3 py-2.5 text-xs bg-white border border-stone-300 rounded text-stone-900 placeholder:text-stone-600 focus:outline-hidden focus:border-stone-900 transition-colors"
                 aria-label="Email address"
               />
               {isEditMode && onUpdatePageCopy ? (
-                <div className="px-4 py-2.5 bg-stone-900 text-white text-xs font-medium rounded flex items-center gap-1.5 shrink-0">
+                <div className="px-4 py-2.5 min-h-[40px] bg-stone-900 text-white text-xs font-medium rounded flex items-center gap-1.5 shrink-0">
                   <EditableText
                     value={pageCopy.newsletterButtonLabel || 'Join'}
                     onSave={(next) => onUpdatePageCopy('newsletterButtonLabel', next)}
@@ -105,6 +137,7 @@ export const NewsletterBanner: React.FC<NewsletterBannerProps> = ({
                   />
                   <button
                     type="submit"
+                    disabled={isSubmitting}
                     aria-label="Submit newsletter email"
                     className="hover:opacity-80 cursor-pointer"
                   >
@@ -114,14 +147,15 @@ export const NewsletterBanner: React.FC<NewsletterBannerProps> = ({
               ) : (
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium rounded transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                  disabled={isSubmitting}
+                  className="px-5 py-2.5 min-h-[40px] bg-stone-900 hover:bg-stone-800 disabled:opacity-70 text-white text-xs font-medium rounded transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                 >
-                  <span>{pageCopy.newsletterButtonLabel || 'Join'}</span>
+                  <span>{isSubmitting ? 'Joining...' : pageCopy.newsletterButtonLabel || 'Join'}</span>
                   <ArrowRight className="w-3 h-3" />
                 </button>
               )}
             </div>
-            {error && <p className="text-xs text-red-600 text-left pl-1">{error}</p>}
+            {error && <p className="text-xs text-red-700 text-left pl-1">{error}</p>}
             <EditableText
               value={pageCopy.newsletterDisclaimer || 'No spam. Unsubscribe anytime.'}
               onSave={(next) => onUpdatePageCopy?.('newsletterDisclaimer', next)}

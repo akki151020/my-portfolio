@@ -112,11 +112,25 @@ export const Footer: React.FC<FooterProps> = ({
                 key={link.id}
                 href={getPagePath(link.id)}
                 onClick={(e) => handleNavLink(e, link.id)}
-                className="py-1.5 px-1 inline-flex items-center hover:text-stone-950 transition-colors cursor-pointer"
+                className="py-2 px-1 min-h-[36px] inline-flex items-center hover:text-stone-950 transition-colors cursor-pointer"
               >
                 {link.label}
               </a>
             ))}
+            <a
+              href="/about#contact"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onNavigate('about');
+                setTimeout(() => {
+                  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                }, 140);
+              }}
+              className="py-2 px-1 min-h-[36px] inline-flex items-center hover:text-stone-950 transition-colors cursor-pointer"
+            >
+              Contact &amp; Press
+            </a>
           </nav>
         </div>
 
@@ -144,7 +158,7 @@ export const Footer: React.FC<FooterProps> = ({
                     target="_blank"
                     rel="me noopener noreferrer"
                     itemProp="sameAs"
-                    className="py-1.5 text-stone-700 hover:text-stone-950 inline-flex items-center gap-1 transition-colors underline underline-offset-4"
+                    className="py-2 min-h-[36px] text-stone-700 hover:text-stone-950 inline-flex items-center gap-1 transition-colors underline underline-offset-4"
                   >
                     <span>{link.label}</span>
                     <ExternalLink className="w-2.5 h-2.5 text-stone-600" aria-hidden="true" />
@@ -191,7 +205,7 @@ export const Footer: React.FC<FooterProps> = ({
                 ) : (
                   <a
                     href={`mailto:${contactSettings.email.trim()}`}
-                    className="py-1.5 inline-block hover:text-stone-950 underline underline-offset-4 transition-colors"
+                    className="py-2 min-h-[36px] inline-flex items-center hover:text-stone-950 underline underline-offset-4 transition-colors"
                   >
                     {contactSettings.email.trim()}
                   </a>
@@ -206,7 +220,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={openEditor}
-                  className="text-stone-700 hover:text-stone-950 underline underline-offset-4 inline-flex items-center gap-1 cursor-pointer"
+                  className="py-2 min-h-[36px] text-stone-700 hover:text-stone-950 underline underline-offset-4 inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Edit3 className="w-3 h-3" />
                   <span>Edit Legal & Footer</span>
@@ -237,7 +251,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <a
                   href={getPagePath('terms')}
                   onClick={(e) => handleNavLink(e, 'terms')}
-                  className="py-1.5 px-1 inline-flex items-center hover:text-stone-950 transition-colors cursor-pointer"
+                  className="py-2 px-1 min-h-[36px] inline-flex items-center hover:text-stone-950 transition-colors cursor-pointer"
                 >
                   {pageCopy.footerTermsLabel || 'Terms of Use'}
                 </a>
@@ -245,7 +259,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <a
                   href={getPagePath('privacy')}
                   onClick={(e) => handleNavLink(e, 'privacy')}
-                  className="py-1.5 px-1 inline-flex items-center hover:text-stone-950 transition-colors cursor-pointer"
+                  className="py-2 px-1 min-h-[36px] inline-flex items-center hover:text-stone-950 transition-colors cursor-pointer"
                 >
                   {pageCopy.footerPrivacyLabel || 'Privacy Policy'}
                 </a>

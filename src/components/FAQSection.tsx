@@ -106,7 +106,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
               <EditableText
                 value={
                   publisherNote ||
-                  `${authorName}'s catalog is officially published worldwide by Berkley, an imprint of Penguin Random House LLC. Audiobooks are produced and distributed by Penguin Audio.`
+                  `${authorName}'s books are published by HarperCollins India, Penguin Random House India, Rupa Publications India, and Namya Press.`
                 }
                 onSave={(next) => onUpdateSettings?.({ publisherNote: next })}
                 isEditMode={isEditMode && Boolean(onUpdateSettings)}
@@ -159,7 +159,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => toggle(idx)}
-                        className="p-1 text-zinc-400 hover:text-zinc-900 cursor-pointer shrink-0"
+                        className="p-2 text-zinc-600 hover:text-zinc-900 cursor-pointer shrink-0"
                         aria-label={isOpen ? 'Collapse answer' : 'Expand answer'}
                         aria-expanded={isOpen}
                       >
@@ -174,7 +174,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => toggle(idx)}
-                      className="flex-1 text-left flex items-center justify-between gap-4 group focus:outline-hidden cursor-pointer"
+                      className="py-1 flex-1 text-left flex items-center justify-between gap-4 group focus:outline-hidden cursor-pointer"
                       aria-expanded={isOpen}
                     >
                       <span
@@ -183,7 +183,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                         {item.question}
                       </span>
                       <ChevronDown
-                        className={`w-5 h-5 text-zinc-400 group-hover:text-zinc-900 transition-transform duration-200 shrink-0 ${
+                        className={`w-5 h-5 text-zinc-600 group-hover:text-zinc-900 transition-transform duration-200 shrink-0 ${
                           isOpen ? 'rotate-180 text-zinc-900' : ''
                         }`}
                       />

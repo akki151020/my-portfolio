@@ -126,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({
                 href={getPagePath(link.id)}
                 onClick={(e) => handleNavClick(e, link.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`transition-colors whitespace-nowrap shrink-0 py-2 px-1 border-b cursor-pointer ${
+                className={`transition-colors whitespace-nowrap shrink-0 py-2 px-1 min-h-[36px] inline-flex items-center border-b cursor-pointer ${
                   isActive
                     ? 'border-stone-900 text-stone-900 font-semibold'
                     : 'border-transparent text-stone-600 hover:text-stone-950'

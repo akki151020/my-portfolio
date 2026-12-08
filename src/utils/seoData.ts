@@ -752,8 +752,13 @@ export function generateSchemaGraph(
     author: creatorPersonRef,
   };
 
+  const normalizeAssetIdentity = (assetUrl: string): string =>
+    assetUrl
+      .replace(/\/(?:[wsh]\d+[^/]*|p-k-no-nu)\/([^/?#]+)$/i, '/$1')
+      .replace(/=[wsh]\d+[^/?#]*$/i, '');
+
   const heroImageObject =
-    hasUsableHeroImg && heroUrl !== portraitUrl
+    hasUsableHeroImg && normalizeAssetIdentity(heroUrl) !== normalizeAssetIdentity(portraitUrl)
       ? {
           '@type': 'ImageObject',
           '@id': `${baseUrl}/#author-hero`,

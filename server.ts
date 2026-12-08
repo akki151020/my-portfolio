@@ -175,10 +175,6 @@ export async function createApp() {
       .trim()
       .toLowerCase()
       .replace(/:\d+$/, '');
-    if (reqHost === 'abhishekmorkhade.in') {
-      res.redirect(301, `${DEFAULT_SITE_URL}${req.originalUrl || '/'}`);
-      return;
-    }
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
@@ -187,11 +183,28 @@ export async function createApp() {
     if (isProdEnv || fwdProto === 'https') {
       res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
     }
+    const isStudioPreviewHost =
+      !reqHost ||
+      reqHost === 'localhost' ||
+      reqHost === '127.0.0.1' ||
+      reqHost.endsWith('.run.app') ||
+      reqHost.endsWith('.google.com') ||
+      reqHost.endsWith('.googleusercontent.com');
     if (isProdEnv) {
+      if (!isStudioPreviewHost) {
+        res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+      }
+      const frameAncestors = isStudioPreviewHost
+        ? "frame-ancestors 'self' https://aistudio.google.com https://*.google.com;"
+        : "frame-ancestors 'self';";
       res.setHeader(
         'Content-Security-Policy',
-        "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self' https://aistudio.google.com https://*.google.com; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https:;"
+        `default-src 'self'; base-uri 'none'; object-src 'none'; ${frameAncestors} script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https:; require-trusted-types-for 'script'; trusted-types schema-ld-json;`
       );
+    }
+    if (reqHost === 'abhishekmorkhade.in') {
+      res.redirect(301, `${DEFAULT_SITE_URL}${req.originalUrl || '/'}`);
+      return;
     }
     next();
   });
@@ -333,6 +346,84 @@ export async function createApp() {
     res.json({ ok: true, review: newReview, updatedAt: activeSiteData.updatedAt });
   });
 
+  app.post('/api/newsletter', (req, res) => {
+    const body = req.body as { email?: string } | null;
+    const rawEmail = String(body?.email || '').trim().toLowerCase();
+    if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+      res.status(400).json({ error: 'Please provide a valid email address.' });
+      return;
+    }
+
+    const subscribersPath = '/tmp/author_newsletter_v1.json';
+    let list: Array<{ email: string; subscribedAt: string }> = [];
+    try {
+      if (fs.existsSync(subscribersPath)) {
+        const parsed = JSON.parse(fs.readFileSync(subscribersPath, 'utf-8'));
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    } catch {
+      list = [];
+    }
+
+    const alreadyExists = list.some((entry) => entry.email === rawEmail);
+    if (!alreadyExists) {
+      list.unshift({ email: rawEmail, subscribedAt: new Date().toISOString() });
+      writeFileIfChanged(subscribersPath, JSON.stringify(list.slice(0, 5000), null, 2));
+    }
+
+    res.json({ ok: true, alreadySubscribed: alreadyExists });
+  });
+
+  app.post('/api/contact', (req, res) => {
+    const body = req.body as {
+      name?: string;
+      email?: string;
+      subject?: string;
+      message?: string;
+    } | null;
+
+    const name = String(body?.name || '').trim();
+    const email = String(body?.email || '').trim();
+    const subject = String(body?.subject || 'general').trim();
+    const message = String(body?.message || '').trim();
+
+    if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
+      res.status(400).json({ error: 'Please complete your name, valid email, and message.' });
+      return;
+    }
+
+    const inquiriesPath = '/tmp/author_inquiries_v1.json';
+    let list: Array<{
+      id: string;
+      name: string;
+      email: string;
+      subject: string;
+      message: string;
+      submittedAt: string;
+    }> = [];
+    try {
+      if (fs.existsSync(inquiriesPath)) {
+        const parsed = JSON.parse(fs.readFileSync(inquiriesPath, 'utf-8'));
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    } catch {
+      list = [];
+    }
+
+    const entry = {
+      id: 'inq-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      name: name.slice(0, 120),
+      email: email.slice(0, 180),
+      subject: subject.slice(0, 60),
+      message: message.slice(0, 4000),
+      submittedAt: new Date().toISOString(),
+    };
+    list.unshift(entry);
+    writeFileIfChanged(inquiriesPath, JSON.stringify(list.slice(0, 1000), null, 2));
+
+    res.json({ ok: true, id: entry.id });
+  });
+
   app.get('/robots.txt', (req, res) => {
     const baseUrl = resolveBaseUrl(req);
     sendCompressed(req, res, 200, 'text/plain; charset=utf-8', generateRobotsTxt(baseUrl), 'public, max-age=3600');
@@ -364,7 +455,7 @@ export async function createApp() {
 
   const publicDir = resolveProjectPath('public');
   if (fs.existsSync(publicDir)) {
-    app.use(express.static(publicDir, { index: false, maxAge: '7d' }));
+    app.use(express.static(publicDir, { index: false, redirect: false, maxAge: '7d' }));
   }
 
   let viteServer: Awaited<ReturnType<typeof import('vite')['createServer']>> | null = null;
@@ -373,6 +464,7 @@ export async function createApp() {
     app.use(
       express.static(distDir, {
         index: false,
+        redirect: false,
         maxAge: '1y',
         immutable: true,
       })

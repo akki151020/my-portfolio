@@ -162,12 +162,12 @@ export function mergeSiteDataFields(parsed: Partial<SiteData>): SiteData {
                 ? Math.round(b.customReviewCount)
                 : undefined,
             publisherInfo: b.publisherInfo || initB?.publisherInfo || {
-              name: 'Berkley',
-              parentCompany: 'Penguin Random House LLC',
-              url: 'https://www.penguinrandomhouse.com',
-              imprint: 'Berkley Romance',
-              isbn13: b.isbn || '978-0593336823',
-              publicationCity: 'New York',
+              name: 'HarperCollins India',
+              parentCompany: 'HarperCollins Publishers',
+              url: 'https://harpercollins.co.in',
+              imprint: 'HarperFiction India',
+              isbn13: b.isbn || '',
+              publicationCity: 'New Delhi',
             },
           };
         })
@@ -379,15 +379,10 @@ export function createNewBook(categoryId: string): Book {
       { quote: 'Unputdownable!', source: 'Book Review' }
     ],
     buyLinks: [
-      { retailer: 'Amazon', url: 'https://amazon.com', isPrimary: true },
-      { retailer: 'Barnes & Noble', url: 'https://barnesandnoble.com' },
-      { retailer: 'Kobo', url: 'https://kobo.com' },
-      { retailer: 'Bookshop.org', url: 'https://bookshop.org' }
+      { retailer: 'Amazon', url: 'https://www.amazon.in', isPrimary: true },
+      { retailer: 'Google Play Books', url: 'https://play.google.com/store/books' },
+      { retailer: 'Flipkart', url: 'https://www.flipkart.com' },
     ],
-    excerpt: {
-      title: 'Chapter 1',
-      content: 'The morning sun filtered through the library windows, casting long shadows across the worn wooden study desks...'
-    }
   };
 }
 
@@ -397,12 +392,12 @@ export function syncBookEditionFields(
   publisherUpdates?: Partial<PublisherInfo>
 ): Book {
   const existingPub: PublisherInfo = book.publisherInfo || {
-    name: 'Berkley',
-    parentCompany: 'Penguin Random House LLC',
-    url: 'https://www.penguinrandomhouse.com',
-    imprint: 'Berkley Romance',
+    name: 'HarperCollins India',
+    parentCompany: 'HarperCollins Publishers',
+    url: 'https://harpercollins.co.in',
+    imprint: 'HarperFiction India',
     isbn13: book.isbn || '',
-    publicationCity: 'New York',
+    publicationCity: 'New Delhi',
   };
 
   const mergedPub: PublisherInfo = {

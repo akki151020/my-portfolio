@@ -415,7 +415,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                       )}
 
                       <div className="flex gap-6 items-start">
-                        <div className="w-28 sm:w-32 aspect-3/4 overflow-hidden bg-stone-100 shrink-0 shadow-xs group-hover:opacity-90 transition-opacity">
+                        <div className="w-28 sm:w-32 aspect-2/3 overflow-hidden bg-stone-100 shrink-0 shadow-xs group-hover:opacity-90 transition-opacity">
                           <EditableImage
                             src={book.coverImage || FALLBACK_COVER}
                             fallbackSrc={FALLBACK_COVER}
@@ -425,7 +425,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                             responsiveWidths={[240, 320, 450]}
                             sizes="(max-width: 639px) 112px, 128px"
                             width={320}
-                            height={427}
+                            height={480}
                             isEditMode={isEditMode && Boolean(onSaveBook)}
                             onSave={(nextUrl) => onSaveBook?.({ ...book, coverImage: nextUrl })}
                             onReaderClick={() => onSelectBook(book)}
@@ -445,7 +445,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                             />
                             <span className="text-zinc-300" aria-hidden="true">·</span>
                             <EditableText
-                              value={book.publisherInfo?.name || 'Berkley'}
+                              value={book.publisherInfo?.name || 'HarperCollins India'}
                               onSave={(next) =>
                                 onSaveBook?.(syncBookEditionFields(book, {}, { name: next }))
                               }
@@ -620,7 +620,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                                   onSelectBook(book);
                                 }}
                                 aria-label={`${pageCopy.booksDetailsCta || 'Book & Publisher Details'} — ${book.title.trim()}`}
-                                className="py-1.5 text-xs text-zinc-900 hover:text-zinc-600 font-mono uppercase tracking-wider underline underline-offset-4 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                                className="py-2 min-h-[36px] text-xs text-zinc-900 hover:text-zinc-600 font-mono uppercase tracking-wider underline underline-offset-4 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                               >
                                 <span>{pageCopy.booksDetailsCta || 'Book & Publisher Details'}</span>
                                 <ExternalLink className="w-3 h-3 opacity-60 shrink-0" aria-hidden="true" />
@@ -694,7 +694,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   aria-label={`${link.retailer.trim()} — ${book.title.trim()}`}
-                                  className="py-1.5 px-1 inline-flex items-center text-zinc-800 hover:text-zinc-600 transition-colors"
+                                  className="py-2 px-1.5 min-h-[36px] inline-flex items-center text-zinc-800 hover:text-zinc-600 transition-colors"
                                 >
                                   {link.retailer}
                                 </a>
@@ -723,7 +723,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={`${book.publisherInfo?.name?.trim() || 'Official Publisher'} — ${book.title.trim()}`}
-                              className="py-1.5 px-1 inline-flex items-center hover:text-zinc-900 underline underline-offset-2"
+                              className="py-2 px-1.5 min-h-[36px] inline-flex items-center hover:text-zinc-900 underline underline-offset-2"
                             >
                               {book.publisherInfo?.name?.trim() || 'Official Publisher'}
                             </a>
@@ -748,7 +748,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-10">
                 {catBooks.map((book) => (
                   <div key={book.id} className="group relative flex flex-col">
-                    <div className="w-full aspect-3/4 overflow-hidden bg-stone-100 shadow-xs group-hover:opacity-90 transition-opacity">
+                    <div className="w-full aspect-2/3 overflow-hidden bg-stone-100 shadow-xs group-hover:opacity-90 transition-opacity">
                       <EditableImage
                         src={book.coverImage || FALLBACK_COVER}
                         fallbackSrc={FALLBACK_COVER}
@@ -758,7 +758,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                         responsiveWidths={[320, 450, 600]}
                         sizes="(max-width: 639px) 44vw, 270px"
                         width={450}
-                        height={600}
+                        height={675}
                         isEditMode={isEditMode && Boolean(onSaveBook)}
                         onSave={(nextUrl) => onSaveBook?.({ ...book, coverImage: nextUrl })}
                         onReaderClick={() => onSelectBook(book)}
@@ -804,7 +804,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                               e.preventDefault();
                               onSelectBook(book);
                             }}
-                            className="hover:text-stone-600 transition-colors text-left line-clamp-1 cursor-pointer block w-full"
+                            className="py-1 hover:text-stone-600 transition-colors text-left line-clamp-2 cursor-pointer block w-full"
                           >
                             {book.title}
                           </a>
@@ -818,7 +818,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
                               e.preventDefault();
                               onSelectBook(book);
                             }}
-                            className="hover:text-stone-600 transition-colors text-left line-clamp-1 cursor-pointer block w-full"
+                            className="py-1 hover:text-stone-600 transition-colors text-left line-clamp-2 cursor-pointer block w-full"
                           >
                             {book.title}
                           </a>

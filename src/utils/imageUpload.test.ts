@@ -27,8 +27,8 @@ test('optimizeImageDeliveryUrl downsizes Amazon media CDN URLs', () => {
   const amazonSy =
     'https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/81KGYU--YTL._SY522_.jpg';
 
-  assert.ok(optimizeImageDeliveryUrl(amazonSl, 320).endsWith('/711AZlgMywL._SL320_.jpg'));
-  assert.ok(optimizeImageDeliveryUrl(amazonSy, 320).endsWith('/81KGYU--YTL._SL320_.jpg'));
+  assert.ok(optimizeImageDeliveryUrl(amazonSl, 320).endsWith('/711AZlgMywL._SX320_.jpg'));
+  assert.ok(optimizeImageDeliveryUrl(amazonSy, 320).endsWith('/81KGYU--YTL._SX320_.jpg'));
 });
 
 test('optimizeImageDeliveryUrl leaves local, data, blob, and non-CDN URLs unchanged', () => {

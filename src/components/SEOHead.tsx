@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { SiteData, PageId } from '../types';
 import {
   generateSchemaGraph,
@@ -8,12 +8,14 @@ import {
   buildAuthorProfileLinks,
 } from '../utils/seoData';
 import { DEFAULT_AUTHOR_PORTRAIT_URL } from '../utils/authorData';
+import { assignJsonLdScriptText } from '../utils/trustedTypes';
 
 interface SEOHeadProps {
   siteData: SiteData;
   activeSection: string;
   selectedBookId?: string;
   selectedPostId?: string;
+  reviewsReady?: boolean;
 }
 
 export const SEOHead: React.FC<SEOHeadProps> = ({
@@ -21,7 +23,12 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   activeSection,
   selectedBookId,
   selectedPostId,
+  reviewsReady = true,
 }) => {
+  const initialSchemaPathRef = useRef<string | null>(
+    typeof window !== 'undefined' ? window.location.pathname : null
+  );
+
   useEffect(() => {
     const baseUrl = window.location.origin;
     const bookFromPath = parseBookSlugFromPath(window.location.pathname, siteData.books);
@@ -123,23 +130,32 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       document.head.appendChild(meLink);
     }
 
-    // 4. Update Schema.org JSON-LD structured data graph
+    // 4. Update Schema.org JSON-LD structured data graph via Trusted Types
     let scriptTag = document.getElementById('schema-ld-json') as HTMLScriptElement | null;
-    if (!scriptTag) {
-      scriptTag = document.createElement('script');
-      scriptTag.id = 'schema-ld-json';
-      scriptTag.type = 'application/ld+json';
-      document.head.appendChild(scriptTag);
+    const hasInitialSsrSchema =
+      Boolean(scriptTag?.textContent && scriptTag.textContent.trim().length > 0) &&
+      !reviewsReady &&
+      (siteData.reviews?.length || 0) === 0 &&
+      window.location.pathname === initialSchemaPathRef.current;
+
+    if (!hasInitialSsrSchema) {
+      if (!scriptTag) {
+        scriptTag = document.createElement('script');
+        scriptTag.id = 'schema-ld-json';
+        scriptTag.type = 'application/ld+json';
+        document.head.appendChild(scriptTag);
+      }
+      const schemaGraph = generateSchemaGraph(
+        siteData,
+        baseUrl,
+        effectivePage,
+        focusedBookId,
+        focusedPostId
+      );
+      assignJsonLdScriptText(scriptTag, JSON.stringify(schemaGraph));
+      initialSchemaPathRef.current = null;
     }
-    const schemaGraph = generateSchemaGraph(
-      siteData,
-      baseUrl,
-      effectivePage,
-      focusedBookId,
-      focusedPostId
-    );
-    scriptTag.textContent = JSON.stringify(schemaGraph);
-  }, [siteData, activeSection, selectedBookId, selectedPostId]);
+  }, [siteData, activeSection, selectedBookId, selectedPostId, reviewsReady]);
 
   return null;
 };

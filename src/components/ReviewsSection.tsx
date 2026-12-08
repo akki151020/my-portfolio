@@ -82,7 +82,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
   }, [filteredReviews]);
 
   return (
-    <section id="reviews" className="py-20 sm:py-28 border-b border-zinc-200 bg-zinc-50/50">
+    <section id="reviews" className="scroll-mt-24 py-20 sm:py-28 border-b border-zinc-200 bg-zinc-50/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
@@ -216,7 +216,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
-                  <div className="w-12 text-right text-zinc-500">
+                  <div className="w-12 text-right text-zinc-600">
                     {percentage}%
                   </div>
                 </div>
@@ -325,7 +325,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                 ? 'No reviews yet for this title.'
                 : 'No reviews match your search.'}
             </p>
-            <p className="text-xs font-mono text-zinc-500 mt-1">
+            <p className="text-xs font-mono text-zinc-600 mt-1">
               {filteredReviews.length === 0
                 ? 'Be the first reader to leave a rating and share your thoughts!'
                 : 'Try a different reader name, keyword, or clear your search filter.'}
@@ -423,7 +423,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                             />
                           )
                         )}
-                        <span className="text-xs font-mono text-zinc-500 ml-1.5">
+                        <span className="text-xs font-mono text-zinc-600 ml-1.5">
                           {review.rating}.0
                         </span>
                       </div>
@@ -452,7 +452,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                               e.preventDefault();
                               onSelectBook(matchedBook, 'reviews');
                             }}
-                            className="inline-flex items-center py-1 text-[11px] font-mono uppercase tracking-wider text-zinc-700 hover:text-zinc-950 underline underline-offset-4 mb-1"
+                            className="inline-flex items-center py-1.5 min-h-[36px] text-[11px] font-mono uppercase tracking-wider text-zinc-700 hover:text-zinc-950 underline underline-offset-4 mb-1"
                           >
                             {review.bookTitle}
                           </a>

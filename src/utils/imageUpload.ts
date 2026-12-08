@@ -142,10 +142,10 @@ export function optimizeImageDeliveryUrl(
     return parsed.toString();
   }
 
-  // Amazon Media CDN: replace ._SL1500_. / ._SY522_. with ._SL<width>_.
+  // Amazon Media CDN: replace ._SL1500_. / ._SY522_. with width-constrained ._SX<width>_.
   if (hostname.endsWith('media-amazon.com') || hostname.endsWith('ssl-images-amazon.com')) {
     if (AMAZON_SIZE_RE.test(parsed.pathname)) {
-      parsed.pathname = parsed.pathname.replace(AMAZON_SIZE_RE, `._SL${width}_.`);
+      parsed.pathname = parsed.pathname.replace(AMAZON_SIZE_RE, `._SX${width}_.`);
       return parsed.toString();
     }
     return parsed.toString();

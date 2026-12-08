@@ -180,7 +180,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 e.preventDefault();
                 onNavigate(hero.secondaryCtaPage);
               }}
-              className="px-6 py-3 border border-stone-300 text-stone-800 text-xs uppercase tracking-[0.16em] font-medium hover:border-stone-900 hover:text-stone-950 transition-colors cursor-pointer"
+              className="px-6 py-3 min-h-[44px] border border-stone-300 text-stone-800 text-xs uppercase tracking-[0.16em] font-medium hover:border-stone-900 hover:text-stone-950 transition-colors inline-flex items-center cursor-pointer"
             >
               <EditableText
                 value={hero.secondaryCtaLabel}
@@ -312,6 +312,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 sizes="(max-width: 1023px) 92vw, 384px"
                 width={640}
                 height={800}
+                className="w-full h-full object-cover object-top"
                 isEditMode={isEditMode}
                 onSave={(nextUrl) => onUpdateHero({ heroImage: nextUrl })}
                 onSaveMetadata={handleHeroImageMetadataSave}

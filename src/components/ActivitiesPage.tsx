@@ -71,7 +71,7 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
               onSave={(next) => onUpdatePageCopy?.('activitiesKicker', next)}
               isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
               as="span"
-              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-400 inline-block"
+              className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 inline-block"
               ariaLabel="Activities kicker"
             />
             <EditableText
@@ -85,7 +85,7 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
             <EditableText
               value={
                 pageCopy.activitiesSubtext ||
-                'Recent speaking engagements, campus STEM lectures, bookstore conversations, and international reader events.'
+                'Recent speaking engagements, school reading visits, bookstore signings, and craft talks.'
               }
               onSave={(next) => onUpdatePageCopy?.('activitiesSubtext', next)}
               isEditMode={isEditMode && Boolean(onUpdatePageCopy)}
@@ -109,7 +109,7 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-6 text-xs uppercase tracking-wider font-medium text-stone-400">
+        <div className="flex flex-wrap items-center gap-6 text-xs uppercase tracking-wider font-medium text-stone-600">
           {categories.map((cat) => (
             <button
               key={cat}

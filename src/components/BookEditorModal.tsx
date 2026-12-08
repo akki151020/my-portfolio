@@ -272,7 +272,7 @@ export const BookEditorModal: React.FC<BookEditorModalProps> = ({
                 required
                 value={formData.genre}
                 onChange={(e) => setFormData({ ...formData, genre: e.target.value })}
-                placeholder="e.g. Contemporary STEM Romance, Paranormal Fantasy"
+                placeholder="e.g. Contemporary Romance, Crime Thriller, Fantasy"
                 className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-400"
               />
             </div>
@@ -296,7 +296,7 @@ export const BookEditorModal: React.FC<BookEditorModalProps> = ({
                 type="text"
                 value={formData.series || ''}
                 onChange={(e) => setFormData({ ...formData, series: e.target.value })}
-                placeholder="e.g. The STEM Romance Universe #1"
+                placeholder="e.g. Contemporary Romance · #1"
                 className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-400"
               />
             </div>
@@ -341,7 +341,7 @@ export const BookEditorModal: React.FC<BookEditorModalProps> = ({
                   type="text"
                   value={publisher.name || ''}
                   onChange={(e) => updatePublisherField('name', e.target.value)}
-                  placeholder="e.g. Berkley"
+                  placeholder="e.g. HarperCollins India"
                   className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-400"
                 />
               </div>
@@ -351,7 +351,7 @@ export const BookEditorModal: React.FC<BookEditorModalProps> = ({
                   type="text"
                   value={publisher.imprint || ''}
                   onChange={(e) => updatePublisherField('imprint', e.target.value)}
-                  placeholder="e.g. Berkley Romance"
+                  placeholder="e.g. HarperFiction India"
                   className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-400"
                 />
               </div>
@@ -363,7 +363,7 @@ export const BookEditorModal: React.FC<BookEditorModalProps> = ({
                   onChange={(e) =>
                     setFormData((prev) => syncBookEditionFields(prev, { isbn: e.target.value }))
                   }
-                  placeholder="e.g. 978-0593336823"
+                  placeholder="e.g. 978-9334576795"
                   className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-stone-900 font-mono text-[11px] focus:outline-hidden focus:ring-1 focus:ring-stone-400"
                 />
               </div>
@@ -373,7 +373,7 @@ export const BookEditorModal: React.FC<BookEditorModalProps> = ({
                   type="text"
                   value={publisher.parentCompany || ''}
                   onChange={(e) => updatePublisherField('parentCompany', e.target.value)}
-                  placeholder="e.g. Penguin Random House LLC"
+                  placeholder="e.g. HarperCollins Publishers"
                   className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-400"
                 />
               </div>
@@ -383,7 +383,7 @@ export const BookEditorModal: React.FC<BookEditorModalProps> = ({
                   type="text"
                   value={publisher.publicationCity || ''}
                   onChange={(e) => updatePublisherField('publicationCity', e.target.value)}
-                  placeholder="e.g. New York"
+                  placeholder="e.g. New Delhi"
                   className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-stone-900 focus:outline-hidden focus:ring-1 focus:ring-stone-400"
                 />
               </div>

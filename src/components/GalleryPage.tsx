@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { GalleryItem, PageId } from '../types';
-import { DEFAULT_SITE_URL, getPagePath, toIsoDateString } from '../utils/seoData';
+import { getPagePath } from '../utils/seoData';
 import { Plus, Edit, Trash2, ChevronLeft, ChevronRight, X, Save, Upload } from 'lucide-react';
 import { ConfirmModal } from './ConfirmModal';
 import { EditableText } from './EditableText';
@@ -171,12 +171,8 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
   return (
     <section
       id="gallery"
-      itemScope
-      itemType="https://schema.org/ImageGallery"
       className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto"
     >
-      <meta itemProp="name" content={`${authorName} Photo Gallery`} />
-      <link itemProp="url" href={`${DEFAULT_SITE_URL}/gallery`} />
       <div className="space-y-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-200/80 pb-6">
           <div className="max-w-2xl space-y-2">
@@ -243,15 +239,11 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
           ))}
         </div>
 
-        {/* Clean Uncluttered Image Grid with Schema.org ImageObject Microdata */}
+        {/* Clean Uncluttered Image Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {filtered.map((item, idx) => {
             const safeImgSrc =
               resolveImageSrc(item.imageUrl, FALLBACK_GALLERY_IMG) || FALLBACK_GALLERY_IMG;
-            const absoluteImgUrl = /^https?:\/\//i.test(safeImgSrc)
-              ? safeImgSrc
-              : `${DEFAULT_SITE_URL}${safeImgSrc.startsWith('/') ? '' : '/'}${safeImgSrc}`;
-            const isoImgDate = toIsoDateString(item.date);
             const seoAlt = buildGalleryImageAlt({
               title: item.title,
               caption: item.caption,
@@ -264,27 +256,8 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
             return (
               <figure
                 key={item.id}
-                itemProp="associatedMedia"
-                itemScope
-                itemType="https://schema.org/ImageObject"
                 className="group relative space-y-2.5"
               >
-                <meta itemProp="contentUrl" content={absoluteImgUrl} />
-                <meta itemProp="url" content={absoluteImgUrl} />
-                <meta itemProp="name" content={`${item.title} — ${authorName}`} />
-                <meta itemProp="caption" content={item.caption || seoAlt} />
-                <meta itemProp="description" content={seoAlt} />
-                <meta itemProp="creditText" content={authorName} />
-                <meta itemProp="copyrightNotice" content={`© ${new Date().getFullYear()} ${authorName}`} />
-                <link itemProp="license" href={`${DEFAULT_SITE_URL}/terms`} />
-                <link itemProp="acquireLicensePage" href={`${DEFAULT_SITE_URL}/terms`} />
-                <span itemProp="creator" itemScope itemType="https://schema.org/Person">
-                  <meta itemProp="name" content={authorName} />
-                </span>
-                <span itemProp="author" itemScope itemType="https://schema.org/Person">
-                  <meta itemProp="name" content={authorName} />
-                </span>
-                {isoImgDate && <meta itemProp="datePublished" content={isoImgDate} />}
 
                 {isEditMode && (
                   <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
@@ -315,7 +288,6 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                     src={safeImgSrc}
                     fallbackSrc={FALLBACK_GALLERY_IMG}
                     alt={seoAlt}
-                    itemProp="thumbnailUrl"
                     loading="lazy"
                     targetWidth={480}
                     responsiveWidths={[360, 480, 640]}

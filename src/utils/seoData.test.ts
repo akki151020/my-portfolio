@@ -1505,6 +1505,17 @@ test('ReviewsSection emits zero itemReviewed or competing Microdata Review marku
   assert.equal(/itemReviewed/i.test(reviewsSrc), false, 'ReviewsSection must not emit itemReviewed');
   assert.equal(/schema\.org\/Review/i.test(reviewsSrc), false, 'ReviewsSection must not emit standalone Review Microdata');
   assert.equal(/itemReviewed/i.test(indexHtml), false, 'index.html must not emit itemReviewed');
+
+  const heroSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/HeroShowcase.tsx'),
+    'utf8'
+  );
+  const gallerySrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/GalleryPage.tsx'),
+    'utf8'
+  );
+  assert.equal(/schema\.org\/ImageObject/i.test(heroSrc), false, 'HeroShowcase must not duplicate JSON-LD ImageObject via Microdata');
+  assert.equal(/schema\.org\/ImageObject/i.test(gallerySrc), false, 'GalleryPage must not duplicate JSON-LD ImageObject via Microdata');
 });
 
 

@@ -18,6 +18,7 @@ import {
   Sparkles,
   FileCode2,
 } from 'lucide-react';
+import { KnowledgePanelWorkbench } from './KnowledgePanelWorkbench';
 
 interface SEOInspectorProps {
   siteData: SiteData;
@@ -38,7 +39,7 @@ export const SEOInspector: React.FC<SEOInspectorProps> = ({
     {
       id: 'editorial' as const,
       name: 'Editorial Monograph',
-      tag: 'Best for Google & SEO',
+      tag: 'Recommended for Google & SEO',
       isRecommended: true,
       contrast: '15.8:1 (WCAG AAA)',
       bgPreview: 'bg-[#FAF9F5]',
@@ -79,14 +80,17 @@ export const SEOInspector: React.FC<SEOInspectorProps> = ({
 
   return (
     <div className="space-y-6 text-xs text-stone-700">
+      {/* Interactive Knowledge Panel Claim & Free Catalog Workbench */}
+      <KnowledgePanelWorkbench siteData={siteData} onUpdateAuthor={onUpdateAuthor} />
+
       {/* Theme Analysis & Selection Section */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h4 className="font-bold text-stone-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+            <Sparkles className="w-3.5 h-3.5 text-amber-800" />
             <span>Theme Analysis for Google &amp; SEO</span>
           </h4>
-          <span className="text-[10px] text-stone-400 font-medium">3 Analyzed Presets</span>
+          <span className="text-[10px] text-stone-500 font-medium">3 Analyzed Presets</span>
         </div>
         <p className="text-stone-500 text-[11px] leading-relaxed">
           Search engine crawlers and users reward high contrast ratios, semantic readability, and
@@ -97,46 +101,47 @@ export const SEOInspector: React.FC<SEOInspectorProps> = ({
           {themeOptions.map((opt) => {
             const isSelected = currentTheme === opt.id;
             return (
-              <div
+              <button
                 key={opt.id}
+                type="button"
                 onClick={() => onUpdateAuthor({ themePreset: opt.id })}
-                className={`p-3.5 rounded-lg border cursor-pointer transition-all ${
+                className={`w-full text-left p-3.5 border cursor-pointer transition-colors ${
                   isSelected
-                    ? 'border-stone-900 bg-stone-50/90 shadow-xs'
+                    ? 'border-stone-900 bg-stone-50/90'
                     : 'border-stone-200 bg-white hover:border-stone-400'
                 }`}
               >
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-stone-900">{opt.name}</span>
+                <div className="flex items-center justify-between mb-1.5 gap-2">
+                  <span className="font-semibold text-stone-900">
+                    {opt.name}
                     {opt.isRecommended && (
-                      <span className="px-1.5 py-0.5 bg-amber-100 text-amber-900 text-[10px] font-semibold rounded">
-                        ★ Recommended for Google
-                      </span>
+                      <span className="font-normal text-amber-900"> · Best for Google</span>
                     )}
-                  </div>
-                  <span className="text-[10px] font-mono text-stone-500">{opt.contrast}</span>
+                  </span>
+                  <span className="text-[10px] font-mono tabular-nums text-stone-500">
+                    {opt.contrast}
+                  </span>
                 </div>
                 <p className="text-[11px] text-stone-600 leading-relaxed mb-2">{opt.description}</p>
                 <div className="flex items-center justify-between text-[11px]">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-block w-4 h-4 rounded-full border ${opt.bgPreview} ${opt.borderPreview}`}
+                      className={`inline-block w-4 h-4 border ${opt.bgPreview} ${opt.borderPreview}`}
                     />
                     <span className="text-stone-500">{opt.tag}</span>
                   </div>
-                  <span className={`font-semibold ${isSelected ? 'text-stone-900' : 'text-stone-400'}`}>
+                  <span className={`font-semibold ${isSelected ? 'text-stone-900' : 'text-stone-500'}`}>
                     {isSelected ? '✓ Active Theme' : 'Click to Apply'}
                   </span>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
       </div>
 
       {/* Google SEO & Crawler Readiness Score */}
-      <div className="p-4 bg-stone-50 rounded-lg border border-stone-200 space-y-3">
+      <div className="p-4 bg-stone-50 border border-stone-200 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Globe className="w-4 h-4 text-stone-900" />
@@ -144,12 +149,14 @@ export const SEOInspector: React.FC<SEOInspectorProps> = ({
               Crawler &amp; Knowledge Panel Score
             </span>
           </div>
-          <span className="font-mono font-bold text-sm text-stone-900">{health.score}%</span>
+          <span className="font-mono tabular-nums font-bold text-sm text-stone-900">
+            {health.score}%
+          </span>
         </div>
 
-        <div className="w-full bg-stone-200 rounded-full h-1.5 overflow-hidden">
+        <div className="w-full bg-stone-200 h-1.5 overflow-hidden">
           <div
-            className="bg-stone-900 h-1.5 rounded-full transition-all duration-500"
+            className="bg-stone-900 h-1.5 transition-all duration-500"
             style={{ width: `${health.score}%` }}
           />
         </div>
@@ -160,7 +167,7 @@ export const SEOInspector: React.FC<SEOInspectorProps> = ({
               {chk.passed ? (
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
               ) : (
-                <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                <AlertCircle className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
               )}
               <div>
                 <span className="font-medium text-stone-800">{chk.name}: </span>
@@ -172,7 +179,7 @@ export const SEOInspector: React.FC<SEOInspectorProps> = ({
       </div>
 
       {/* Crawlable Pages & Endpoints */}
-      <div className="p-4 bg-white rounded-lg border border-stone-200 space-y-3">
+      <div className="p-4 bg-white border border-stone-200 space-y-3">
         <div className="flex items-center justify-between">
           <span className="font-bold uppercase tracking-wider text-[11px] text-stone-900 flex items-center gap-1.5">
             <FileCode2 className="w-3.5 h-3.5 text-stone-600" />
@@ -182,19 +189,19 @@ export const SEOInspector: React.FC<SEOInspectorProps> = ({
         <div className="flex flex-wrap gap-2 text-[11px]">
           <a
             href="/sitemap.xml"
-            className="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-900 font-mono rounded"
+            className="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-900 font-mono"
           >
             /sitemap.xml
           </a>
           <a
             href="/robots.txt"
-            className="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-900 font-mono rounded"
+            className="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-900 font-mono"
           >
             /robots.txt
           </a>
           <a
             href="/llms.txt"
-            className="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-900 font-mono rounded"
+            className="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-900 font-mono"
           >
             /llms.txt
           </a>
@@ -203,10 +210,10 @@ export const SEOInspector: React.FC<SEOInspectorProps> = ({
           {ALL_SITE_ROUTES.map((r) => (
             <div
               key={r.id}
-              className="flex items-center justify-between px-2 py-1 bg-stone-50 border border-stone-100 rounded"
+              className="flex items-center justify-between px-2 py-1 bg-stone-50 border border-stone-100"
             >
               <span className="font-mono text-stone-800">{r.path}</span>
-              <span className="text-[10px] text-stone-400">p:{r.priority}</span>
+              <span className="text-[10px] font-mono tabular-nums text-stone-500">p:{r.priority}</span>
             </div>
           ))}
         </div>
@@ -220,13 +227,13 @@ export const SEOInspector: React.FC<SEOInspectorProps> = ({
             <span>Google Search Snippet Simulator</span>
           </span>
 
-          <div className="flex items-center gap-1 bg-stone-100 p-0.5 rounded text-[10px]">
+          <div className="flex items-center gap-1 bg-stone-100 p-0.5 text-[10px]">
             <button
               type="button"
               onClick={() => setDevicePreview('desktop')}
-              className={`px-2 py-0.5 rounded flex items-center gap-1 ${
+              className={`px-2 py-0.5 flex items-center gap-1 cursor-pointer ${
                 devicePreview === 'desktop'
-                  ? 'bg-white text-stone-900 shadow-2xs font-semibold'
+                  ? 'bg-white text-stone-900 font-semibold'
                   : 'text-stone-500'
               }`}
             >
@@ -236,9 +243,9 @@ export const SEOInspector: React.FC<SEOInspectorProps> = ({
             <button
               type="button"
               onClick={() => setDevicePreview('mobile')}
-              className={`px-2 py-0.5 rounded flex items-center gap-1 ${
+              className={`px-2 py-0.5 flex items-center gap-1 cursor-pointer ${
                 devicePreview === 'mobile'
-                  ? 'bg-white text-stone-900 shadow-2xs font-semibold'
+                  ? 'bg-white text-stone-900 font-semibold'
                   : 'text-stone-500'
               }`}
             >
@@ -248,14 +255,12 @@ export const SEOInspector: React.FC<SEOInspectorProps> = ({
           </div>
         </div>
 
-        <div className="p-4 bg-white border border-stone-200 rounded-lg shadow-2xs space-y-1 font-sans">
+        <div className="p-4 bg-white border border-stone-200 space-y-1 font-sans">
           <div className="flex items-center gap-1.5 text-[11px] text-stone-600">
-            <span className="w-4 h-4 rounded-full bg-stone-100 text-[9px] flex items-center justify-center font-bold">
+            <span className="w-4 h-4 border border-stone-200 bg-stone-100 text-[9px] flex items-center justify-center font-bold">
               {siteData.author.name[0]}
             </span>
-            <span className="text-stone-800 font-medium">
-              {siteData.author.name.toLowerCase().replace(/\s+/g, '')}.com
-            </span>
+            <span className="text-stone-800 font-medium">www.abhishekmorkhade.in</span>
             <span className="text-stone-400">› books › about</span>
           </div>
 

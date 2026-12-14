@@ -860,10 +860,10 @@ export const EditorDrawer: React.FC<EditorDrawerProps> = ({
                   </button>
                 </div>
                 <p className="text-[11px] text-stone-500">
-                  Add any external profile or encyclopedia link to strengthen Google Knowledge Panel verification.
+                  Add free open book catalogs and external creator profiles to strengthen Google Knowledge Panel verification without paid PR or Wikimedia.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {['Wikidata', 'Amazon Author', 'Google Books', 'YouTube', 'Wikipedia'].map(
+                  {['Open Library', 'LibraryThing', 'Amazon Author', 'Google Books', 'YouTube'].map(
                     (preset) => (
                       <button
                         key={preset}

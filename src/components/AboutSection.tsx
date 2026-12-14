@@ -1680,7 +1680,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {['Wikidata', 'Amazon Author', 'Google Books', 'YouTube', 'Wikipedia'].map(
+                  {['Open Library', 'LibraryThing', 'Amazon Author', 'Google Books', 'YouTube'].map(
                     (preset) => (
                       <button
                         key={preset}

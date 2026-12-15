@@ -369,15 +369,23 @@ export function buildKnowledgePanelChecklist(
     {
       id: 'kp-p-openlibrary',
       stage: 'profiles',
-      title: 'Save your free Open Library Author URL',
-      detail: 'Paste your Open Library author URL (openlibrary.org/authors/OL...A) below so it auto-publishes into JSON-LD sameAs and <link rel="me">.',
+      title: diagnostics.hasOpenLibrary
+        ? 'Open Library Author URL linked in Schema.org'
+        : 'Save your free Open Library Author URL',
+      detail: diagnostics.hasOpenLibrary
+        ? `Connected (${diagnostics.openLibraryUrl}). Confirm all 6 ISBN-13 editions and ${diagnostics.canonicalUrl} appear in your Open Library bio.`
+        : 'Paste your Open Library author URL (openlibrary.org/authors/OL...A) below so it auto-publishes into JSON-LD sameAs and <link rel="me">.',
       actionHint: 'Adds a permanent Internet Archive bibliographic authority link.',
     },
     {
       id: 'kp-p-librarything',
       stage: 'profiles',
-      title: 'Save your free LibraryThing Author URL (and YouTube if active)',
-      detail: 'Paste your LibraryThing author URL (and optional YouTube channel URL) below to maximize crawler cross-verification.',
+      title: diagnostics.hasLibraryThing
+        ? 'LibraryThing Author URL linked in Schema.org'
+        : 'Save your free LibraryThing Author URL (and YouTube if active)',
+      detail: diagnostics.hasLibraryThing
+        ? `Connected (${diagnostics.libraryThingUrl}). Ensure all 6 books and your website link appear on LibraryThing (plus YouTube if active).`
+        : 'Paste your LibraryThing author URL (and optional YouTube channel URL) below to maximize crawler cross-verification.',
       actionHint: 'Expands free non-Wikimedia entity corroboration.',
     },
   ];

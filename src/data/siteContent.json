@@ -68,14 +68,24 @@
     "languages": "English, Hindi, Marathi",
     "authorityLinks": [
       {
-        "id": "auth-1796038235474-googlebooks",
-        "label": "Google Books",
-        "url": "https://www.google.com/search?udm=books&q=inauthor:%22Abhishek+Morkhade%22"
-      },
-      {
         "id": "auth-1796038237565-amazonauthor",
         "label": "Amazon Author",
         "url": "https://www.amazon.in/stores/Mr-Abhishek-Nitin-Morkhade/author/B0G24ZQV9G"
+      },
+      {
+        "id": "auth-1796038235474-googlebooks",
+        "label": "Google Books",
+        "url": "https://www.google.co.in/search?q=inauthor%3A%22Abhishek+Morkhade%22"
+      },
+      {
+        "id": "auth-librarything-1797262352223",
+        "label": "LibraryThing",
+        "url": "https://www.librarything.com/a/33336912/Abhishek-Morkhade"
+      },
+      {
+        "id": "auth-openlibrary-1797263226760",
+        "label": "Open Library",
+        "url": "https://openlibrary.org/authors/OL17055424A/Abhishek_Morkhade"
       }
     ],
     "representation": {
@@ -120,7 +130,7 @@
       {
         "id": "faq-auto-profiles",
         "question": "Where can readers find Abhishek Morkhade's official profiles?",
-        "answer": "Verified official profiles for Abhishek Morkhade include Instagram, Goodreads, Facebook, LinkedIn, IMDb, Google Books, and Amazon Author."
+        "answer": "Verified official profiles for Abhishek Morkhade include Instagram, Goodreads, Facebook, LinkedIn, IMDb, Amazon Author, Google Books, LibraryThing, and Open Library."
       },
       {
         "id": "faq-1796107155991",
@@ -371,7 +381,7 @@
       "format": "novel",
       "isbn": "978-9334576795",
       "publisherInfo": {
-        "name": "HarperCollins India",
+        "name": "Harper Fiction India",
         "parentCompany": "HarperCollins India",
         "url": "https://www.amazon.in/dp/9334576790",
         "imprint": "Harper Fiction India",
@@ -16725,5 +16735,5 @@
     "blogsReadMoreLabel": "Read entry",
     "aboutLabelFamilyRoots": "Sibling"
   },
-  "updatedAt": 1797257533075
+  "updatedAt": 1797263909966
 }

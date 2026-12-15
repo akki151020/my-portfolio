@@ -12,7 +12,7 @@ import {
   upsertAuthorityCatalogLink,
 } from './knowledgePanel.ts';
 
-test('analyzeKnowledgePanelDiagnostics detects Amazon pen-name mismatch and audits all 6 books', () => {
+test('analyzeKnowledgePanelDiagnostics detects Amazon pen-name mismatch, audits all 6 books, and detects linked Open Library & LibraryThing URLs', () => {
   const diag = analyzeKnowledgePanelDiagnostics(INITIAL_SITE_DATA);
 
   assert.equal(diag.canonicalName, 'Abhishek Morkhade');
@@ -24,8 +24,22 @@ test('analyzeKnowledgePanelDiagnostics detects Amazon pen-name mismatch and audi
   // Initial data has Mr-Abhishek-Nitin-Morkhade slug which should trigger mismatch warning
   assert.equal(diag.amazonNameMismatch, true);
   assert.ok(diag.amazonMismatchReason.includes('Mr-Abhishek-Nitin-Morkhade'));
-  assert.equal(diag.hasOpenLibrary, false);
-  assert.equal(diag.hasLibraryThing, false);
+  assert.equal(diag.hasOpenLibrary, true);
+  assert.equal(diag.openLibraryUrl, 'https://openlibrary.org/authors/OL17055424A/Abhishek_Morkhade');
+  assert.equal(diag.hasLibraryThing, true);
+  assert.equal(diag.libraryThingUrl, 'https://www.librarything.com/a/33336912/Abhishek-Morkhade');
+
+  const withoutFreeCatalogs = analyzeKnowledgePanelDiagnostics({
+    ...INITIAL_SITE_DATA,
+    author: {
+      ...INITIAL_SITE_DATA.author,
+      authorityLinks: (INITIAL_SITE_DATA.author.authorityLinks || []).filter(
+        (l) => l.label !== 'Open Library' && l.label !== 'LibraryThing'
+      ),
+    },
+  });
+  assert.equal(withoutFreeCatalogs.hasOpenLibrary, false);
+  assert.equal(withoutFreeCatalogs.hasLibraryThing, false);
 });
 
 test('analyzeKnowledgePanelDiagnostics clears mismatch when Amazon URL uses canonical pen name and detects free catalogs', () => {

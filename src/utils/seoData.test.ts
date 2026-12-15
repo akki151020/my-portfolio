@@ -1111,7 +1111,17 @@ test('latest Blogger portrait gal-1796207290647 and all 7 social profiles are sy
   );
 
   const profiles = buildAuthorProfileLinks(INITIAL_SITE_DATA.author);
-  assert.equal(profiles.length, 7);
+  assert.equal(profiles.length, 9);
+  assert.ok(
+    profiles.some(
+      (p) => p.url === 'https://openlibrary.org/authors/OL17055424A/Abhishek_Morkhade'
+    )
+  );
+  assert.ok(
+    profiles.some(
+      (p) => p.url === 'https://www.librarything.com/a/33336912/Abhishek-Morkhade'
+    )
+  );
   for (const profile of profiles) {
     assert.ok(person.sameAs.includes(profile.url), `Person.sameAs missing ${profile.label}`);
   }

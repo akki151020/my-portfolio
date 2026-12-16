@@ -35,6 +35,15 @@
           "value": "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https:; require-trusted-types-for 'script'; trusted-types schema-ld-json;"
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        { "type": "query", "key": "q" }
+      ],
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, follow" }
+      ]
     }
   ],
   "rewrites": [

@@ -946,11 +946,6 @@ export function generateSchemaGraph(
           })),
         }
       : {}),
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: `${baseUrl}/books?q={search_term_string}`,
-      'query-input': 'required name=search_term_string',
-    },
     inLanguage: 'en-US',
   };
 

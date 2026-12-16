@@ -81,7 +81,8 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState(() => {
     if (typeof window === 'undefined') return '';
-    return new URLSearchParams(window.location.search).get('q') || '';
+    const q = (new URLSearchParams(window.location.search).get('q') || '').trim();
+    return /^\{?search_term_string\}?$/i.test(q) ? '' : q;
   });
   const [selectedFormat, setSelectedFormat] = useState<string>(activeFilter);
   const [viewStyle, setViewStyle] = useState<'cards' | 'covers'>('cards');

@@ -600,8 +600,16 @@ export function removeStyle(id) {
         Boolean(focusedBook) ||
         Boolean(focusedPost);
 
-      const hasSearchQueryParam =
-        typeof req.query?.q === 'string' && req.query.q.trim().length > 0;
+      const rawSearchQuery = typeof req.query?.q === 'string' ? req.query.q.trim() : undefined;
+      if (
+        rawSearchQuery !== undefined &&
+        (rawSearchQuery === '' || /^\{?search_term_string\}?$/i.test(rawSearchQuery))
+      ) {
+        res.redirect(301, reqPath || '/');
+        return;
+      }
+
+      const hasSearchQueryParam = Boolean(rawSearchQuery && rawSearchQuery.length > 0);
 
       const hasRuntimeOverrides = activeSiteData.updatedAt !== INITIAL_SITE_DATA.updatedAt;
       const renderedHtml = injectRouteSeoIntoHtml(

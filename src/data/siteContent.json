@@ -68,11 +68,6 @@
     "languages": "English, Hindi, Marathi",
     "authorityLinks": [
       {
-        "id": "auth-1796038237565-amazonauthor",
-        "label": "Amazon Author",
-        "url": "https://www.amazon.in/stores/Mr-Abhishek-Nitin-Morkhade/author/B0G24ZQV9G"
-      },
-      {
         "id": "auth-1796038235474-googlebooks",
         "label": "Google Books",
         "url": "https://www.google.co.in/search?q=inauthor%3A%22Abhishek+Morkhade%22"
@@ -86,6 +81,16 @@
         "id": "auth-openlibrary-1797263226760",
         "label": "Open Library",
         "url": "https://openlibrary.org/authors/OL17055424A/Abhishek_Morkhade"
+      },
+      {
+        "id": "auth-youtube-1797568134097",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@abhishek-morkhade"
+      },
+      {
+        "id": "auth-1796038237565-amazonauthor",
+        "label": "Amazon Author",
+        "url": "https://www.amazon.in/stores/Abhishek-Morkhade/author/B0G24ZQV9G"
       }
     ],
     "representation": {
@@ -130,7 +135,7 @@
       {
         "id": "faq-auto-profiles",
         "question": "Where can readers find Abhishek Morkhade's official profiles?",
-        "answer": "Verified official profiles for Abhishek Morkhade include Instagram, Goodreads, Facebook, LinkedIn, IMDb, Amazon Author, Google Books, LibraryThing, and Open Library."
+        "answer": "Verified official profiles for Abhishek Morkhade include Instagram, Goodreads, Facebook, LinkedIn, IMDb, Amazon Author, Google Books, LibraryThing, Open Library, and YouTube."
       },
       {
         "id": "faq-1796107155991",
@@ -190,12 +195,6 @@
       "name": "CONTEMPORARY NOVELS",
       "type": "novel",
       "description": "Heartfelt contemporary romantic comedies featuring witty banter, slow-burn tension, and vivid Indian settings."
-    },
-    {
-      "id": "paranormal-novels",
-      "name": "PARANORMAL NOVELS",
-      "type": "novel",
-      "description": "Atmospheric fantasy epics rich in ancient prophecy, political intrigue, and elemental power."
     },
     {
       "id": "contemporary-novellas",
@@ -16735,5 +16734,5 @@
     "blogsReadMoreLabel": "Read entry",
     "aboutLabelFamilyRoots": "Sibling"
   },
-  "updatedAt": 1797263909966
+  "updatedAt": 1797918344667
 }

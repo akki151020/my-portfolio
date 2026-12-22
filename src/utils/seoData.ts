@@ -1,5 +1,6 @@
 import type { SiteData, PageId, AuthorProfile, Book, BlogPost } from '../types/index.ts';
 import { buildHeroImageAlt, buildGalleryImageAlt } from './imageAlt.ts';
+import { optimizeImageDeliveryUrl } from './imageUpload.ts';
 import {
   getBookRatingSummary,
   DEFAULT_AUTHOR_PORTRAIT_URL,
@@ -210,6 +211,21 @@ function formatBookHeadingWithAuthor(bookTitle: string, authorName: string): str
     return cleanTitle;
   }
   return `${cleanTitle} by ${cleanAuthor}`;
+}
+
+function formatAuthorImageTitle(title: string, authorName: string): string {
+  const cleanTitle = title.trim();
+  const cleanAuthor = authorName.trim();
+  if (!cleanAuthor || cleanTitle.toLowerCase().includes(cleanAuthor.toLowerCase())) {
+    return cleanTitle;
+  }
+  return `${cleanTitle} — ${cleanAuthor}`;
+}
+
+function normalizeAssetIdentity(assetUrl: string): string {
+  return assetUrl
+    .replace(/\/(?:[wsh]\d+[^/]*|p-k-no-nu)\/([^/?#]+)$/i, '/$1')
+    .replace(/=[wsh]\d+[^/?#]*$/i, '');
 }
 
 export function getCleanBookTagline(book: Pick<Book, 'tagline'>): string {
@@ -735,11 +751,15 @@ export function generateSchemaGraph(
     subtitle: author.subtitle,
   });
 
+  const portraitThumbnailUrl = optimizeImageDeliveryUrl(portraitUrl, 640);
   const portraitImageObject = {
     '@type': 'ImageObject',
     '@id': `${baseUrl}/#author-portrait`,
     url: portraitUrl,
     contentUrl: portraitUrl,
+    ...(portraitThumbnailUrl && portraitThumbnailUrl !== portraitUrl
+      ? { thumbnailUrl: portraitThumbnailUrl }
+      : {}),
     name: `${author.name} Official Portrait`,
     caption: author.photoCaption || `Official photograph of ${author.name}`,
     description: heroAltDesc,
@@ -752,11 +772,7 @@ export function generateSchemaGraph(
     author: creatorPersonRef,
   };
 
-  const normalizeAssetIdentity = (assetUrl: string): string =>
-    assetUrl
-      .replace(/\/(?:[wsh]\d+[^/]*|p-k-no-nu)\/([^/?#]+)$/i, '/$1')
-      .replace(/=[wsh]\d+[^/?#]*$/i, '');
-
+  const heroThumbnailUrl = optimizeImageDeliveryUrl(heroUrl, 640);
   const heroImageObject =
     hasUsableHeroImg && normalizeAssetIdentity(heroUrl) !== normalizeAssetIdentity(portraitUrl)
       ? {
@@ -764,6 +780,9 @@ export function generateSchemaGraph(
           '@id': `${baseUrl}/#author-hero`,
           url: heroUrl,
           contentUrl: heroUrl,
+          ...(heroThumbnailUrl && heroThumbnailUrl !== heroUrl
+            ? { thumbnailUrl: heroThumbnailUrl }
+            : {}),
           name: `${author.name} Showcase Portrait`,
           caption: siteData.hero?.heroImageCaption || `Author showcase photograph of ${author.name}`,
           description: heroAltDesc,
@@ -780,6 +799,7 @@ export function generateSchemaGraph(
     .filter((g) => Boolean(g.imageUrl && g.imageUrl.trim() && !g.imageUrl.trim().startsWith('data:')))
     .map((g) => {
       const imgUrl = normalizeUrl(g.imageUrl, baseUrl);
+      const thumbUrl = optimizeImageDeliveryUrl(imgUrl, 480);
       const galDesc = buildGalleryImageAlt({
         title: g.title,
         caption: g.caption,
@@ -795,7 +815,8 @@ export function generateSchemaGraph(
         '@id': `${baseUrl}/gallery#${g.id}`,
         url: imgUrl,
         contentUrl: imgUrl,
-        name: `${g.title} — ${author.name}`,
+        ...(thumbUrl && thumbUrl !== imgUrl ? { thumbnailUrl: thumbUrl } : {}),
+        name: formatAuthorImageTitle(g.title, author.name),
         caption: g.caption || `${g.title} (${author.name})`,
         description: galDesc,
         creditText: author.name,
@@ -1609,12 +1630,19 @@ export function generateSitemapXml(siteData: SiteData, baseUrl: string): string 
 
     if (route.id === 'home') {
       const portraitLoc = normalizeUrl(siteData.author.photoUrl, cleanBase);
+      const seenHomeAssets = new Set<string>([normalizeAssetIdentity(portraitLoc)]);
       const featuredGalleryXml = (siteData.gallery || [])
         .filter((g) => Boolean(g.imageUrl?.trim()))
+        .filter((g) => {
+          const id = normalizeAssetIdentity(normalizeUrl(g.imageUrl, cleanBase));
+          if (seenHomeAssets.has(id)) return false;
+          seenHomeAssets.add(id);
+          return true;
+        })
         .slice(0, 8)
         .map(
           (g) =>
-            `\n    <image:image>\n      <image:loc>${escapeXml(normalizeUrl(g.imageUrl, cleanBase))}</image:loc>\n      <image:title>${escapeXml(`${g.title} — ${authorName}`)}</image:title>\n      <image:caption>${escapeXml(g.caption || g.title)}</image:caption>\n    </image:image>`
+            `\n    <image:image>\n      <image:loc>${escapeXml(normalizeUrl(g.imageUrl, cleanBase))}</image:loc>\n      <image:title>${escapeXml(formatAuthorImageTitle(g.title, authorName))}</image:title>\n      <image:caption>${escapeXml(g.caption || g.title)}</image:caption>\n    </image:image>`
         )
         .join('');
       imagesXml = `\n    <image:image>\n      <image:loc>${escapeXml(portraitLoc)}</image:loc>\n      <image:title>${escapeXml(`${authorName} Official Portrait`)}</image:title>\n      <image:caption>${escapeXml(siteData.author.photoCaption || authorName)}</image:caption>\n    </image:image>${featuredGalleryXml}`;
@@ -1634,7 +1662,7 @@ export function generateSitemapXml(siteData: SiteData, baseUrl: string): string 
         .filter((g) => Boolean(g.imageUrl?.trim()))
         .map(
           (g) =>
-            `\n    <image:image>\n      <image:loc>${escapeXml(normalizeUrl(g.imageUrl, cleanBase))}</image:loc>\n      <image:title>${escapeXml(`${g.title} — ${authorName}`)}</image:title>\n      <image:caption>${escapeXml(g.caption || `${g.title} (${g.date})`)}</image:caption>\n    </image:image>`
+            `\n    <image:image>\n      <image:loc>${escapeXml(normalizeUrl(g.imageUrl, cleanBase))}</image:loc>\n      <image:title>${escapeXml(formatAuthorImageTitle(g.title, authorName))}</image:title>\n      <image:caption>${escapeXml(g.caption || `${g.title} (${g.date})`)}</image:caption>\n    </image:image>`
         )
         .join('');
     }

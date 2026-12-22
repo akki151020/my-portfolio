@@ -21,13 +21,26 @@ test('analyzeKnowledgePanelDiagnostics detects Amazon pen-name mismatch, audits 
   assert.equal(diag.booksWithPlayBooks, 6);
   assert.equal(diag.booksWithAmazon, 6);
 
-  // Initial data has Mr-Abhishek-Nitin-Morkhade slug which should trigger mismatch warning
-  assert.equal(diag.amazonNameMismatch, true);
-  assert.ok(diag.amazonMismatchReason.includes('Mr-Abhishek-Nitin-Morkhade'));
+  // Current saved data has unified Amazon Author slug (Abhishek-Morkhade)
+  assert.equal(diag.amazonNameMismatch, false);
   assert.equal(diag.hasOpenLibrary, true);
   assert.equal(diag.openLibraryUrl, 'https://openlibrary.org/authors/OL17055424A/Abhishek_Morkhade');
   assert.equal(diag.hasLibraryThing, true);
   assert.equal(diag.libraryThingUrl, 'https://www.librarything.com/a/33336912/Abhishek-Morkhade');
+
+  const withLegacyAmazonSlug = analyzeKnowledgePanelDiagnostics({
+    ...INITIAL_SITE_DATA,
+    author: {
+      ...INITIAL_SITE_DATA.author,
+      authorityLinks: (INITIAL_SITE_DATA.author.authorityLinks || []).map((l) =>
+        l.label === 'Amazon Author'
+          ? { ...l, url: 'https://www.amazon.in/stores/Mr-Abhishek-Nitin-Morkhade/author/B0G24ZQV9G' }
+          : l
+      ),
+    },
+  });
+  assert.equal(withLegacyAmazonSlug.amazonNameMismatch, true);
+  assert.ok(withLegacyAmazonSlug.amazonMismatchReason.includes('Mr-Abhishek-Nitin-Morkhade'));
 
   const withoutFreeCatalogs = analyzeKnowledgePanelDiagnostics({
     ...INITIAL_SITE_DATA,

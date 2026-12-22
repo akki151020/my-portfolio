@@ -288,7 +288,8 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                     src={safeImgSrc}
                     fallbackSrc={FALLBACK_GALLERY_IMG}
                     alt={seoAlt}
-                    loading="lazy"
+                    loading={idx < 6 ? 'eager' : 'lazy'}
+                    fetchPriority={idx === 0 ? 'high' : undefined}
                     targetWidth={480}
                     responsiveWidths={[360, 480, 640]}
                     sizes="(max-width: 639px) 92vw, (max-width: 1023px) 45vw, 352px"

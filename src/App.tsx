@@ -899,7 +899,7 @@ export default function App() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {siteData.gallery.slice(0, 6).map((item) => {
+                  {siteData.gallery.slice(0, 6).map((item, idx) => {
                     const rawImgSrc =
                       resolveImageSrc(
                         item.imageUrl,
@@ -935,7 +935,7 @@ export default function App() {
                             width={480}
                             height={360}
                             alt={imgAlt}
-                            loading="lazy"
+                            loading={idx < 3 ? 'eager' : 'lazy'}
                             decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-300"

@@ -789,7 +789,7 @@ test('homepage ProfilePage schema, sibling separation, clean Flipkart/GoogleBook
   assert.ok(personNode.sameAs.some((u: string) => u.includes('instagram.com/abhishek_morkhade')));
   assert.ok(personNode.sameAs.some((u: string) => u.includes('goodreads.com/author/show/71218883')));
   assert.ok(personNode.sameAs.some((u: string) => u.includes('imdb.com/name/nm18938917')));
-  assert.ok(personNode.sameAs.some((u: string) => u.includes('amazon.in/stores/Mr-Abhishek-Nitin-Morkhade')));
+  assert.ok(personNode.sameAs.some((u: string) => u.includes('amazon.in/stores/Abhishek-Morkhade')));
 
   // Publisher whitespace & Amazon share params cleaned inside Schema Book
   const noMoreLies = homeSchema['@graph'].find((n) => n['@id'] === `${baseUrl}/#book-the-love-hypothesis`);
@@ -1111,7 +1111,7 @@ test('latest Blogger portrait gal-1796207290647 and all 7 social profiles are sy
   );
 
   const profiles = buildAuthorProfileLinks(INITIAL_SITE_DATA.author);
-  assert.equal(profiles.length, 9);
+  assert.equal(profiles.length, 10);
   assert.ok(
     profiles.some(
       (p) => p.url === 'https://openlibrary.org/authors/OL17055424A/Abhishek_Morkhade'
@@ -1121,6 +1121,9 @@ test('latest Blogger portrait gal-1796207290647 and all 7 social profiles are sy
     profiles.some(
       (p) => p.url === 'https://www.librarything.com/a/33336912/Abhishek-Morkhade'
     )
+  );
+  assert.ok(
+    profiles.some((p) => p.url === 'https://www.youtube.com/@abhishek-morkhade')
   );
   for (const profile of profiles) {
     assert.ok(person.sameAs.includes(profile.url), `Person.sameAs missing ${profile.label}`);
@@ -1528,6 +1531,27 @@ test('ReviewsSection emits zero itemReviewed or competing Microdata Review marku
   );
   assert.equal(/schema\.org\/ImageObject/i.test(heroSrc), false, 'HeroShowcase must not duplicate JSON-LD ImageObject via Microdata');
   assert.equal(/schema\.org\/ImageObject/i.test(gallerySrc), false, 'GalleryPage must not duplicate JSON-LD ImageObject via Microdata');
+  assert.ok(/loading=\{idx\s*<\s*6\s*\?\s*'eager'\s*:\s*'lazy'\}/.test(gallerySrc), 'GalleryPage must eagerly load primary author photos');
+
+  const homeSchema = generateSchemaGraph(INITIAL_SITE_DATA, 'https://www.abhishekmorkhade.in', 'home') as {
+    '@graph': Array<any>;
+  };
+  const person = homeSchema['@graph'].find((n) => n['@id'] === 'https://www.abhishekmorkhade.in/#author');
+  assert.ok(person?.image?.length >= 7);
+  for (const img of person.image) {
+    assert.equal(
+      (img.name.match(/Abhishek Morkhade/gi) || []).length,
+      1,
+      `ImageObject.name should not repeat author name: ${img.name}`
+    );
+    assert.ok(typeof img.thumbnailUrl === 'string' && img.thumbnailUrl.includes('w'), `Missing thumbnailUrl on ${img['@id']}`);
+  }
+
+  const sitemap = generateSitemapXml(INITIAL_SITE_DATA, 'https://www.abhishekmorkhade.in');
+  const homeUrlBlock = sitemap.match(/<url>\s*<loc>https:\/\/www\.abhishekmorkhade\.in\/<\/loc>[\s\S]*?<\/url>/)?.[0] || '';
+  const homeImageLocs = [...homeUrlBlock.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map((m) => m[1]);
+  assert.equal(new Set(homeImageLocs).size, homeImageLocs.length, 'Homepage sitemap <image:loc> entries must be deduplicated');
+  assert.equal(sitemap.includes('— Abhishek Morkhade — Abhishek Morkhade'), false, 'Sitemap image titles must not duplicate author name');
 });
 
 

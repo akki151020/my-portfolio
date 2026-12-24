@@ -857,6 +857,11 @@ export function generateSchemaGraph(
   const jobTitles = buildJobTitles(siteData);
   const { topics, languages } = buildAuthorTopicsAndPublishers(siteData);
   const contactEmail = siteData.contactSettings?.email?.trim() || '';
+  const authorRef = {
+    '@type': 'Person',
+    '@id': `${baseUrl}/#author`,
+    name: author.name.trim(),
+  };
 
   const rawFamilyLoc = author.parents?.familyLocation?.trim() || '';
   const familyNote = author.parents?.familyNote || '';
@@ -931,6 +936,7 @@ export function generateSchemaGraph(
       '@id': `${baseUrl}/#book-${b.id}`,
       name: b.title.trim(),
       url: `${baseUrl}${getBookPath(b)}`,
+      author: authorRef,
     })),
   };
 
@@ -954,9 +960,7 @@ export function generateSchemaGraph(
     url: homeUrl,
     name: `${author.name} | Official Author Website`,
     description: `${author.subtitle ? `${author.subtitle} — ` : ''}${author.name}. Official author website featuring books, biography, education, family background, photo gallery, and blogs.`,
-    publisher: {
-      '@id': `${baseUrl}/#author`,
-    },
+    publisher: authorRef,
     mainEntity: {
       '@id': `${baseUrl}/#author`,
     },
@@ -1181,9 +1185,7 @@ export function generateSchemaGraph(
       genre: book.genre.trim(),
       ...(isbnVal ? { isbn: isbnVal } : {}),
       ...(cleanImprint ? { bookEdition: cleanImprint } : {}),
-      author: {
-        '@id': `${baseUrl}/#author`,
-      },
+      author: authorRef,
       image: normalizeUrl(book.coverImage, baseUrl, DEFAULT_BOOK_COVER_URL),
       description: getCleanBookDescription(book, author.name),
       ...(bookIsoDate ? { datePublished: bookIsoDate } : {}),
@@ -1204,19 +1206,25 @@ export function generateSchemaGraph(
             })),
           }
         : {}),
-      ...(ratingSummary.count > 0 && ratingSummary.average > 0
+      ...((activePage === 'books' && (!focusedBook || focusedBook.id === book.id)) ||
+      (activePage === 'blogs' &&
+        (!focusedPost || focusedPostConnectedBooks.some((cb) => cb.id === book.id)))
         ? {
-            aggregateRating: {
-              '@type': 'AggregateRating',
-              ratingValue: ratingSummary.average,
-              ratingCount: ratingSummary.count,
-              reviewCount: ratingSummary.count,
-              bestRating: 5,
-              worstRating: 1,
-            },
+            ...(ratingSummary.count > 0 && ratingSummary.average > 0
+              ? {
+                  aggregateRating: {
+                    '@type': 'AggregateRating',
+                    ratingValue: ratingSummary.average,
+                    ratingCount: ratingSummary.count,
+                    reviewCount: ratingSummary.count,
+                    bestRating: 5,
+                    worstRating: 1,
+                  },
+                }
+              : {}),
+            ...(schemaReviews.length > 0 ? { review: schemaReviews } : {}),
           }
         : {}),
-      ...(schemaReviews.length > 0 ? { review: schemaReviews } : {}),
       offers: normalizedBuyLinks.map((link) => ({
         '@type': 'Offer',
         availability: 'https://schema.org/InStock',
@@ -1250,12 +1258,8 @@ export function generateSchemaGraph(
       mainEntityOfPage: postUrl,
       headline: post.title.trim(),
       ...(isoPostDate ? { datePublished: isoPostDate } : {}),
-      author: {
-        '@id': `${baseUrl}/#author`,
-      },
-      publisher: {
-        '@id': `${baseUrl}/#author`,
-      },
+      author: authorRef,
+      publisher: authorRef,
       image: postImageUrl,
       keywords: [post.category, ...connectedBooks.map((b) => b.title.trim()), author.name],
       ...(connectedBooks.length > 0
@@ -1280,8 +1284,8 @@ export function generateSchemaGraph(
           url: `${baseUrl}/blogs`,
           name: `${author.name} — Blog & Studio Journal`,
           description: `Announcements, writing reflections, and book release updates by ${author.name}.`,
-          author: { '@id': `${baseUrl}/#author` },
-          publisher: { '@id': `${baseUrl}/#author` },
+          author: authorRef,
+          publisher: authorRef,
           blogPost: postEntities.map((p) => ({ '@id': p['@id'] })),
           inLanguage: 'en-US',
         }
@@ -1298,9 +1302,7 @@ export function generateSchemaGraph(
           about: {
             '@id': `${baseUrl}/#author`,
           },
-          creator: {
-            '@id': `${baseUrl}/#author`,
-          },
+          creator: authorRef,
           mainEntityOfPage: {
             '@id': `${baseUrl}/gallery#webpage`,
           },

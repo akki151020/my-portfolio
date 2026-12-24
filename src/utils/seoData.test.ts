@@ -1167,6 +1167,14 @@ test('Search Console Review Snippets compliance: zero nested itemReviewed confli
         typeof bookNode.name === 'string' && bookNode.name.trim().length > 0,
         `${target.label} Book missing non-empty name`
       );
+      assert.ok(
+        typeof bookNode.author?.name === 'string' && bookNode.author.name.trim().length > 0,
+        `${target.label} Book missing inline author.name`
+      );
+      if (target.page !== 'books' && target.page !== 'blogs') {
+        assert.equal(bookNode.aggregateRating, undefined, `${target.label} non-review route should omit aggregateRating`);
+        assert.equal(bookNode.review, undefined, `${target.label} non-review route should omit review`);
+      }
       if (bookNode.aggregateRating) {
         assert.equal(bookNode.aggregateRating.bestRating, 5);
         assert.equal(bookNode.aggregateRating.worstRating, 1);

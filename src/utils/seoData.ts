@@ -1573,22 +1573,18 @@ export function generateRobotsTxt(baseUrl: string): string {
     'Content-Signal: search=yes, ai-input=yes, ai-train=no',
     'Allow: /',
     'Disallow: /api/',
-    'Disallow: /*?q=',
     '',
     'User-agent: Googlebot',
     'Allow: /',
-    'Disallow: /*?q=',
     '',
     'User-agent: Googlebot-Image',
     'Allow: /',
     '',
     'User-agent: Bingbot',
     'Allow: /',
-    'Disallow: /*?q=',
     '',
     'User-agent: Applebot',
     'Allow: /',
-    'Disallow: /*?q=',
     '',
     'User-agent: OAI-SearchBot',
     'Allow: /',
@@ -2077,6 +2073,16 @@ function buildSemanticRouteInnerHtml(
       ${educationHtml}
       ${parentsHtml}
       ${aboutProfilesHtml}
+      <section id="press-kit">
+        <h2>Press &amp; Media Kit</h2>
+        <p>Approved biography, bibliography, and high-resolution press photography for journalists, book reviewers, podcasts, and event organizers covering ${escapeHtml(author.name)}. Photo credit: ${escapeHtml(author.name)}.</p>
+        <ul>
+          <li><a href="${escapeHtml(portraitUrl)}">Official Author Portrait (High Resolution)</a></li>
+          <li><a href="/gallery">Full Press &amp; Event Photo Archive</a></li>
+          <li><a href="/books">Complete Books, Editions &amp; ISBN Catalog</a></li>
+          ${siteData.contactSettings?.publicityEmail?.trim() || siteData.contactSettings?.email?.trim() ? `<li>Press Contact: <a href="mailto:${escapeHtml((siteData.contactSettings.publicityEmail || siteData.contactSettings.email).trim())}">${escapeHtml((siteData.contactSettings.publicityEmail || siteData.contactSettings.email).trim())}</a></li>` : ''}
+        </ul>
+      </section>
       ${faqs.length > 0 ? `<h2>Frequently Asked Questions</h2><dl>${faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('\n')}</dl>` : ''}
     `;
   } else if (activePage === 'books') {

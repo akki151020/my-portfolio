@@ -118,6 +118,20 @@ export const Footer: React.FC<FooterProps> = ({
               </a>
             ))}
             <a
+              href="/about#press-kit"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onNavigate('about');
+                setTimeout(() => {
+                  document.getElementById('press-kit')?.scrollIntoView({ behavior: 'smooth' });
+                }, 140);
+              }}
+              className="py-2 px-1 min-h-[36px] inline-flex items-center hover:text-stone-950 transition-colors cursor-pointer"
+            >
+              Press Kit
+            </a>
+            <a
               href="/about#contact"
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

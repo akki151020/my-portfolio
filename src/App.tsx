@@ -1136,6 +1136,8 @@ export default function App() {
               author={siteData.author}
               books={siteData.books}
               inspirations={siteData.inspirations}
+              gallery={siteData.gallery}
+              pressEmail={siteData.contactSettings.publicityEmail || siteData.contactSettings.email}
               isEditMode={effectiveEditMode}
               onNavigate={handleNavigate}
               onSelectBook={handleSelectBook}

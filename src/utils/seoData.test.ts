@@ -1378,9 +1378,10 @@ test('Full Search Console forensic audit: valid 10/13-digit ISBNs, trimmed data,
 test('Search Console indexing fixes: ?q= noindex/robots block, deep unique book pages, and rich /blogs/muder-muse article', () => {
   const baseUrl = 'https://www.abhishekmorkhade.in';
 
-  // 1. robots.txt blocks search query URLs and JSON-LD omits retired {search_term_string} SearchAction template
+  // 1. robots.txt keeps /api/ blocked but does NOT block /*?q= so crawlers can read the 301 redirect and X-Robots-Tag: noindex, follow; JSON-LD omits {search_term_string}
   const robots = generateRobotsTxt(baseUrl);
-  assert.ok(robots.includes('Disallow: /*?q='));
+  assert.ok(robots.includes('Disallow: /api/'));
+  assert.equal(robots.includes('Disallow: /*?q='), false);
   const homeSchemaStr = JSON.stringify(generateSchemaGraph(INITIAL_SITE_DATA, baseUrl, 'home'));
   assert.equal(homeSchemaStr.includes('{search_term_string}'), false);
 

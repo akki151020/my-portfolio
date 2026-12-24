@@ -8,6 +8,7 @@ import {
   AuthorityLink,
   KnowledgeFaqItem,
   Book,
+  GalleryItem,
   PageId,
 } from '../types';
 import {
@@ -21,6 +22,10 @@ import {
   BookOpen,
   HelpCircle,
   RotateCcw,
+  Copy,
+  Check,
+  ExternalLink,
+  Mail,
 } from 'lucide-react';
 import { ConfirmModal } from './ConfirmModal';
 import { EditableText } from './EditableText';
@@ -42,6 +47,8 @@ interface AboutSectionProps {
   author: AuthorProfile;
   books?: Book[];
   inspirations?: InspirationItem[];
+  gallery?: GalleryItem[];
+  pressEmail?: string;
   isEditMode: boolean;
   onNavigate?: (page: PageId) => void;
   onSelectBook?: (book: Book, initialTab?: 'synopsis' | 'excerpt' | 'reviews') => void;
@@ -59,6 +66,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   author,
   books = [],
   inspirations = [],
+  gallery = [],
+  pressEmail,
   isEditMode,
   onNavigate,
   onSelectBook,
@@ -69,6 +78,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   pageCopy = {},
   onUpdatePageCopy,
 }) => {
+  const [copiedKey, setCopiedKey] = useState<'short' | 'full' | 'bib' | null>(null);
   const [isBioModalOpen, setIsBioModalOpen] = useState(false);
   const [formShortBio, setFormShortBio] = useState(author.shortBio);
   const [formLongBio, setFormLongBio] = useState(author.bioParagraphs.join('\n\n'));
@@ -1319,6 +1329,178 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
             )}
           </section>
         )}
+
+        {/* Press & Media Kit (Copy-ready bio, ISBN citations & approved photos for editorial coverage) */}
+        <section
+          id="press-kit"
+          aria-labelledby="press-kit-heading"
+          className="pt-10 border-t border-stone-200/80 space-y-6 scroll-mt-24"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="text-xs uppercase tracking-[0.2em] font-medium text-stone-600 inline-block">
+                Media &amp; Press Resources
+              </span>
+              <h2 id="press-kit-heading" className="font-editorial text-2xl text-stone-900 mt-1">
+                Press &amp; Media Kit
+              </h2>
+              <p className="text-xs text-stone-600 mt-1 max-w-2xl leading-relaxed">
+                Approved biography copy, book citation list, and high-resolution portrait links for journalists, podcasts, literary blogs, and event organizers. Credit: {author.name}.
+              </p>
+            </div>
+            {pressEmail?.trim() && (
+              <a
+                href={`mailto:${pressEmail.trim()}?subject=${encodeURIComponent(`Press / Review Inquiry — ${author.name}`)}`}
+                className="inline-flex items-center gap-1.5 px-4 py-2 border border-stone-300 hover:border-stone-900 text-xs font-medium text-stone-800 hover:text-stone-950 transition-colors shrink-0 self-start sm:self-auto"
+              >
+                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{pressEmail.trim()}</span>
+              </a>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="bg-white border border-stone-200/80 p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <h3 className="text-xs uppercase tracking-[0.16em] font-semibold text-stone-700">
+                  Short Bio
+                </h3>
+                <p className="text-xs text-stone-600 leading-relaxed line-clamp-5">
+                  {author.shortBio}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(author.shortBio || '').catch(() => {});
+                  setCopiedKey('short');
+                  window.setTimeout(() => setCopiedKey(null), 2000);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-300 hover:border-stone-900 text-xs font-medium text-stone-800 transition-colors cursor-pointer"
+              >
+                {copiedKey === 'short' ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                    <span>Copied Short Bio</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copy Short Bio</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="bg-white border border-stone-200/80 p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <h3 className="text-xs uppercase tracking-[0.16em] font-semibold text-stone-700">
+                  Full Biography
+                </h3>
+                <p className="text-xs text-stone-600 leading-relaxed line-clamp-5">
+                  {author.bioParagraphs.join(' ')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(author.bioParagraphs.join('\n\n')).catch(() => {});
+                  setCopiedKey('full');
+                  window.setTimeout(() => setCopiedKey(null), 2000);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-300 hover:border-stone-900 text-xs font-medium text-stone-800 transition-colors cursor-pointer"
+              >
+                {copiedKey === 'full' ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                    <span>Copied Full Bio</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copy Full Bio</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="bg-white border border-stone-200/80 p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <h3 className="text-xs uppercase tracking-[0.16em] font-semibold text-stone-700">
+                  Press Photos &amp; Citations
+                </h3>
+                <ul className="space-y-1.5 text-xs text-stone-700">
+                  <li>
+                    <a
+                      href={author.photoUrl || FALLBACK_PORTRAIT}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-stone-950"
+                    >
+                      <span>Official Portrait (High-Res)</span>
+                      <ExternalLink className="w-3 h-3 text-stone-500" aria-hidden="true" />
+                    </a>
+                  </li>
+                  {gallery.slice(0, 2).map((item) => (
+                    <li key={item.id}>
+                      <a
+                        href={item.imageUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-stone-950"
+                      >
+                        <span className="truncate max-w-[200px]">{item.title}</span>
+                        <ExternalLink className="w-3 h-3 text-stone-500 shrink-0" aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                  {onNavigate && (
+                    <li>
+                      <a
+                        href={getPagePath('gallery')}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          e.preventDefault();
+                          onNavigate('gallery');
+                        }}
+                        className="underline underline-offset-4 hover:text-stone-950"
+                      >
+                        Browse full photo gallery
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const citation = books
+                    .map(
+                      (b) =>
+                        `${b.title.trim()} (${b.releaseDate})${b.isbn?.trim() ? ` — ISBN ${b.isbn.trim()}` : ''} — ${DEFAULT_SITE_URL}${getBookPath(b)}`
+                    )
+                    .join('\n');
+                  navigator.clipboard?.writeText(citation).catch(() => {});
+                  setCopiedKey('bib');
+                  window.setTimeout(() => setCopiedKey(null), 2000);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-300 hover:border-stone-900 text-xs font-medium text-stone-800 transition-colors cursor-pointer"
+              >
+                {copiedKey === 'bib' ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                    <span>Copied Book List</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copy Book &amp; ISBN List</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </section>
       </div>
 
       {/* Edit Bio Modal */}

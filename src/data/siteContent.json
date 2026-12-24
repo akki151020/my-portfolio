@@ -178,11 +178,6 @@
         "label": "Weeks on Best Seller List"
       },
       {
-        "id": "stat-3",
-        "value": "3",
-        "label": "Languages"
-      },
-      {
         "id": "stat-4",
         "value": "12+",
         "label": "BookStore Bestseller"
@@ -16734,5 +16729,5 @@
     "blogsReadMoreLabel": "Read entry",
     "aboutLabelFamilyRoots": "Sibling"
   },
-  "updatedAt": 1797918344667
+  "updatedAt": 1797919967823
 }

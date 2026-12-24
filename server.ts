@@ -203,7 +203,27 @@ export async function createApp() {
       );
     }
     if (reqHost === 'abhishekmorkhade.in') {
-      res.redirect(301, `${DEFAULT_SITE_URL}${req.originalUrl || '/'}`);
+      const rawUrl = req.originalUrl || '/';
+      const qIndex = rawUrl.indexOf('?');
+      const rawPath = qIndex >= 0 ? rawUrl.slice(0, qIndex) : rawUrl;
+      const rawQs = qIndex >= 0 ? rawUrl.slice(qIndex) : '';
+      const normalizedPath = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
+      const cleanAlias = normalizedPath.replace(/^\/+|\/+$/g, '').toLowerCase();
+      let target = `${normalizedPath || '/'}${rawQs}`;
+      if (['contact', 'faq', 'education', 'parents', 'principles'].includes(cleanAlias)) {
+        target = '/about';
+      } else if (['press', 'media', 'media-kit', 'press-kit'].includes(cleanAlias)) {
+        target = '/about#press-kit';
+      } else if (cleanAlias === 'campaigns') {
+        target = '/';
+      } else if (['novellas', 'reviews', 'testimonials', 'extras'].includes(cleanAlias)) {
+        target = '/books';
+      } else if (['photos', 'activities'].includes(cleanAlias)) {
+        target = '/gallery';
+      } else if (cleanAlias === 'news') {
+        target = '/blogs';
+      }
+      res.redirect(301, `${DEFAULT_SITE_URL}${target}`);
       return;
     }
     next();
@@ -556,6 +576,10 @@ export function removeStyle(id) {
       const cleanReqPath = reqPath.replace(/^\/+|\/+$/g, '').toLowerCase();
       if (['contact', 'faq', 'education', 'parents', 'principles'].includes(cleanReqPath)) {
         res.redirect(301, '/about');
+        return;
+      }
+      if (['press', 'media', 'media-kit', 'press-kit'].includes(cleanReqPath)) {
+        res.redirect(301, '/about#press-kit');
         return;
       }
       if (cleanReqPath === 'campaigns') {

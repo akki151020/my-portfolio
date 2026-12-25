@@ -1459,7 +1459,11 @@ test('Google Image Metadata compliance: every ImageObject includes license, acqu
     ) as { '@graph': Array<Record<string, any>> };
     const imageObjects: Array<Record<string, any>> = [];
     collectImageObjects(schema['@graph'], imageObjects);
-    assert.ok(imageObjects.length >= 7, `Expected at least 7 ImageObjects on ${r.page}`);
+    const expectedMinImages = 1 + (INITIAL_SITE_DATA.gallery || []).length;
+    assert.ok(
+      imageObjects.length >= expectedMinImages,
+      `Expected at least ${expectedMinImages} ImageObjects on ${r.page}`
+    );
     for (const img of imageObjects) {
       assert.ok(typeof img.contentUrl === 'string' && img.contentUrl.startsWith('https://'), 'Missing contentUrl');
       assert.equal(img.license, `${baseUrl}/terms`, 'Missing or incorrect license URL');
@@ -1546,7 +1550,8 @@ test('ReviewsSection emits zero itemReviewed or competing Microdata Review marku
     '@graph': Array<any>;
   };
   const person = homeSchema['@graph'].find((n) => n['@id'] === 'https://www.abhishekmorkhade.in/#author');
-  assert.ok(person?.image?.length >= 7);
+  const expectedPersonImages = 1 + (INITIAL_SITE_DATA.gallery || []).length;
+  assert.ok(person?.image?.length >= expectedPersonImages);
   for (const img of person.image) {
     assert.equal(
       (img.name.match(/Abhishek Morkhade/gi) || []).length,

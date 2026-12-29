@@ -514,30 +514,6 @@
   ],
   "campaigns": [
     {
-      "id": "camp-school-reading",
-      "title": "Young Readers & School Writing Workshops",
-      "category": "Youth Literacy",
-      "year": "2024–Present",
-      "status": "Active",
-      "summary": "Partnering with schools across Maharashtra to encourage creative reading habits, journal writing, and curiosity beyond textbooks.",
-      "description": "Visiting classrooms across Maharashtra to talk with students about reading habits, structuring a first story, and finding everyday inspiration in family and city life.",
-      "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjlqOiaAMtli38I6PdHk_FEZAxH4_SVoMSn92HgdxBizmHlcpAw4ipFu3TUYF4kDLzeinhMl-T4mLvbtKbhS11Z0NlSaCHD7fDamoYrQODzpyaqDVjciYiU32xpm2lFssiX8u0tI8kTOfP4QZwKnUfrnrYD3Y_V27ko9KKQF2E6R8J7MYbULtvEBKamSFoa/s1024/abhishek%20morkhade-%20author%20at%20school%20visit.png",
-      "impactStat": "School visits & writing workshops across Maharashtra",
-      "linkUrl": "https://www.amazon.in/stores/Mr-Abhishek-Nitin-Morkhade/author/B0G24ZQV9G",
-      "linkLabel": "Explore Published Works"
-    },
-    {
-      "id": "camp-indie-tour",
-      "title": "Indian Book Fairs & Bookstore Signings",
-      "category": "Book Tours",
-      "year": "2026–Present",
-      "status": "Ongoing",
-      "summary": "Connecting directly with readers at regional book fairs, campus literature fests, and partner bookstores in Pune and across India.",
-      "description": "Bookstores and regional fairs bring stories into conversation with curious readers. Each tour cycle features live readings, open Q&As on plotting multi-genre fiction, and signed edition signings.",
-      "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgS9-58ivbQYiH_qqIjG9AFfpLCFrdPe15YuSDSx_aCv9vTDhMjgm1JpecdPwU_8psxWnNWYigIyVAKwQB8pf2GL2tazO3kjT16lmjaxTHVwZwerWBuFxIWaTKKptsQbKHxXeq_ARDTGgL8WV6lW06dZMmeNtxuAkuM2Qxz__YJIqM8EriY_B9CZ_lNpGOt/s1195/abhishek%20morkhade-%20author%20in%20bookfair.jpeg",
-      "impactStat": "Book Fair & Bookstore Appearances in India"
-    },
-    {
       "id": "camp-debut-voices",
       "title": "Book Signing & Reader Meetup — Pune",
       "category": "Reader Community",
@@ -550,24 +526,6 @@
     }
   ],
   "activities": [
-    {
-      "id": "act-pune-bookfair",
-      "title": "Author Talk & Signed Editions at Book Fair",
-      "category": "Book Fair Signing",
-      "date": "March 19, 2026",
-      "location": "Book Fair, Maharashtra",
-      "description": "Live reader interaction, book signing session, and conversation on writing contemporary romance and crime thrillers for Indian readers.",
-      "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgS9-58ivbQYiH_qqIjG9AFfpLCFrdPe15YuSDSx_aCv9vTDhMjgm1JpecdPwU_8psxWnNWYigIyVAKwQB8pf2GL2tazO3kjT16lmjaxTHVwZwerWBuFxIWaTKKptsQbKHxXeq_ARDTGgL8WV6lW06dZMmeNtxuAkuM2Qxz__YJIqM8EriY_B9CZ_lNpGOt/s1195/abhishek%20morkhade-%20author%20in%20bookfair.jpeg"
-    },
-    {
-      "id": "act-school-session",
-      "title": "Importance of Reading & Creative Writing Workshop",
-      "category": "School Session",
-      "date": "November 22, 2026",
-      "location": "School Visit, Maharashtra",
-      "description": "Interactive classroom session with students exploring how daily reading builds imagination, vocabulary, and confidence in storytelling.",
-      "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhhHH3NdfA-H1VuoGJ6SjciuIBKXSQb9uIrj8k-bbNsB2e_LHqd5PArEpcUn83ukejqdmoI9NWzgTY5RCs84hERK3RFHs8gGJ9BPiSDMMdEZIW1v0kKaccOBFCUoyaJlLGKQGg1kq6PcxPNTqyut-VngeEw7VtR797EeLsddt1z_r7yIdtuBDyPPqzxMlwU/s1196/abhishek%20morkhade-%20author%20in%20school.png"
-    },
     {
       "id": "act-screen-story",
       "title": "From Script Continuity to Multi-Genre Fiction",
@@ -595,32 +553,6 @@
       "date": "December 2026",
       "caption": "Abhishek Morkhade during a behind-the-scenes studio portrait session.",
       "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjTK8Hhy8v22s2XmnolstF3YJgN_tXYVFtCJ2NfbW47Povy4isW3YkHIP9DQNydwoJ7ICo-EmIWrIGHtioldzjGGiJDt7z5RZw4L70RC1_fwbeOhCbHimpPj9e7t1FheLogr1J7A3o5PyIZTgIYOcAlTJ24WgOVjeet7JdqDHpvf9zjVewX1IF0un6tqB_0/s1152/55.png"
-    },
-    {
-      "id": "gal-1796033291480",
-      "title": "Abhishek Morkhade — Author at School Visit",
-      "category": "School Activities",
-      "date": "July 2026",
-      "caption": "Abhishek Morkhade engaging with students during a school creative writing activity.",
-      "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjlqOiaAMtli38I6PdHk_FEZAxH4_SVoMSn92HgdxBizmHlcpAw4ipFu3TUYF4kDLzeinhMl-T4mLvbtKbhS11Z0NlSaCHD7fDamoYrQODzpyaqDVjciYiU32xpm2lFssiX8u0tI8kTOfP4QZwKnUfrnrYD3Y_V27ko9KKQF2E6R8J7MYbULtvEBKamSFoa/s1024/abhishek%20morkhade-%20author%20at%20school%20visit.png"
-    },
-    {
-      "id": "gal-1796033190006",
-      "title": "Abhishek Morkhade — Author in School",
-      "category": "Book Tours",
-      "date": "November 2026",
-      "caption": "Abhishek Morkhade speaking with students on the importance of reading and writing on November 22, 2026.",
-      "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhhHH3NdfA-H1VuoGJ6SjciuIBKXSQb9uIrj8k-bbNsB2e_LHqd5PArEpcUn83ukejqdmoI9NWzgTY5RCs84hERK3RFHs8gGJ9BPiSDMMdEZIW1v0kKaccOBFCUoyaJlLGKQGg1kq6PcxPNTqyut-VngeEw7VtR797EeLsddt1z_r7yIdtuBDyPPqzxMlwU/s1196/abhishek%20morkhade-%20author%20in%20school.png",
-      "imageFileName": "abhishek morkhade- author in school.png"
-    },
-    {
-      "id": "gal-1796033095302",
-      "title": "Abhishek Morkhade at the Book Fair",
-      "category": "Book Tours",
-      "date": "March 2026",
-      "caption": "Abhishek Morkhade greeting readers at a book fair signing event on March 19, 2026.",
-      "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgS9-58ivbQYiH_qqIjG9AFfpLCFrdPe15YuSDSx_aCv9vTDhMjgm1JpecdPwU_8psxWnNWYigIyVAKwQB8pf2GL2tazO3kjT16lmjaxTHVwZwerWBuFxIWaTKKptsQbKHxXeq_ARDTGgL8WV6lW06dZMmeNtxuAkuM2Qxz__YJIqM8EriY_B9CZ_lNpGOt/s1195/abhishek%20morkhade-%20author%20in%20bookfair.jpeg",
-      "imageFileName": "abhishek morkhade- author in bookfair.jpeg"
     },
     {
       "id": "gal-5",
@@ -16729,5 +16661,5 @@
     "blogsReadMoreLabel": "Read entry",
     "aboutLabelFamilyRoots": "Sibling"
   },
-  "updatedAt": 1797919967823
+  "updatedAt": 1798557292150
 }

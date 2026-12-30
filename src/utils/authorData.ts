@@ -16,7 +16,7 @@ export const STORAGE_KEY = 'author_site_custom_data_v1';
 
 export const DEFAULT_AUTHOR_PORTRAIT_URL =
   INITIAL_SITE_DATA.author.photoUrl ||
-  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgvc-moz1owyon1iHCDWjopSvMGTaO51ZNPOculTr92KbmBfEZ5P46VSCwdRuYPhCtgVm3zTVd82p05pE_57CdoCMGcdwSXtmpB14zr1Zt0-FaxLYI5_i0X3S79EACoredUwZ9cVKrWG1iIYNB4tm3yAYIsyREMKYrBqeHpH75QQ_PQmBCA7tykNsz_DvE8/s1152/44.png';
+  '/images/abhishek-morkhade-official-portrait.jpg';
 
 export const DEFAULT_BOOK_COVER_URL =
   INITIAL_SITE_DATA.books[0]?.coverImage ||

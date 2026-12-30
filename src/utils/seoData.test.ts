@@ -1085,16 +1085,16 @@ test('whole-site SEO audit across every route, book page, blog post, sitemap, an
   );
 });
 
-test('latest Blogger portrait gal-1796207290647 and all 7 social profiles are synced into Person schema, sitemap.xml, and llms.txt', () => {
+test('self-hosted portrait gal-1796207290647 and all 10 social profiles are synced into Person schema, sitemap.xml, and llms.txt', () => {
   const baseUrl = 'https://www.abhishekmorkhade.in';
-  const expectedPortraitUrl =
-    'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiQRTd4gJpWzJXrPR3eZsbn28MyPog_CTd8TxncS_3Tq6u1f_hf9QtzOCc2pWnOebfvE5yjdT1nP5d5oRZQNQkRhPfhZZCLZUGmZF49MnCO5ksd5JsJlmeFbJH0STVQocz2ZByU3VE9br0Mjw6mV27mkX3XiaWG8u1WY4xmN7yUdzJboDh3s7pVrwuP03_Z/w1684-h1069-p-k-no-nu/Abhishek%20Morkhade%20Author-%20Side.png';
+  const expectedLocalPath = '/images/abhishek-morkhade-side-profile.jpg';
+  const expectedPortraitUrl = `${baseUrl}${expectedLocalPath}`;
 
   assert.ok(
     INITIAL_SITE_DATA.gallery.some(
-      (g) => g.id === 'gal-1796207290647' && g.imageUrl === expectedPortraitUrl
+      (g) => g.id === 'gal-1796207290647' && g.imageUrl === expectedLocalPath
     ),
-    'Gallery must include latest profile photo gal-1796207290647'
+    'Gallery must include self-hosted profile photo gal-1796207290647'
   );
   assert.ok(
     typeof INITIAL_SITE_DATA.updatedAt === 'number' && INITIAL_SITE_DATA.updatedAt <= Date.now(),
@@ -1107,7 +1107,7 @@ test('latest Blogger portrait gal-1796207290647 and all 7 social profiles are sy
   const person = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/#author`);
   assert.ok(
     person.image.some((img: any) => img.contentUrl === expectedPortraitUrl),
-    'Latest gallery portrait must be linked on Person.image'
+    'Latest self-hosted gallery portrait must be linked on Person.image'
   );
 
   const profiles = buildAuthorProfileLinks(INITIAL_SITE_DATA.author);
@@ -1505,7 +1505,7 @@ test('Knowledge Panel audit: deduplicated portrait/hero Blogger crop, clean auth
   assert.equal(/Ali Hazelwood|University of Texas|San Antonio|Berkley|Women in STEM/i.test(bioCombined), false);
   assert.equal(INITIAL_SITE_DATA.author.languages, 'English, Hindi, Marathi');
 
-  // Default INITIAL_SITE_DATA uses same 44.png under s1152 and s1600 crops -> #author-hero must not duplicate portrait
+  // Default INITIAL_SITE_DATA uses same self-hosted official portrait for author and hero -> #author-hero must not duplicate portrait
   const homeSchema = generateSchemaGraph(INITIAL_SITE_DATA, baseUrl, 'home') as {
     '@graph': Array<any>;
   };
@@ -1514,7 +1514,7 @@ test('Knowledge Panel audit: deduplicated portrait/hero Blogger crop, clean auth
   assert.equal(
     person.image.some((img: any) => img['@id'] === `${baseUrl}/#author-hero`),
     false,
-    'Same Blogger image in different size crops must not emit duplicate #author-hero ImageObject'
+    'Same self-hosted official portrait must not emit duplicate #author-hero ImageObject'
   );
   assert.deepEqual(person.knowsLanguage, ['English', 'Hindi', 'Marathi']);
   assert.equal(person.parents, undefined);
@@ -1558,7 +1558,14 @@ test('ReviewsSection emits zero itemReviewed or competing Microdata Review marku
       1,
       `ImageObject.name should not repeat author name: ${img.name}`
     );
-    assert.ok(typeof img.thumbnailUrl === 'string' && img.thumbnailUrl.includes('w'), `Missing thumbnailUrl on ${img['@id']}`);
+    if (String(img.contentUrl || '').includes('googleusercontent.com')) {
+      assert.ok(typeof img.thumbnailUrl === 'string' && img.thumbnailUrl.includes('w'), `Missing thumbnailUrl on ${img['@id']}`);
+    } else {
+      assert.ok(
+        /^https:\/\/www\.abhishekmorkhade\.in\/images\/[a-z0-9-]+\.jpg$/i.test(String(img.contentUrl || '')),
+        `Expected clean self-hosted JPEG contentUrl on ${img['@id']}, got: ${img.contentUrl}`
+      );
+    }
   }
 
   const sitemap = generateSitemapXml(INITIAL_SITE_DATA, 'https://www.abhishekmorkhade.in');

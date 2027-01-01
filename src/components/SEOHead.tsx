@@ -105,6 +105,18 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     updateMetaTag('meta[property="og:description"]', 'content', meta.description);
     updateMetaTag('meta[property="og:image"]', 'content', routeImage);
     updateMetaTag('meta[property="og:image:alt"]', 'content', meta.ogImageAlt || meta.title);
+    const syncOptionalMeta = (selector: string, value?: string | number) => {
+      if (value !== undefined && value !== '') {
+        updateMetaTag(selector, 'content', String(value));
+      } else {
+        document.querySelector(selector)?.remove();
+      }
+    };
+    syncOptionalMeta('meta[property="og:image:width"]', meta.ogImageWidth);
+    syncOptionalMeta('meta[property="og:image:height"]', meta.ogImageHeight);
+    syncOptionalMeta('meta[property="og:image:type"]', meta.ogImageType);
+    syncOptionalMeta('meta[property="profile:first_name"]', meta.profileFirstName);
+    syncOptionalMeta('meta[property="profile:last_name"]', meta.profileLastName);
     updateMetaTag('meta[property="og:url"]', 'content', cleanCanonicalUrl);
     updateMetaTag('meta[name="twitter:card"]', 'content', 'summary_large_image');
     updateMetaTag('meta[name="twitter:title"]', 'content', meta.title);

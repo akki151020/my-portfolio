@@ -74,6 +74,7 @@ export interface EducationEntry {
   institution: string;
   location?: string;
   year?: string;
+  url?: string;
 }
 
 export interface ParentInfo {

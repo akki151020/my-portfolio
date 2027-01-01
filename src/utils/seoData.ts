@@ -195,13 +195,37 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function truncateSeoText(text: string, maxLength: number): string {
+function truncateSeoText(
+  text: string,
+  maxLength: number,
+  mode: 'sentence' | 'phrase' = 'sentence'
+): string {
   const normalized = text.replace(/\s+/g, ' ').trim();
   if (normalized.length <= maxLength) return normalized;
-  const slice = normalized.slice(0, maxLength - 1);
+
+  if (mode === 'sentence') {
+    const window = normalized.slice(0, maxLength);
+    const sentenceMatches = [...window.matchAll(/[.!?](?=\s|$)/g)];
+    const bestSentence = sentenceMatches[sentenceMatches.length - 1];
+    if (bestSentence && bestSentence.index !== undefined && bestSentence.index >= maxLength * 0.45) {
+      return window.slice(0, bestSentence.index + 1).trim();
+    }
+  }
+
+  const slice = normalized.slice(0, maxLength);
   const lastSpace = slice.lastIndexOf(' ');
-  const cutoff = lastSpace > maxLength * 0.6 ? slice.slice(0, lastSpace) : slice;
-  return `${cutoff.replace(/[,:;.\-–—\s]+$/, '')}…`;
+  let cutoff = (lastSpace > maxLength * 0.45 ? slice.slice(0, lastSpace) : slice)
+    .replace(/[,:;.\-–—&\s]+$/, '')
+    .trim();
+  // Avoid ending on a dangling article, conjunction, or preposition
+  cutoff = cutoff
+    .replace(/\s+(?:and|or|of|to|in|for|the|a|an|with|by|at|on|from|into|is|as)$/i, '')
+    .replace(/[,:;.\-–—&\s]+$/, '')
+    .trim();
+  if (mode === 'sentence' && cutoff && !/[.!?]$/.test(cutoff)) {
+    return cutoff.length + 1 <= maxLength ? `${cutoff}.` : cutoff;
+  }
+  return cutoff;
 }
 
 function formatBookHeadingWithAuthor(bookTitle: string, authorName: string): string {
@@ -370,6 +394,75 @@ function buildAuthorSameAsLinks(siteData: SiteData): string[] {
   return Array.from(new Set(buildAuthorProfileLinks(author).map((item) => item.url)));
 }
 
+const VERIFIED_LOCAL_IMAGE_META: Record<
+  string,
+  { width: number; height: number; encodingFormat: string }
+> = {
+  '/images/abhishek-morkhade-official-portrait.jpg': {
+    width: 928,
+    height: 1152,
+    encodingFormat: 'image/jpeg',
+  },
+  '/images/abhishek-morkhade-side-profile.jpg': {
+    width: 928,
+    height: 1152,
+    encodingFormat: 'image/jpeg',
+  },
+  '/images/abhishek-morkhade-studio-portrait.jpg': {
+    width: 928,
+    height: 1152,
+    encodingFormat: 'image/jpeg',
+  },
+};
+
+function getVerifiedImageMeta(
+  url: string
+): { width: number; height: number; encodingFormat: string } | undefined {
+  if (!url) return undefined;
+  try {
+    const pathname = url.startsWith('http') ? new URL(url).pathname : url.split('?')[0];
+    return VERIFIED_LOCAL_IMAGE_META[pathname];
+  } catch {
+    return VERIFIED_LOCAL_IMAGE_META[url.split('?')[0]];
+  }
+}
+
+export interface AuthorEntityIdentifier {
+  '@type': 'PropertyValue';
+  propertyID: string;
+  value: string;
+}
+
+export function buildAuthorEntityIdentifiers(author: AuthorProfile): AuthorEntityIdentifier[] {
+  const identifiers: AuthorEntityIdentifier[] = [];
+  const seen = new Set<string>();
+  const addId = (propertyID: string, value: string | undefined) => {
+    const clean = (value || '').trim();
+    if (!clean) return;
+    const key = `${propertyID.toLowerCase()}:${clean.toLowerCase()}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    identifiers.push({ '@type': 'PropertyValue', propertyID, value: clean });
+  };
+
+  for (const link of buildAuthorProfileLinks(author)) {
+    const url = link.url;
+    const imdbMatch = url.match(/imdb\.com\/name\/(nm\d+)/i);
+    if (imdbMatch) addId('IMDb', imdbMatch[1]);
+    const olMatch = url.match(/openlibrary\.org\/authors\/(OL[A-Z0-9]+)/i);
+    if (olMatch) addId('Open Library', olMatch[1]);
+    const grMatch = url.match(/goodreads\.com\/author\/show\/(\d+)/i);
+    if (grMatch) addId('Goodreads', grMatch[1]);
+    const amzMatch = url.match(/amazon\.[^/]+\/.*\/author\/([A-Z0-9]{10})/i);
+    if (amzMatch) addId('Amazon Author', amzMatch[1]);
+    const ltMatch = url.match(/librarything\.com\/a\/(\d+)/i);
+    if (ltMatch) addId('LibraryThing', ltMatch[1]);
+    const wdMatch = url.match(/wikidata\.org\/wiki\/(Q\d+)/i);
+    if (wdMatch) addId('Wikidata', wdMatch[1]);
+  }
+  return identifiers;
+}
+
 const FLAGSHIP_BOOK_IDS = ['the-love-hypothesis', 'love-on-the-brain', 'book-1796020888455'];
 
 export function resolveBlogConnectedBooks(
@@ -530,8 +623,14 @@ export function buildAuthorTopicsAndPublishers(siteData: {
     .filter(Boolean) || [];
   const bookGenres = books.map((b) => b.genre?.trim()).filter(Boolean) as string[];
 
+  const normalizeTopic = (raw: string) =>
+    raw.replace(/\s*\/\s*/g, ' ').replace(/\s+/g, ' ').trim();
   const topics = Array.from(
-    new Set([...customTopics, ...bookGenres, ...genreFact, 'Fiction', 'Creative Writing'])
+    new Set(
+      [...customTopics, ...bookGenres, ...genreFact, 'Fiction', 'Creative Writing']
+        .map(normalizeTopic)
+        .filter(Boolean)
+    )
   );
 
   const publishers = Array.from(
@@ -584,9 +683,133 @@ export function selectRepresentativeReviews(
   return picked;
 }
 
+export interface StructuredPostalAddress {
+  '@type': 'PostalAddress';
+  addressLocality?: string;
+  addressRegion?: string;
+  addressCountry?: string;
+}
+
+const KNOWN_INDIAN_REGIONS = new Set([
+  'maharashtra',
+  'delhi',
+  'new delhi',
+  'karnataka',
+  'tamil nadu',
+  'telangana',
+  'kerala',
+  'gujarat',
+  'rajasthan',
+  'uttar pradesh',
+  'madhya pradesh',
+  'west bengal',
+  'punjab',
+  'haryana',
+  'bihar',
+  'odisha',
+  'assam',
+  'goa',
+  'uttarakhand',
+  'himachal pradesh',
+  'jharkhand',
+  'chhattisgarh',
+  'andhra pradesh',
+  'mumbai',
+  'pune',
+  'wardha',
+  'shegaon',
+  'bengaluru',
+  'bangalore',
+  'hyderabad',
+  'chennai',
+  'kolkata',
+]);
+
+export function buildPostalAddressFromLocation(
+  rawLocation?: string,
+  defaultCountry?: string
+): StructuredPostalAddress | undefined {
+  const parts = (rawLocation || '')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return undefined;
+
+  const isIndiaName = (value: string) => /^(india|in)$/i.test(value);
+  const inferCountry = (items: string[]): string | undefined => {
+    if (items.some(isIndiaName)) return 'IN';
+    if (items.some((p) => KNOWN_INDIAN_REGIONS.has(p.toLowerCase()))) return 'IN';
+    if (defaultCountry) return defaultCountry;
+    return undefined;
+  };
+
+  if (parts.length >= 3) {
+    const last = parts[parts.length - 1];
+    return {
+      '@type': 'PostalAddress',
+      addressLocality: parts[0],
+      addressRegion: parts[1],
+      addressCountry: isIndiaName(last) ? 'IN' : last,
+    };
+  }
+
+  if (parts.length === 2) {
+    if (isIndiaName(parts[1])) {
+      return {
+        '@type': 'PostalAddress',
+        addressRegion: parts[0],
+        addressCountry: 'IN',
+      };
+    }
+    const inferred = inferCountry(parts);
+    return {
+      '@type': 'PostalAddress',
+      addressLocality: parts[0],
+      addressRegion: parts[1],
+      ...(inferred ? { addressCountry: inferred } : {}),
+    };
+  }
+
+  if (isIndiaName(parts[0])) {
+    return {
+      '@type': 'PostalAddress',
+      addressCountry: 'IN',
+    };
+  }
+
+  const inferred = inferCountry(parts);
+  return {
+    '@type': 'PostalAddress',
+    addressLocality: parts[0],
+    ...(inferred ? { addressCountry: inferred } : {}),
+  };
+}
+
+function isSiblingFamilyLocation(author: AuthorProfile): boolean {
+  const rawFamilyLoc = author.parents?.familyLocation?.trim() || '';
+  const familyNote = author.parents?.familyNote || '';
+  return (
+    Boolean(rawFamilyLoc) &&
+    /sibling/i.test(familyNote) &&
+    familyNote.toLowerCase().includes(rawFamilyLoc.toLowerCase())
+  );
+}
+
+export function resolveAuthorHomeLocation(siteData: {
+  author: AuthorProfile;
+  contactSettings?: { location?: string };
+}): string {
+  const { author, contactSettings } = siteData;
+  const rawFamilyLoc = author.parents?.familyLocation?.trim() || '';
+  const isSibling = isSiblingFamilyLocation(author);
+  const contactLoc = contactSettings?.location?.trim() || '';
+  return !isSibling && rawFamilyLoc ? rawFamilyLoc : contactLoc || author.birthPlace?.trim() || '';
+}
+
 export function buildAuthorKnowledgeFaqs(siteData: {
   author: AuthorProfile;
   books: SiteData['books'];
+  contactSettings?: { location?: string };
 }): KnowledgeFaqEntry[] {
   const { author, books } = siteData;
   const { topics, publishers, languages } = buildAuthorTopicsAndPublishers(siteData);
@@ -638,11 +861,15 @@ export function buildAuthorKnowledgeFaqs(siteData: {
   const father = author.parents?.fatherName?.trim();
   const mother = author.parents?.motherName?.trim();
   const birthPlace = author.birthPlace?.trim();
-  if (father || mother || birthPlace) {
+  const homeLocation = resolveAuthorHomeLocation(siteData);
+  if (father || mother || birthPlace || homeLocation) {
     const parts = [
       father ? `Father: ${father}` : '',
       mother ? `Mother: ${mother}` : '',
       birthPlace ? `Birthplace: ${birthPlace}` : '',
+      homeLocation && homeLocation.toLowerCase() !== (birthPlace || '').toLowerCase()
+        ? `Based in: ${homeLocation}`
+        : '',
       author.nationality?.trim() ? `Nationality: ${author.nationality.trim()}` : '',
     ].filter(Boolean);
     faqs.push({
@@ -667,6 +894,7 @@ export function buildAuthorKnowledgeFaqs(siteData: {
 export function resolveAuthorFaqs(siteData: {
   author: AuthorProfile;
   books: SiteData['books'];
+  contactSettings?: { location?: string };
 }): KnowledgeFaqEntry[] {
   if (Array.isArray(siteData.author.knowledgeFaqs)) {
     return siteData.author.knowledgeFaqs.map((faq, idx) => ({
@@ -752,11 +980,19 @@ export function generateSchemaGraph(
   });
 
   const portraitThumbnailUrl = optimizeImageDeliveryUrl(portraitUrl, 640);
+  const portraitMeta = getVerifiedImageMeta(portraitUrl);
   const portraitImageObject = {
     '@type': 'ImageObject',
     '@id': `${baseUrl}/#author-portrait`,
     url: portraitUrl,
     contentUrl: portraitUrl,
+    ...(portraitMeta
+      ? {
+          width: portraitMeta.width,
+          height: portraitMeta.height,
+          encodingFormat: portraitMeta.encodingFormat,
+        }
+      : {}),
     ...(portraitThumbnailUrl && portraitThumbnailUrl !== portraitUrl
       ? { thumbnailUrl: portraitThumbnailUrl }
       : {}),
@@ -773,6 +1009,7 @@ export function generateSchemaGraph(
   };
 
   const heroThumbnailUrl = optimizeImageDeliveryUrl(heroUrl, 640);
+  const heroMeta = getVerifiedImageMeta(heroUrl);
   const heroImageObject =
     hasUsableHeroImg && normalizeAssetIdentity(heroUrl) !== normalizeAssetIdentity(portraitUrl)
       ? {
@@ -780,6 +1017,13 @@ export function generateSchemaGraph(
           '@id': `${baseUrl}/#author-hero`,
           url: heroUrl,
           contentUrl: heroUrl,
+          ...(heroMeta
+            ? {
+                width: heroMeta.width,
+                height: heroMeta.height,
+                encodingFormat: heroMeta.encodingFormat,
+              }
+            : {}),
           ...(heroThumbnailUrl && heroThumbnailUrl !== heroUrl
             ? { thumbnailUrl: heroThumbnailUrl }
             : {}),
@@ -799,6 +1043,7 @@ export function generateSchemaGraph(
     .filter((g) => Boolean(g.imageUrl && g.imageUrl.trim() && !g.imageUrl.trim().startsWith('data:')))
     .map((g) => {
       const imgUrl = normalizeUrl(g.imageUrl, baseUrl);
+      const imgMeta = getVerifiedImageMeta(imgUrl);
       const thumbUrl = optimizeImageDeliveryUrl(imgUrl, 480);
       const galDesc = buildGalleryImageAlt({
         title: g.title,
@@ -815,6 +1060,13 @@ export function generateSchemaGraph(
         '@id': `${baseUrl}/gallery#${g.id}`,
         url: imgUrl,
         contentUrl: imgUrl,
+        ...(imgMeta
+          ? {
+              width: imgMeta.width,
+              height: imgMeta.height,
+              encodingFormat: imgMeta.encodingFormat,
+            }
+          : {}),
         ...(thumbUrl && thumbUrl !== imgUrl ? { thumbnailUrl: thumbUrl } : {}),
         name: formatAuthorImageTitle(g.title, author.name),
         caption: g.caption || `${g.title} (${author.name})`,
@@ -829,21 +1081,43 @@ export function generateSchemaGraph(
       };
     });
 
+  // Deduplicate Person.image by canonical asset URL and map duplicates to their primary @id
+  const canonicalImageIdByAsset = new Map<string, string>();
+  const personImageObjects = [
+    portraitImageObject,
+    ...(heroImageObject ? [heroImageObject] : []),
+    ...galleryImageObjects,
+  ].filter((img) => {
+    const key = normalizeAssetIdentity(img.contentUrl || img.url);
+    if (canonicalImageIdByAsset.has(key)) return false;
+    canonicalImageIdByAsset.set(key, img['@id']);
+    return true;
+  });
+  const resolveCanonicalGalleryId = (g: { '@id': string; contentUrl: string; url: string }) =>
+    canonicalImageIdByAsset.get(normalizeAssetIdentity(g.contentUrl || g.url)) || g['@id'];
+
+  const defaultCountry = /india|indian/i.test(author.nationality || '') ? 'IN' : undefined;
+
   const alumniOfNodes = (author.education || [])
     .filter((edu) => Boolean(edu.institution && edu.institution.trim()))
-    .map((edu) => ({
-      '@type': 'EducationalOrganization',
-      name: edu.institution.trim(),
-      ...(edu.location?.trim() ? { address: edu.location.trim() } : {}),
-      ...(edu.degree || edu.field || edu.year
-        ? {
-            description: [edu.degree, edu.field, edu.year]
-              .map((s) => s?.trim())
-              .filter(Boolean)
-              .join(' · '),
-          }
-        : {}),
-    }));
+    .map((edu) => {
+      const eduUrl = normalizeProfileUrl(edu.url);
+      const eduAddress = buildPostalAddressFromLocation(edu.location, defaultCountry);
+      return {
+        '@type': 'EducationalOrganization',
+        name: edu.institution.trim(),
+        ...(eduUrl ? { url: eduUrl } : {}),
+        ...(eduAddress ? { address: eduAddress } : {}),
+        ...(edu.degree || edu.field || edu.year
+          ? {
+              description: [edu.degree, edu.field, edu.year]
+                .map((s) => s?.trim())
+                .filter(Boolean)
+                .join(' · '),
+            }
+          : {}),
+      };
+    });
 
   const parentNodes = [author.parents?.fatherName, author.parents?.motherName]
     .map((n) => (typeof n === 'string' ? n.trim() : ''))
@@ -864,29 +1138,50 @@ export function generateSchemaGraph(
   };
 
   const rawFamilyLoc = author.parents?.familyLocation?.trim() || '';
-  const familyNote = author.parents?.familyNote || '';
-  const isSiblingEntry =
-    Boolean(rawFamilyLoc) &&
-    /sibling/i.test(familyNote) &&
-    familyNote.toLowerCase().includes(rawFamilyLoc.toLowerCase());
+  const isSiblingEntry = isSiblingFamilyLocation(author);
   const siblingNodes = isSiblingEntry
     ? [{ '@type': 'Person', name: rawFamilyLoc }]
     : [];
-  const resolvedHomeLocation =
-    !isSiblingEntry && rawFamilyLoc ? rawFamilyLoc : author.birthPlace?.trim() || '';
+  const resolvedHomeLocation = resolveAuthorHomeLocation(siteData);
+  const birthPlaceAddress = buildPostalAddressFromLocation(author.birthPlace, defaultCountry);
+  const homeLocationAddress = buildPostalAddressFromLocation(resolvedHomeLocation, defaultCountry);
+
+  const credentialNodes = (author.education || [])
+    .filter((edu) => Boolean(edu.degree?.trim() && edu.institution?.trim()))
+    .map((edu) => {
+      const eduUrl = normalizeProfileUrl(edu.url);
+      const eduAddress = buildPostalAddressFromLocation(edu.location, defaultCountry);
+      const credName = [edu.degree?.trim(), edu.field?.trim() ? `in ${edu.field.trim()}` : '']
+        .filter(Boolean)
+        .join(' ');
+      return {
+        '@type': 'EducationalOccupationalCredential',
+        name: credName,
+        credentialCategory: 'degree',
+        recognizedBy: {
+          '@type': 'EducationalOrganization',
+          name: edu.institution.trim(),
+          ...(eduUrl ? { url: eduUrl } : {}),
+          ...(eduAddress ? { address: eduAddress } : {}),
+        },
+      };
+    });
+
+  const entityIdentifiers = buildAuthorEntityIdentifiers(author);
+  const modifiedIso =
+    typeof siteData.updatedAt === 'number' && Number.isFinite(siteData.updatedAt) && siteData.updatedAt > 0
+      ? new Date(siteData.updatedAt).toISOString().split('T')[0]
+      : undefined;
 
   const authorPerson = {
     '@type': 'Person',
     '@id': `${baseUrl}/#author`,
     name: author.name,
-    alternateName: [author.name, `${author.name} (Author)`],
+    alternateName: [`${author.name} (Author)`],
+    ...(entityIdentifiers.length > 0 ? { identifier: entityIdentifiers } : {}),
     jobTitle: jobTitles,
     description: author.shortBio,
-    image: [
-      portraitImageObject,
-      ...(heroImageObject ? [heroImageObject] : []),
-      ...galleryImageObjects,
-    ],
+    image: personImageObjects,
     url: homeUrl,
     ...(contactEmail
       ? {
@@ -907,6 +1202,7 @@ export function generateSchemaGraph(
           birthPlace: {
             '@type': 'Place',
             name: author.birthPlace.trim(),
+            ...(birthPlaceAddress ? { address: birthPlaceAddress } : {}),
           },
         }
       : {}),
@@ -915,6 +1211,7 @@ export function generateSchemaGraph(
           homeLocation: {
             '@type': 'Place',
             name: resolvedHomeLocation,
+            ...(homeLocationAddress ? { address: homeLocationAddress } : {}),
           },
         }
       : {}),
@@ -922,6 +1219,7 @@ export function generateSchemaGraph(
     ...(author.awards?.trim() ? { award: author.awards.trim() } : {}),
     knowsLanguage: languages,
     ...(alumniOfNodes.length > 0 ? { alumniOf: alumniOfNodes } : {}),
+    ...(credentialNodes.length > 0 ? { hasCredential: credentialNodes } : {}),
     ...(parentNodes.length > 0 ? { parent: parentNodes } : {}),
     ...(siblingNodes.length > 0 ? { sibling: siblingNodes } : {}),
     ...(sameAsLinks.length > 0 ? { sameAs: sameAsLinks } : {}),
@@ -945,6 +1243,7 @@ export function generateSchemaGraph(
     '@id': `${baseUrl}/about#profile`,
     url: `${baseUrl}/about`,
     name: `About ${author.name} | Biography, Education & Parents`,
+    ...(modifiedIso ? { dateModified: modifiedIso } : {}),
     mainEntity: {
       '@id': `${baseUrl}/#author`,
     },
@@ -1040,6 +1339,7 @@ export function generateSchemaGraph(
     url: canonicalUrl,
     name: meta.title,
     description: meta.description,
+    ...(modifiedIso ? { dateModified: modifiedIso } : {}),
     primaryImageOfPage: focusedBook
       ? {
           '@type': 'ImageObject',
@@ -1119,6 +1419,7 @@ export function generateSchemaGraph(
     const cleanPubCity = book.publisherInfo?.publicationCity?.trim() || '';
     const cleanImprint = book.publisherInfo?.imprint?.trim() || '';
 
+    const cleanPubAddress = buildPostalAddressFromLocation(cleanPubCity, defaultCountry);
     const publisherObj = {
       '@type': 'Organization',
       name: cleanPubName,
@@ -1129,6 +1430,7 @@ export function generateSchemaGraph(
             location: {
               '@type': 'Place',
               name: cleanPubCity,
+              ...(cleanPubAddress ? { address: cleanPubAddress } : {}),
             },
           }
         : {}),
@@ -1303,11 +1605,12 @@ export function generateSchemaGraph(
             '@id': `${baseUrl}/#author`,
           },
           creator: authorRef,
-          mainEntityOfPage: {
-            '@id': `${baseUrl}/gallery#webpage`,
-          },
-          image: galleryImageObjects.map((g) => ({ '@id': g['@id'] })),
-          associatedMedia: galleryImageObjects.map((g) => ({ '@id': g['@id'] })),
+          mainEntityOfPage:
+            activePage === 'gallery'
+              ? { '@id': `${baseUrl}/gallery#webpage` }
+              : `${baseUrl}/gallery`,
+          image: galleryImageObjects.map((g) => ({ '@id': resolveCanonicalGalleryId(g) })),
+          associatedMedia: galleryImageObjects.map((g) => ({ '@id': resolveCanonicalGalleryId(g) })),
         }
       : null;
 
@@ -1396,10 +1699,16 @@ export function getSeoMetadata(
   });
 
   let pageTitle = `${author.name} | Official Author Website, Books & Bio`;
-  let pageDesc = truncateSeoText(
-    `${author.name} — ${author.shortBio} Explore books, biography, and gallery.`,
-    160
-  );
+  const cleanHomeLocation = resolveAuthorHomeLocation(siteData);
+  const homeLocationPhrase = cleanHomeLocation ? ` based in ${cleanHomeLocation}` : '';
+  const flagshipHomeDesc = `Official site of ${author.name}, Indian bestselling author${homeLocationPhrase}. Explore No More Lies, What Are We Now, Murder Muse, bio & photos.`;
+  let pageDesc =
+    flagshipHomeDesc.length <= 160 && /abhishek morkhade/i.test(author.name)
+      ? flagshipHomeDesc
+      : truncateSeoText(
+          `${author.name} — ${author.shortBio} Explore books, biography, and gallery.`,
+          160
+        );
   let ogType = 'website';
   let ogImage = normalizeUrl(author.photoUrl, cleanBase);
   let ogImageAlt = heroAlt;
@@ -1439,20 +1748,34 @@ export function getSeoMetadata(
     }
   } else if (focusedPost) {
     const cleanPostTitle = focusedPost.title.trim();
+    const shortLead = cleanPostTitle.split(/[:—–]/)[0].trim();
     const hasAuthorInTitle = cleanPostTitle.toLowerCase().includes(author.name.toLowerCase());
-    pageTitle = hasAuthorInTitle
-      ? `${truncateSeoText(cleanPostTitle, 52)} | Reviews & Links`
-      : `${truncateSeoText(cleanPostTitle, 42)} | ${author.name}`;
+    if (cleanPostTitle.length <= 50 && !hasAuthorInTitle) {
+      pageTitle = `${cleanPostTitle} | ${author.name}`;
+    } else if (shortLead.length >= 10 && shortLead.length <= 46) {
+      pageTitle = shortLead.toLowerCase().includes(author.name.toLowerCase())
+        ? `${shortLead} | Reviews & Links`
+        : `${shortLead} | ${author.name}`;
+    } else {
+      pageTitle = hasAuthorInTitle
+        ? `${truncateSeoText(cleanPostTitle, 52, 'phrase')} | Reviews`
+        : `${truncateSeoText(cleanPostTitle, 46, 'phrase')} | ${author.name}`;
+    }
     const connectedSummary = focusedPostConnectedBooks
       .map((b) => {
         const s = getBookRatingSummary(b, siteData.reviews);
         return s.count > 0 ? `${b.title.trim()} (${s.average}★)` : b.title.trim();
       })
       .join(', ');
-    pageDesc = truncateSeoText(
-      `${focusedPost.excerpt.trim()}${connectedSummary ? ` Featured books & reviews: ${connectedSummary}.` : ''}`,
-      160
-    );
+    const baseExcerpt = focusedPost.excerpt.trim();
+    pageDesc =
+      baseExcerpt.length >= 90 && baseExcerpt.length <= 160
+        ? baseExcerpt
+        : truncateSeoText(
+            `${baseExcerpt}${connectedSummary ? ` Featured books: ${connectedSummary}.` : ''}`,
+            160,
+            'sentence'
+          );
     ogType = 'article';
     const postCover =
       focusedPost.coverImage || focusedPostConnectedBooks[0]?.coverImage || author.photoUrl;
@@ -1467,16 +1790,15 @@ export function getSeoMetadata(
       160
     );
   } else if (page === 'about') {
-    const eduSummary = (author.education || [])
-      .map((e) => e.institution)
-      .filter(Boolean)
-      .slice(0, 2)
-      .join(', ');
     pageTitle = `About ${author.name} | Biography, Education & Parents`;
-    pageDesc = truncateSeoText(
-      `Official biography, published books, genres, education${eduSummary ? ` (${eduSummary})` : ''}, and family background of ${author.name}.`,
-      160
-    );
+    const cleanEduDesc = `Official biography of ${author.name}: published books, genres, MBA & B.Pharm education, family background, and verified official profiles.`;
+    pageDesc =
+      cleanEduDesc.length <= 160
+        ? cleanEduDesc
+        : truncateSeoText(
+            `Official biography, published books, genres, education, and family background of ${author.name}.`,
+            160
+          );
     ogType = 'profile';
   } else if (page === 'gallery') {
     pageTitle = `${author.name} Photos & Gallery | Official Pictures`;
@@ -1505,18 +1827,10 @@ export function getSeoMetadata(
     ogType = 'blog';
   } else if (page === 'privacy') {
     pageTitle = `Privacy Policy | ${author.name}`;
-    pageDesc = truncateSeoText(
-      siteData.contactSettings?.privacyText ||
-        `Privacy policy and reader data handling notice for ${author.name}'s official website.`,
-      160
-    );
+    pageDesc = `Privacy policy and reader data handling notice for ${author.name}'s official website, including newsletter sign-ups and reader reviews.`;
   } else if (page === 'terms') {
     pageTitle = `Terms of Use | ${author.name}`;
-    pageDesc = truncateSeoText(
-      siteData.contactSettings?.termsText ||
-        `Terms of use, literary rights, and copyright notice for ${author.name}'s official website.`,
-      160
-    );
+    pageDesc = `Terms of use, literary rights, licensing, and copyright notice for ${author.name}'s official author website, books, and photography.`;
   }
 
   const dynamicKeywords = Array.from(
@@ -1552,6 +1866,12 @@ export function getSeoMetadata(
     .filter(Boolean)
     .join(', ');
 
+  const ogImgMeta = getVerifiedImageMeta(ogImage);
+  const nameParts = author.name.trim().split(/\s+/).filter(Boolean);
+  const profileFirstName = ogType === 'profile' ? nameParts[0] : undefined;
+  const profileLastName =
+    ogType === 'profile' && nameParts.length > 1 ? nameParts.slice(1).join(' ') : undefined;
+
   return {
     title: pageTitle,
     description: pageDesc,
@@ -1559,6 +1879,15 @@ export function getSeoMetadata(
     ogType,
     ogImage,
     ogImageAlt,
+    ...(ogImgMeta
+      ? {
+          ogImageWidth: ogImgMeta.width,
+          ogImageHeight: ogImgMeta.height,
+          ogImageType: ogImgMeta.encodingFormat,
+        }
+      : {}),
+    ...(profileFirstName ? { profileFirstName } : {}),
+    ...(profileLastName ? { profileLastName } : {}),
     keywords: dynamicKeywords,
     author: author.name,
   };
@@ -1734,23 +2063,23 @@ export function generateSitemapXml(siteData: SiteData, baseUrl: string): string 
 export function generateLlmsTxt(siteData: SiteData, baseUrl: string): string {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const { author, books, gallery, blogPosts } = siteData;
-  const educationLines = (author.education || []).map(
-    (e) =>
-      `- ${[e.degree, e.field].filter(Boolean).join(' in ')} — ${e.institution}${
-        e.location ? `, ${e.location}` : ''
-      }${e.year ? ` (${e.year})` : ''}`
-  );
+  const educationLines = (author.education || []).map((e) => {
+    const eduUrl = normalizeProfileUrl(e.url);
+    return `- ${[e.degree, e.field].filter(Boolean).join(' in ')} — ${e.institution}${
+      e.location ? `, ${e.location}` : ''
+    }${e.year ? ` (${e.year})` : ''}${eduUrl ? ` | Website: ${eduUrl}` : ''}`;
+  });
   const rawFamLoc = author.parents?.familyLocation?.trim() || '';
-  const famNote = author.parents?.familyNote || '';
-  const isSibling =
-    Boolean(rawFamLoc) &&
-    /sibling/i.test(famNote) &&
-    famNote.toLowerCase().includes(rawFamLoc.toLowerCase());
+  const isSibling = isSiblingFamilyLocation(author);
+  const resolvedHomeLoc = resolveAuthorHomeLocation(siteData);
   const parentLines = [
     author.parents?.fatherName ? `- Father: ${author.parents.fatherName}` : null,
     author.parents?.motherName ? `- Mother: ${author.parents.motherName}` : null,
     isSibling ? `- Sibling: ${rawFamLoc}` : rawFamLoc ? `- Family Roots: ${rawFamLoc}` : null,
     author.birthPlace ? `- Birthplace: ${author.birthPlace}` : null,
+    resolvedHomeLoc && resolvedHomeLoc.toLowerCase() !== (author.birthPlace || '').trim().toLowerCase()
+      ? `- Based In: ${resolvedHomeLoc}`
+      : null,
     author.nationality ? `- Nationality: ${author.nationality}` : null,
     author.parents?.familyNote ? `- Family Background: ${author.parents.familyNote}` : null,
   ].filter(Boolean) as string[];
@@ -1872,21 +2201,21 @@ function buildSemanticRouteInnerHtml(
   const educationHtml =
     (author.education || []).length > 0
       ? `<h2>Education</h2><ul>${(author.education || [])
-          .map(
-            (e) =>
-              `<li>${escapeHtml(e.institution)} — ${escapeHtml(
-                [e.degree, e.field, e.location, e.year].filter(Boolean).join(', ')
-              )}</li>`
-          )
+          .map((e) => {
+            const eduUrl = normalizeProfileUrl(e.url);
+            const nameHtml = eduUrl
+              ? `<a href="${escapeHtml(eduUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(e.institution)}</a>`
+              : escapeHtml(e.institution);
+            return `<li>${nameHtml} — ${escapeHtml(
+              [e.degree, e.field, e.location, e.year].filter(Boolean).join(', ')
+            )}</li>`;
+          })
           .join('\n')}</ul>`
       : '';
 
   const rawHtmlFamLoc = author.parents?.familyLocation?.trim() || '';
-  const htmlFamNote = author.parents?.familyNote || '';
-  const isHtmlSibling =
-    Boolean(rawHtmlFamLoc) &&
-    /sibling/i.test(htmlFamNote) &&
-    htmlFamNote.toLowerCase().includes(rawHtmlFamLoc.toLowerCase());
+  const isHtmlSibling = isSiblingFamilyLocation(author);
+  const htmlHomeLoc = resolveAuthorHomeLocation(siteData);
 
   const parentFacts = [
     author.parents?.fatherName ? `Father: ${author.parents.fatherName}` : '',
@@ -1897,6 +2226,9 @@ function buildSemanticRouteInnerHtml(
       ? `Family Roots: ${rawHtmlFamLoc}`
       : '',
     author.birthPlace ? `Birthplace: ${author.birthPlace}` : '',
+    htmlHomeLoc && htmlHomeLoc.toLowerCase() !== (author.birthPlace || '').trim().toLowerCase()
+      ? `Based In: ${htmlHomeLoc}`
+      : '',
     author.nationality ? `Nationality: ${author.nationality}` : '',
   ].filter(Boolean);
 

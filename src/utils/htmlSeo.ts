@@ -203,6 +203,26 @@ export function injectRouteSeoIntoHtml(
     );
   }
 
+  out = out.replace(/\s*<meta\s+property="og:image:(?:width|height|type)"\s+content="[^"]*"\s*\/?>/gi, '');
+  out = out.replace(/\s*<meta\s+property="profile:(?:first_name|last_name)"\s+content="[^"]*"\s*\/?>/gi, '');
+  const extraOgTags: string[] = [];
+  if (meta.ogImageWidth && meta.ogImageHeight) {
+    extraOgTags.push(`    <meta property="og:image:width" content="${meta.ogImageWidth}" />`);
+    extraOgTags.push(`    <meta property="og:image:height" content="${meta.ogImageHeight}" />`);
+  }
+  if (meta.ogImageType) {
+    extraOgTags.push(`    <meta property="og:image:type" content="${escapeAttr(meta.ogImageType)}" />`);
+  }
+  if (meta.profileFirstName) {
+    extraOgTags.push(`    <meta property="profile:first_name" content="${escapeAttr(meta.profileFirstName)}" />`);
+  }
+  if (meta.profileLastName) {
+    extraOgTags.push(`    <meta property="profile:last_name" content="${escapeAttr(meta.profileLastName)}" />`);
+  }
+  if (extraOgTags.length > 0) {
+    out = out.replace(/<\/head>/i, `${extraOgTags.join('\n')}\n  </head>`);
+  }
+
   if (/<meta\s+property="og:url"/i.test(out)) {
     out = out.replace(
       /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,

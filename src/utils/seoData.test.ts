@@ -94,13 +94,14 @@ test('generateSchemaGraph links gallery photos, education alumniOf, parents, bir
   const person = schema['@graph'].find((item) => item['@type'] === 'Person');
   assert.ok(person, 'Person entity must exist');
 
-  // Gallery photos connected to Person.image alongside headshot & distinct hero image with creditText & copyrightNotice
-  const expectedBaseImages =
-    enrichedData.hero?.heroImage && enrichedData.hero.heroImage !== enrichedData.author.photoUrl
-      ? 2
-      : 1;
+  // Gallery photos connected to Person.image alongside headshot & distinct hero image (deduplicated by asset URL)
+  const expectedImageKeys = new Set<string>([
+    enrichedData.author.photoUrl,
+    ...(enrichedData.hero?.heroImage ? [enrichedData.hero.heroImage] : []),
+    ...enrichedData.gallery.map((g) => g.imageUrl).filter(Boolean),
+  ]);
   assert.ok(Array.isArray(person.image), 'Person.image must be an array of ImageObjects');
-  assert.equal(person.image.length, expectedBaseImages + enrichedData.gallery.length);
+  assert.equal(person.image.length, expectedImageKeys.size);
   assert.equal(person.image[0]['@type'], 'ImageObject');
   assert.equal(person.image[0].creditText, INITIAL_SITE_DATA.author.name);
   assert.ok(
@@ -457,7 +458,14 @@ test('per-book /books/<slug> URLs, custom/calculated AggregateRating, ISO dates,
     'Distinct heroImage must be linked on Person.image'
   );
   assert.equal(person.sibling?.[0]?.name, 'Yash Morkhade');
-  assert.equal(person.homeLocation?.name, INITIAL_SITE_DATA.author.birthPlace);
+  assert.equal(person.birthPlace?.name, INITIAL_SITE_DATA.author.birthPlace);
+  assert.equal(person.homeLocation?.name, INITIAL_SITE_DATA.contactSettings.location);
+  assert.deepEqual(person.homeLocation?.address, {
+    '@type': 'PostalAddress',
+    addressLocality: 'Pune',
+    addressRegion: 'Maharashtra',
+    addressCountry: 'IN',
+  });
 
   const webPage = schema['@graph'].find(
     (item) => item['@id'] === 'https://example.com/books/no-more-lies#webpage'
@@ -782,18 +790,45 @@ test('homepage ProfilePage schema, sibling separation, clean Flipkart/GoogleBook
   assert.deepEqual(homePageNode['@type'], ['WebPage', 'ProfilePage']);
   assert.equal(homePageNode.mainEntity?.['@id'], `${baseUrl}/#author`);
 
-  // Person separates sibling Yash Morkhade from geographic Place homeLocation (Shegaon, Maharashtra)
+  // Person separates sibling Yash Morkhade, birthPlace (Shegaon, Maharashtra), and homeLocation (Pune, Maharashtra)
   const personNode = homeSchema['@graph'].find((n) => n['@id'] === `${baseUrl}/#author`);
-  assert.equal(personNode.homeLocation?.name, 'Shegaon, Maharashtra');
+  assert.equal(personNode.birthPlace?.name, 'Shegaon, Maharashtra');
+  assert.deepEqual(personNode.birthPlace?.address, {
+    '@type': 'PostalAddress',
+    addressLocality: 'Shegaon',
+    addressRegion: 'Maharashtra',
+    addressCountry: 'IN',
+  });
+  assert.equal(personNode.homeLocation?.name, 'Pune, Maharashtra');
+  assert.deepEqual(personNode.homeLocation?.address, {
+    '@type': 'PostalAddress',
+    addressLocality: 'Pune',
+    addressRegion: 'Maharashtra',
+    addressCountry: 'IN',
+  });
   assert.equal(personNode.sibling?.[0]?.name, 'Yash Morkhade');
+  assert.equal(personNode.alumniOf?.[0]?.url, 'https://www.suryadatta.org/');
+  assert.deepEqual(personNode.alumniOf?.[0]?.address, {
+    '@type': 'PostalAddress',
+    addressLocality: 'Pune',
+    addressRegion: 'Maharashtra',
+    addressCountry: 'IN',
+  });
+  assert.equal(personNode.alumniOf?.[1]?.url, 'http://www.rgbiper.rgbgi.org/');
+  assert.deepEqual(personNode.alumniOf?.[1]?.address, {
+    '@type': 'PostalAddress',
+    addressLocality: 'Wardha',
+    addressRegion: 'Maharashtra',
+    addressCountry: 'IN',
+  });
   assert.ok(personNode.sameAs.some((u: string) => u.includes('instagram.com/abhishek_morkhade')));
   assert.ok(personNode.sameAs.some((u: string) => u.includes('goodreads.com/author/show/71218883')));
   assert.ok(personNode.sameAs.some((u: string) => u.includes('imdb.com/name/nm18938917')));
   assert.ok(personNode.sameAs.some((u: string) => u.includes('amazon.in/stores/Abhishek-Morkhade')));
 
-  // Publisher whitespace & Amazon share params cleaned inside Schema Book
+  // Publisher URL points to official HarperCollins India website rather than Amazon product listing
   const noMoreLies = homeSchema['@graph'].find((n) => n['@id'] === `${baseUrl}/#book-the-love-hypothesis`);
-  assert.equal(noMoreLies.publisher?.url, 'https://www.amazon.in/dp/9334576790');
+  assert.equal(noMoreLies.publisher?.url, 'https://harpercollins.co.in/');
 
   // robots.txt honors Content-Signal: allow search/AI-input bots, disallow AI-training bots
   const robots = generateRobotsTxt(baseUrl);
@@ -1459,7 +1494,10 @@ test('Google Image Metadata compliance: every ImageObject includes license, acqu
     ) as { '@graph': Array<Record<string, any>> };
     const imageObjects: Array<Record<string, any>> = [];
     collectImageObjects(schema['@graph'], imageObjects);
-    const expectedMinImages = 1 + (INITIAL_SITE_DATA.gallery || []).length;
+    const expectedMinImages = new Set([
+      INITIAL_SITE_DATA.author.photoUrl,
+      ...(INITIAL_SITE_DATA.gallery || []).map((g) => g.imageUrl).filter(Boolean),
+    ]).size;
     assert.ok(
       imageObjects.length >= expectedMinImages,
       `Expected at least ${expectedMinImages} ImageObjects on ${r.page}`
@@ -1550,8 +1588,11 @@ test('ReviewsSection emits zero itemReviewed or competing Microdata Review marku
     '@graph': Array<any>;
   };
   const person = homeSchema['@graph'].find((n) => n['@id'] === 'https://www.abhishekmorkhade.in/#author');
-  const expectedPersonImages = 1 + (INITIAL_SITE_DATA.gallery || []).length;
-  assert.ok(person?.image?.length >= expectedPersonImages);
+  const expectedPersonImages = new Set([
+    INITIAL_SITE_DATA.author.photoUrl,
+    ...(INITIAL_SITE_DATA.gallery || []).map((g) => g.imageUrl).filter(Boolean),
+  ]).size;
+  assert.equal(person?.image?.length, expectedPersonImages);
   for (const img of person.image) {
     assert.equal(
       (img.name.match(/Abhishek Morkhade/gi) || []).length,
@@ -1576,3 +1617,72 @@ test('ReviewsSection emits zero itemReviewed or competing Microdata Review marku
 });
 
 
+test('Tier-1 Knowledge Panel schema: deduplicated images with JPEG metadata, PropertyValue identifiers, hasCredential, clean knowsAbout, publisher URLs, and OpenGraph profile meta', () => {
+  const baseUrl = 'https://www.abhishekmorkhade.in';
+  const schema = generateSchemaGraph(INITIAL_SITE_DATA, baseUrl, 'about') as {
+    '@graph': Array<any>;
+  };
+  const person = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/#author`);
+  const profilePage = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/about#profile`);
+  const noMoreLies = schema['@graph'].find((n) => n['@id'] === `${baseUrl}/#book-the-love-hypothesis`);
+
+  assert.ok(person, 'Person node must exist');
+  assert.equal(person.alternateName.includes(person.name), false, 'alternateName must not duplicate canonical name');
+
+  // Deduplicated Person.image with verified JPEG dimensions & encodingFormat
+  const contentUrls = person.image.map((img: any) => img.contentUrl);
+  assert.equal(new Set(contentUrls).size, contentUrls.length, 'Person.image must not contain duplicate asset URLs');
+  assert.equal(person.image[0].width, 928);
+  assert.equal(person.image[0].height, 1152);
+  assert.equal(person.image[0].encodingFormat, 'image/jpeg');
+
+  // Verified external entity identifiers extracted from real profile URLs
+  assert.ok(Array.isArray(person.identifier) && person.identifier.length >= 5);
+  assert.ok(person.identifier.some((i: any) => i.propertyID === 'IMDb' && i.value === 'nm18938917'));
+  assert.ok(person.identifier.some((i: any) => i.propertyID === 'Open Library' && i.value === 'OL17055424A'));
+  assert.ok(person.identifier.some((i: any) => i.propertyID === 'Goodreads' && i.value === '71218883'));
+  assert.ok(person.identifier.some((i: any) => i.propertyID === 'Amazon Author' && i.value === 'B0G24ZQV9G'));
+  assert.ok(person.identifier.some((i: any) => i.propertyID === 'LibraryThing' && i.value === '33336912'));
+
+  // Structured EducationalOccupationalCredential linking degrees to official organizations
+  assert.ok(Array.isArray(person.hasCredential) && person.hasCredential.length === 2);
+  assert.equal(person.hasCredential[0]['@type'], 'EducationalOccupationalCredential');
+  assert.equal(person.hasCredential[0].recognizedBy.url, 'https://www.suryadatta.org/');
+  assert.equal(person.hasCredential[1].recognizedBy.url, 'http://www.rgbiper.rgbgi.org/');
+
+  // Normalized knowsAbout topics & clean publisher URLs
+  assert.ok(!person.knowsAbout.some((t: string) => t.includes('/')), 'knowsAbout should not contain raw slash separators');
+  assert.equal(noMoreLies.publisher.url, 'https://harpercollins.co.in/');
+  const namyaBooks = schema['@graph'].filter(
+    (n) => n['@type'] === 'Book' && /namya/i.test(n.publisher?.name || '')
+  );
+  assert.ok(namyaBooks.length === 2);
+  for (const nb of namyaBooks) {
+    assert.equal(nb.publisher.name, 'Namya Press');
+    assert.equal(nb.publisher.legalName, 'Namya Press');
+  }
+
+  // Freshness dateModified on ProfilePage
+  assert.match(profilePage.dateModified || '', /^\d{4}-\d{2}-\d{2}$/);
+
+  // Non-truncated homepage description & OpenGraph dimensions + profile names
+  const homeMeta = getSeoMetadata(INITIAL_SITE_DATA, 'home', baseUrl);
+  assert.ok(homeMeta.description.length <= 160 && !homeMeta.description.includes('…'), `Home description must not truncate: ${homeMeta.description}`);
+  assert.equal(homeMeta.ogImageWidth, 928);
+  assert.equal(homeMeta.ogImageHeight, 1152);
+  assert.equal(homeMeta.ogImageType, 'image/jpeg');
+
+  const aboutMeta = getSeoMetadata(INITIAL_SITE_DATA, 'about', baseUrl);
+  assert.equal(aboutMeta.ogType, 'profile');
+  assert.equal(aboutMeta.profileFirstName, 'Abhishek');
+  assert.equal(aboutMeta.profileLastName, 'Morkhade');
+
+  // HTML injection emits extra OG & profile tags cleanly without duplicates
+  const baseTemplate = `<!doctype html><html><head><title>x</title><meta name="description" content="x" /><meta name="keywords" content="x" /><meta name="author" content="x" /><meta name="robots" content="index, follow" /><meta property="og:site_name" content="x" /><meta property="og:type" content="website" /><meta property="og:title" content="x" /><meta property="og:description" content="x" /><meta property="og:image" content="x" /><meta name="twitter:title" content="x" /><meta name="twitter:description" content="x" /><meta name="twitter:image" content="x" /><script type="application/ld+json" id="schema-ld-json">{}</script></head><body><div id="root"></div></body></html>`;
+  const renderedAbout = injectRouteSeoIntoHtml(baseTemplate, INITIAL_SITE_DATA, 'about', baseUrl);
+  assert.ok(renderedAbout.includes('property="og:image:width" content="928"'));
+  assert.ok(renderedAbout.includes('property="og:image:height" content="1152"'));
+  assert.ok(renderedAbout.includes('property="og:image:type" content="image/jpeg"'));
+  assert.ok(renderedAbout.includes('property="profile:first_name" content="Abhishek"'));
+  assert.ok(renderedAbout.includes('property="profile:last_name" content="Morkhade"'));
+});

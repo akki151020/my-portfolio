@@ -46,7 +46,8 @@
         "field": "Marketing",
         "institution": "Suryadatta Group of Institutes",
         "location": "Pune, Maharashtra",
-        "year": "2024–2026"
+        "year": "2024–2026",
+        "url": "https://www.suryadatta.org/"
       },
       {
         "id": "edu-1796033691698",
@@ -54,7 +55,8 @@
         "field": "Bachelor of Pharmacy",
         "institution": "Dr. R. G. Bhoyar Institute of Pharmaceutical Education & Research",
         "location": "Wardha, Maharashtra",
-        "year": "2019–2023"
+        "year": "2019–2023",
+        "url": "http://www.rgbiper.rgbgi.org/"
       }
     ],
     "parents": {
@@ -105,7 +107,7 @@
       "facebook": "https://www.facebook.com/abhishek.morkhade.7",
       "spotify": "",
       "twitter": "",
-      "linkedin": "https://www.linkedin.com/in/abhishekmorkhade/",
+      "linkedin": "https://www.linkedin.com/in/abhishekmorkhade",
       "imdb": "https://www.imdb.com/name/nm18938917/"
     },
     "newsletterHeading": "SUBSCRIBE TO ABHI'S NEWSLETTER FOR EXCLUSIVE CONTENT AND EARLY UPDATES",
@@ -130,7 +132,7 @@
       {
         "id": "faq-auto-parents",
         "question": "Who are Abhishek Morkhade's parents and where is he from?",
-        "answer": "Abhishek Morkhade was born in Shegaon, Maharashtra, India to Nitin Morkhade and Shalini Nitin Morkhade, with sibling Yash Morkhade."
+        "answer": "Abhishek Morkhade was born in Shegaon, Maharashtra, India to Nitin Morkhade and Shalini Nitin Morkhade, with sibling Yash Morkhade. Based in: Pune, Maharashtra."
       },
       {
         "id": "faq-auto-profiles",
@@ -212,7 +214,7 @@
       "series": "The Canal Case",
       "genre": "Crime/ Thriller",
       "coverImage": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/711AZlgMywL._SL1500_.jpg",
-      "tagline": "Penguin's - Murder Muse by Abhishek Morkhade",
+      "tagline": "The Canal Case — a gripping crime thriller published by Penguin Random House India.",
       "synopsis": [
         "Murder Muse- The Canal case is a gripping crime thriller novel by Abhishek Morkhade, published by Penguin Random House India. When a senior scientist at a high-security power plant is found dead in a sleazy highway lodge - naked, bound to a bed, and with no obvious signs of violence - the case lands on the desks of two determined Inspectors. \nTo the world, the scientist was a quiet family man with an immaculate security clearance. But as the detectives dig beneath the surface, they uncover a dangerous double life involving high-class escort networks, corporate espionage, and institutional corruption running deep into the country's energy sector. In a world where everyone is hiding something, the duo must rely on psychological wit, careful investigation, and patient grit to solve a puzzle in which one wrong move could trigger a national security crisis. An ebook edition is also available."
       ],
@@ -270,7 +272,7 @@
       "publisherInfo": {
         "name": "Namya Press",
         "imprint": "Namya Setu",
-        "parentCompany": "Namya Press ( Self Publishing)",
+        "parentCompany": "Namya Press",
         "url": "https://namyasetu.com/nbl/p/whisper-of-the-vanishing/9789355454942",
         "isbn13": "978-9355454942",
         "publicationCity": "Mumbai"
@@ -322,7 +324,7 @@
       "format": "novel",
       "isbn": "978-9355457752",
       "publisherInfo": {
-        "name": "Namya Press ( Self Publishing)",
+        "name": "Namya Press",
         "imprint": "Namya Setu",
         "parentCompany": "Namya Press",
         "url": "https://namyasetu.com/nbl/p/so-am-i-temporarily-in/9789355457752",
@@ -377,7 +379,7 @@
       "publisherInfo": {
         "name": "Harper Fiction India",
         "parentCompany": "HarperCollins India",
-        "url": "https://www.amazon.in/dp/9334576790",
+        "url": "https://harpercollins.co.in/",
         "imprint": "Harper Fiction India",
         "isbn13": "978-9334576795",
         "publicationCity": "Delhi"
@@ -16472,7 +16474,7 @@
         },
         {
           "label": "HarperCollins India",
-          "url": "https://www.amazon.in/dp/9334576790",
+          "url": "https://harpercollins.co.in/",
           "kind": "publisher"
         }
       ],
@@ -16663,5 +16665,5 @@
     "blogsReadMoreLabel": "Read entry",
     "aboutLabelFamilyRoots": "Sibling"
   },
-  "updatedAt": 1798609382354
+  "updatedAt": 1798777978134
 }

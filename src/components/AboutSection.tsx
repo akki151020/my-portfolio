@@ -35,6 +35,8 @@ import {
   buildAuthorProfileLinks,
   buildAuthorTopicsAndPublishers,
   buildAuthorKnowledgeFaqs,
+  buildPostalAddressFromLocation,
+  resolveAuthorHomeLocation,
   resolveAuthorFaqs,
   getPagePath,
   getBookPath,
@@ -49,6 +51,7 @@ interface AboutSectionProps {
   inspirations?: InspirationItem[];
   gallery?: GalleryItem[];
   pressEmail?: string;
+  contactLocation?: string;
   isEditMode: boolean;
   onNavigate?: (page: PageId) => void;
   onSelectBook?: (book: Book, initialTab?: 'synopsis' | 'excerpt' | 'reviews') => void;
@@ -68,6 +71,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   inspirations = [],
   gallery = [],
   pressEmail,
+  contactLocation,
   isEditMode,
   onNavigate,
   onSelectBook,
@@ -844,7 +848,14 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                 </p>
               ) : (
                 <div className="divide-y divide-stone-100">
-                  {educationList.map((edu) => (
+                  {educationList.map((edu) => {
+                    const safeEduUrl =
+                      edu.url && /^https?:\/\//i.test(edu.url.trim()) ? edu.url.trim() : '';
+                    const eduAddr = buildPostalAddressFromLocation(
+                      edu.location,
+                      /india|indian/i.test(author.nationality || '') ? 'IN' : undefined
+                    );
+                    return (
                     <article
                       key={edu.id}
                       itemProp="alumniOf"
@@ -864,15 +875,31 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                         </button>
                       )}
                       <div className="flex flex-wrap items-baseline justify-between gap-2 pr-7">
-                        <EditableText
-                          value={edu.institution}
-                          onSave={(next) => updateEducationEntry(edu.id, { institution: next })}
-                          isEditMode={isEditMode}
-                          as="h4"
-                          placeholder="University / College Name"
-                          className="font-editorial text-lg text-stone-900"
-                          ariaLabel="Educational institution name"
-                        />
+                        {isEditMode || !safeEduUrl ? (
+                          <EditableText
+                            value={edu.institution}
+                            onSave={(next) => updateEducationEntry(edu.id, { institution: next })}
+                            isEditMode={isEditMode}
+                            as="h4"
+                            placeholder="University / College Name"
+                            className="font-editorial text-lg text-stone-900"
+                            ariaLabel="Educational institution name"
+                          />
+                        ) : (
+                          <h4 className="font-editorial text-lg text-stone-900">
+                            <a
+                              href={safeEduUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              itemProp="url"
+                              className="inline-flex items-center gap-1.5 hover:underline underline-offset-4 decoration-stone-400"
+                            >
+                              <span>{edu.institution}</span>
+                              <ExternalLink className="w-3.5 h-3.5 text-stone-400 shrink-0" aria-hidden="true" />
+                            </a>
+                          </h4>
+                        )}
+                        {isEditMode && safeEduUrl && <meta itemProp="url" content={safeEduUrl} />}
                         <meta itemProp="name" content={edu.institution} />
                         {(edu.year || isEditMode) && (
                           <EditableText
@@ -913,22 +940,36 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                         {(edu.location || isEditMode) && (
                           <>
                             <span className="text-stone-300" aria-hidden="true">·</span>
-                            <span itemProp="address">
+                            <span
+                              itemProp="address"
+                              itemScope
+                              itemType="https://schema.org/PostalAddress"
+                            >
                               <EditableText
                                 value={edu.location || ''}
                                 onSave={(next) => updateEducationEntry(edu.id, { location: next })}
                                 isEditMode={isEditMode}
                                 as="span"
-                                placeholder="City, Country"
+                                placeholder="City, State"
                                 className="text-stone-600"
                                 ariaLabel="Institution location"
                               />
+                              {eduAddr?.addressLocality && (
+                                <meta itemProp="addressLocality" content={eduAddr.addressLocality} />
+                              )}
+                              {eduAddr?.addressRegion && (
+                                <meta itemProp="addressRegion" content={eduAddr.addressRegion} />
+                              )}
+                              {eduAddr?.addressCountry && (
+                                <meta itemProp="addressCountry" content={eduAddr.addressCountry} />
+                              )}
                             </span>
                           </>
                         )}
                       </div>
                     </article>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1043,6 +1084,29 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     </dd>
                   </div>
                 )}
+
+                {(() => {
+                  const basedIn = resolveAuthorHomeLocation({
+                    author,
+                    contactSettings: { location: contactLocation },
+                  });
+                  if (!basedIn || basedIn.toLowerCase() === (author.birthPlace || '').trim().toLowerCase()) {
+                    return null;
+                  }
+                  return (
+                    <div
+                      className="py-2.5 flex justify-between gap-4"
+                      itemProp="homeLocation"
+                      itemScope
+                      itemType="https://schema.org/Place"
+                    >
+                      <dt className="text-stone-600 shrink-0">Based In</dt>
+                      <dd className="text-stone-800 text-right">
+                        <span itemProp="name">{basedIn}</span>
+                      </dd>
+                    </div>
+                  );
+                })()}
 
                 {(author.nationality || isEditMode) && (
                   <div className="py-2.5 flex justify-between gap-4">
@@ -1784,6 +1848,17 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                         className="px-2.5 py-1.5 bg-white border border-stone-200 text-stone-900"
                       />
                     </div>
+                    <input
+                      type="url"
+                      value={edu.url || ''}
+                      onChange={(e) => {
+                        const copy = [...formEducation];
+                        copy[idx] = { ...copy[idx], url: e.target.value };
+                        setFormEducation(copy);
+                      }}
+                      placeholder="Official institution website URL (https://...)"
+                      className="w-full px-2.5 py-1.5 bg-white border border-stone-200 text-stone-900 font-mono text-[11px]"
+                    />
                   </div>
                 ))}
               </div>
